@@ -1,0 +1,27 @@
+# Bağımlılıklar ve derleme çıktıları
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Ortam değişkenleri ve gizli bilgiler (depoya yüklenmez)
+.env
+.env.*
+!.env.example
+
+# Yerel veritabanı ve yüklenen dosyalar
+.pgdata/
+uploads/
+
+# Prisma tarafından üretilen istemci
+03_Application/src/generated/
+
+# Editör / işletim sistemi
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.serena/
