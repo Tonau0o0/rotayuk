@@ -151,15 +151,16 @@ export async function renewDeliveryCode(actor: Actor, id: string): Promise<void>
 }
 
 /** BR-04: eşleşmiş veya yoldaki sevkiyatın iptali. */
-export async function cancelShipment(actor: Actor, id: string, reason: string | undefined, now = new Date()): Promise<void> {
+export async function cancelShipment(actor: Actor, id: string, reason: string | undefined, now?: Date): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const shipment = await lockShipment(tx, id);
+    const at = now ?? new Date(); // BR-04: eşik, kilit beklemesinden sonraki saate göre değerlendirilir
     const isAdmin = actor.role === "ADMIN";
     if (!isAdmin && !isParty(shipment, actor.id)) throw forbidden();
-    const decision = canCancel(shipment.load.status, minutesUntil(shipment.load.loadingAt, now), isAdmin ? "ADMIN" : "PARTY");
+    const decision = canCancel(shipment.load.status, minutesUntil(shipment.load.loadingAt, at), isAdmin ? "ADMIN" : "PARTY");
     if (!decision.allowed) throw new DomainError("CANCEL_NOT_ALLOWED", decision.reason);
     await tx.loadListing.update({ where: { id: shipment.loadId }, data: { status: transition(shipment.load.status, "CANCEL") } });
-    await tx.shipment.update({ where: { id }, data: { cancelledAt: now, cancelReason: reason ?? null } });
+    await tx.shipment.update({ where: { id }, data: { cancelledAt: at, cancelReason: reason ?? null } });
     await notify(tx, [shipment.shipperId, shipment.carrierId].filter((userId) => userId !== actor.id).map((userId) => ({
       userId,
       type: "SHIPMENT_CANCELLED" as const,

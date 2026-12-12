@@ -10,6 +10,7 @@ import { GET as getShipment } from "@/app/api/shipments/[id]/route";
 import { POST as start } from "@/app/api/shipments/[id]/start/route";
 import { POST as cancelLoad } from "@/app/api/loads/[id]/cancel/route";
 import { prisma } from "@/lib/db";
+import { lockLoad } from "@/server/services/db-types";
 import { listShipments } from "@/server/services/shipment-service";
 
 beforeEach(resetDatabase);
@@ -213,6 +214,17 @@ describe("TC-I-08 BR-04 iptal zaman kısıtı", () => {
     expect((await notificationsOf(moving.carrier.id)).map((n) => n.type)).toEqual(["SHIPMENT_CANCELLED"]);
     const delivered = await createShipment("TESLIM_EDILDI");
     expect((await call(cancel, admin, { params: delivered.params })).status).toBe(409);
+  });
+  it("kilit beklerken 2 saat eşiği geçilirse taraf iptali reddedilir", async () => {
+    const s = await createShipment("ESLESTI", { loadingAt: fromNow(2 * HOUR + 1500) });
+    let pending!: ReturnType<typeof call>;
+    await prisma.$transaction(async (tx) => {
+      await lockLoad(tx, s.load.id);
+      pending = call(cancel, s.shipper, { params: s.params, body: {} });
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }, { timeout: 10_000 });
+    expect((await pending).status).toBe(409);
+    expect(await statusOf(s.load.id)).toBe("ESLESTI");
   });
   it("ilgisiz kullanıcı 403; eşleşmiş yük ilan iptaliyle aşılamaz", async () => {
     const s = await createShipment("ESLESTI", { loadingAt: fromNow(HOUR) });
