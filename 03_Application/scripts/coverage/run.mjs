@@ -1,6 +1,6 @@
 /**
  * Birleşik kapsam: unit + integration (Vitest) ve system (Playwright, enstrümanlı üretim derlemesi).
- * Kullanım: node scripts/coverage/run.mjs   → ../05_Dynamic_Testing/Coverage_Report/
+ * Kullanım: node scripts/coverage/run.mjs <sürüm> [--report-only]  → ../05_Dynamic_Testing/Coverage_Report/
  * Not: sonunda .next enstrümanlı kalır; ölçüm/teslim için `npm run build` yeniden çalıştırılmalıdır.
  */
 import { execSync } from "node:child_process";
@@ -18,6 +18,8 @@ const LAYERS = [
   ["Arayüz (app, components)", /^src\/(app|components)\//],
   ["Diğer (lib, auth, proxy)", /./],
 ];
+
+const label = process.argv.slice(2).find((a) => !a.startsWith("--")) ?? "yerel";
 
 if (!process.argv.includes("--report-only")) {
   rmSync(".cov", { recursive: true, force: true });
@@ -64,7 +66,7 @@ for (const [name, pattern] of [["unit-integration", ".cov/vitest-*.json"], ["sys
     reports.create("html", { skipEmpty: false }).execute(context);
   }
 }
-writeFileSync(`${OUT}/summary.json`, `${JSON.stringify(summary, null, 2)}\n`);
+writeFileSync(`${OUT}/summary-${label}.json`, `${JSON.stringify(summary, null, 2)}\n`);
 for (const [name, layers] of Object.entries(summary.suites)) {
   console.log(`\n${name}`);
   for (const [layer, m] of Object.entries(layers)) console.log(`  ${layer.padEnd(52)} statement %${m.statements.pct}  branch %${m.branches.pct}  (${m.statements.covered}/${m.statements.total}, ${m.branches.covered}/${m.branches.total})`);

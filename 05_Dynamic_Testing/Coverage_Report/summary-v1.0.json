@@ -1,6 +1,6 @@
 {
-  "commit": "029e168",
-  "measuredAt": "2026-12-12T07:40:28.423Z",
+  "commit": "166e17c",
+  "measuredAt": "2026-12-12T09:33:16.920Z",
   "files": 118,
   "suites": {
     "unit-integration": {
@@ -123,9 +123,9 @@
           "pct": 86.64
         },
         "branches": {
-          "covered": 123,
+          "covered": 124,
           "total": 171,
-          "pct": 71.93
+          "pct": 72.51
         },
         "functions": {
           "covered": 62,
@@ -140,58 +140,58 @@
       },
       "Sunucu (server, app/api)": {
         "statements": {
-          "covered": 488,
+          "covered": 482,
           "total": 618,
-          "pct": 78.96
+          "pct": 77.99
         },
         "branches": {
-          "covered": 201,
+          "covered": 200,
           "total": 301,
-          "pct": 66.78
+          "pct": 66.45
         },
         "functions": {
-          "covered": 152,
+          "covered": 150,
           "total": 180,
-          "pct": 84.44
+          "pct": 83.33
         },
         "lines": {
-          "covered": 431,
+          "covered": 425,
           "total": 507,
-          "pct": 85.01
+          "pct": 83.83
         }
       },
       "Arayüz (app, components)": {
         "statements": {
-          "covered": 461,
+          "covered": 465,
           "total": 498,
-          "pct": 92.57
+          "pct": 93.37
         },
         "branches": {
-          "covered": 288,
+          "covered": 294,
           "total": 371,
-          "pct": 77.63
+          "pct": 79.25
         },
         "functions": {
-          "covered": 184,
+          "covered": 183,
           "total": 194,
-          "pct": 94.85
+          "pct": 94.33
         },
         "lines": {
-          "covered": 427,
+          "covered": 431,
           "total": 450,
-          "pct": 94.89
+          "pct": 95.78
         }
       },
       "Diğer (lib, auth, proxy)": {
         "statements": {
-          "covered": 93,
+          "covered": 94,
           "total": 98,
-          "pct": 94.9
+          "pct": 95.92
         },
         "branches": {
-          "covered": 38,
+          "covered": 39,
           "total": 50,
-          "pct": 76
+          "pct": 78
         },
         "functions": {
           "covered": 25,
@@ -206,24 +206,24 @@
       },
       "Toplam": {
         "statements": {
-          "covered": 1269,
+          "covered": 1268,
           "total": 1476,
-          "pct": 85.98
+          "pct": 85.91
         },
         "branches": {
-          "covered": 650,
+          "covered": 657,
           "total": 893,
-          "pct": 72.79
+          "pct": 73.57
         },
         "functions": {
-          "covered": 423,
+          "covered": 420,
           "total": 468,
-          "pct": 90.38
+          "pct": 89.74
         },
         "lines": {
-          "covered": 1138,
+          "covered": 1136,
           "total": 1257,
-          "pct": 90.53
+          "pct": 90.37
         }
       }
     },
@@ -274,36 +274,36 @@
       },
       "Arayüz (app, components)": {
         "statements": {
-          "covered": 461,
+          "covered": 465,
           "total": 498,
-          "pct": 92.57
+          "pct": 93.37
         },
         "branches": {
-          "covered": 288,
+          "covered": 294,
           "total": 371,
-          "pct": 77.63
+          "pct": 79.25
         },
         "functions": {
-          "covered": 184,
+          "covered": 183,
           "total": 194,
-          "pct": 94.85
+          "pct": 94.33
         },
         "lines": {
-          "covered": 427,
+          "covered": 431,
           "total": 450,
-          "pct": 94.89
+          "pct": 95.78
         }
       },
       "Diğer (lib, auth, proxy)": {
         "statements": {
-          "covered": 94,
+          "covered": 95,
           "total": 98,
-          "pct": 95.92
+          "pct": 96.94
         },
         "branches": {
-          "covered": 39,
+          "covered": 40,
           "total": 50,
-          "pct": 78
+          "pct": 80
         },
         "functions": {
           "covered": 25,
@@ -318,24 +318,24 @@
       },
       "Toplam": {
         "statements": {
-          "covered": 1425,
+          "covered": 1430,
           "total": 1476,
-          "pct": 96.54
+          "pct": 96.88
         },
         "branches": {
-          "covered": 772,
+          "covered": 779,
           "total": 893,
-          "pct": 86.45
+          "pct": 87.23
         },
         "functions": {
-          "covered": 457,
+          "covered": 456,
           "total": 468,
-          "pct": 97.65
+          "pct": 97.44
         },
         "lines": {
-          "covered": 1230,
+          "covered": 1234,
           "total": 1257,
-          "pct": 97.85
+          "pct": 98.17
         }
       }
     }

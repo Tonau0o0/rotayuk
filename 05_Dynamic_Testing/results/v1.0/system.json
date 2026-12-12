@@ -1,0 +1,1100 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "<depo>\\03_Application\\node_modules\\@playwright\\test\\cli.js",
+      "test"
+    ],
+    "configFile": "<depo>\\03_Application\\playwright.config.ts",
+    "rootDir": "<depo>/03_Application/tests/system",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": "<depo>\\03_Application\\tests\\system\\global-setup.ts",
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {
+      "actualWorkers": 1
+    },
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "<depo>/03_Application/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "id": "",
+        "name": "",
+        "testDir": "<depo>/03_Application/tests/system",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 90000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "<depo>\\03_Application\\test-results\\artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {
+          "actualWorkers": 1
+        },
+        "name": "",
+        "testDir": "<depo>\\03_Application\\tests\\system",
+        "snapshotDir": "<depo>\\03_Application\\tests\\system",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 90000,
+        "use": {
+          "baseURL": "http://localhost:3100",
+          "channel": "chrome",
+          "locale": "tr-TR",
+          "timezoneId": "Europe/Istanbul",
+          "screenshot": "only-on-failure",
+          "trace": "retain-on-failure"
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "webServer": [],
+        "__projectId": ""
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "test-results/system.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.66.0",
+    "workers": 1,
+    "webServer": {
+      "command": "node node_modules/next/dist/bin/next start -p 3100",
+      "url": "http://localhost:3100/login",
+      "stderr": "ignore",
+      "timeout": 60000,
+      "env": {
+        "DATABASE_URL": "postgresql://postgres:postgres@localhost:5433/rotayuk_e2e?schema=public",
+        "AUTH_SECRET": "e2e-only-not-a-secret",
+        "AUTH_TRUST_HOST": "true",
+        "ROUTING_PROVIDER": "fallback",
+        "RADAR_API_URL": "http://localhost:3100/api/mock/radar",
+        "ENABLE_MOCK_RADAR": "true"
+      }
+    }
+  },
+  "suites": [
+    {
+      "title": "auth.spec.ts",
+      "file": "auth.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "FR-01 kayıt: zayıf parola reddedilir, geçerli kayıt oturum açar, çıkış yapılır",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4273,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:24.513Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "d748ac400d08b85935ef-1574d5775795dce4ab89",
+          "file": "auth.spec.ts",
+          "line": 4,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "listings.spec.ts",
+      "file": "listings.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-S-01 US-01/AC-01-1: yük ilanı yayınlanır ve listede görünür",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2488,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:29.203Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4edde57808a4ab4fe11a-d38a10a5fdc2eb3d7ff9",
+          "file": "listings.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "TC-S-01 UC-01 A1: taslak kaydedilir, düzenlenir ve yayınlanır",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2426,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:31.705Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4edde57808a4ab4fe11a-d3fc615260e88455b3bd",
+          "file": "listings.spec.ts",
+          "line": 27,
+          "column": 1
+        },
+        {
+          "title": "TC-S-02 US-01/AC-01-2: sınır dışı değerler alan hatasıyla reddedilir",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2102,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:34.157Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4edde57808a4ab4fe11a-3a715f3a4e178072df85",
+          "file": "listings.spec.ts",
+          "line": 45,
+          "column": 1
+        },
+        {
+          "title": "TC-S-03 US-02/AC-02-1, AC-02-2: araç kaydı ve boş araç ilanı",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4066,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:36.285Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4edde57808a4ab4fe11a-87cc5f328e39b3a68d8d",
+          "file": "listings.spec.ts",
+          "line": 71,
+          "column": 1
+        },
+        {
+          "title": "TC-S-04 US-03/AC-03-1, AC-03-2: çoklu filtre ve boş sonuç",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "ölçüm",
+                  "description": "filtre sonucu 334 ms"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3421,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:40.417Z",
+                  "annotations": [
+                    {
+                      "type": "ölçüm",
+                      "description": "filtre sonucu 334 ms"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4edde57808a4ab4fe11a-3c834e8aced330df80aa",
+          "file": "listings.spec.ts",
+          "line": 112,
+          "column": 1
+        },
+        {
+          "title": "TC-S-04 BUG-03: filtreleri temizle form alanlarını da sıfırlar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "Bilinen hata BUG-03: seçim alanları eski değerde kalıyor",
+                  "location": {
+                    "file": "<depo>\\03_Application\\tests\\system\\listings.spec.ts",
+                    "line": 148,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 3944,
+                  "error": {
+                    "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByLabel('Çıkış ili')\nExpected: \u001b[32m\"\"\u001b[39m\nReceived: \u001b[31m\"Isparta\"\u001b[39m\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByLabel('Çıkış ili') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Çıkış ili')\u001b[22m\n\u001b[2m    20 × locator resolved to <select id=\"from\" name=\"from\" data-size=\"default\" data-slot=\"native-select\" class=\"h-8 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 pr-8 pl-2.5 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 ar…>…</select>\u001b[22m\n\u001b[2m       - unexpected value \"Isparta\"\u001b[22m\n",
+                    "stack": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByLabel('Çıkış ili')\nExpected: \u001b[32m\"\"\u001b[39m\nReceived: \u001b[31m\"Isparta\"\u001b[39m\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByLabel('Çıkış ili') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Çıkış ili')\u001b[22m\n\u001b[2m    20 × locator resolved to <select id=\"from\" name=\"from\" data-size=\"default\" data-slot=\"native-select\" class=\"h-8 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 pr-8 pl-2.5 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 ar…>…</select>\u001b[22m\n\u001b[2m       - unexpected value \"Isparta\"\u001b[22m\n\n    at <depo>\\03_Application\\tests\\system\\listings.spec.ts:158:103",
+                    "location": {
+                      "file": "<depo>\\03_Application\\tests\\system\\listings.spec.ts",
+                      "column": 103,
+                      "line": 158
+                    },
+                    "snippet": " \u001b[90m 156 |\u001b[39m   \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mgetByRole(\u001b[32m\"link\"\u001b[39m\u001b[33m,\u001b[39m { name\u001b[33m:\u001b[39m \u001b[32m\"Filtreleri temizle\"\u001b[39m })\u001b[33m.\u001b[39mfirst()\u001b[33m.\u001b[39mclick()\u001b[33m;\u001b[39m\n \u001b[90m 157 |\u001b[39m   \u001b[36mawait\u001b[39m expect(page)\u001b[33m.\u001b[39mtoHaveURL(\u001b[35m/\\/loads$/\u001b[39m)\u001b[33m;\u001b[39m\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 158 |\u001b[39m   \u001b[36mfor\u001b[39m (\u001b[36mconst\u001b[39m label \u001b[36mof\u001b[39m [\u001b[32m\"Çıkış ili\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"Min. puan\"\u001b[39m\u001b[33m,\u001b[39m \u001b[32m\"En az tonaj\"\u001b[39m]) \u001b[36mawait\u001b[39m expect(page\u001b[33m.\u001b[39mgetByLabel(label))\u001b[33m.\u001b[39mtoHaveValue(\u001b[32m\"\"\u001b[39m\u001b[33m,\u001b[39m { timeout\u001b[33m:\u001b[39m \u001b[35m2_000\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                                                                                       \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 159 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 160 |\u001b[39m"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<depo>\\03_Application\\tests\\system\\listings.spec.ts",
+                        "column": 103,
+                        "line": 158
+                      },
+                      "message": "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveValue\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByLabel('Çıkış ili')\nExpected: \u001b[32m\"\"\u001b[39m\nReceived: \u001b[31m\"Isparta\"\u001b[39m\nTimeout:  2000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveValue\" getByLabel('Çıkış ili') with timeout 2000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Çıkış ili')\u001b[22m\n\u001b[2m    20 × locator resolved to <select id=\"from\" name=\"from\" data-size=\"default\" data-slot=\"native-select\" class=\"h-8 w-full min-w-0 appearance-none rounded-lg border border-input bg-transparent py-1 pr-8 pl-2.5 text-sm transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 ar…>…</select>\u001b[22m\n\u001b[2m       - unexpected value \"Isparta\"\u001b[22m\n\n\n  156 |   await page.getByRole(\"link\", { name: \"Filtreleri temizle\" }).first().click();\n  157 |   await expect(page).toHaveURL(/\\/loads$/);\n> 158 |   for (const label of [\"Çıkış ili\", \"Min. puan\", \"En az tonaj\"]) await expect(page.getByLabel(label)).toHaveValue(\"\", { timeout: 2_000 });\n      |                                                                                                       ^\n  159 | });\n  160 |\n    at <depo>\\03_Application\\tests\\system\\listings.spec.ts:158:103"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:43.893Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "Bilinen hata BUG-03: seçim alanları eski değerde kalıyor",
+                      "location": {
+                        "file": "<depo>\\03_Application\\tests\\system\\listings.spec.ts",
+                        "line": 148,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "<depo>\\03_Application\\test-results\\artifacts\\listings-TC-S-04-BUG-03-fi-f00f9-form-alanlarını-da-sıfırlar\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<depo>\\03_Application\\tests\\system\\listings.spec.ts",
+                    "column": 103,
+                    "line": 158
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "4edde57808a4ab4fe11a-153b0b7e28551b4989b7",
+          "file": "listings.spec.ts",
+          "line": 147,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "matching.spec.ts",
+      "file": "matching.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-S-05 US-04/AC-04-1, AC-04-2: uyumsuz teklif engellenir, uyumlu teklif eşleşir",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6593,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:47.925Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "91bf08b8b1d7a144a3b2-701b7b65c7100c550728",
+          "file": "matching.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "TC-S-05 UC-02 A1: yük sahibi boş araç ilanına talep gönderir, taşıyıcı onaylar",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4114,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:54.587Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "91bf08b8b1d7a144a3b2-cffad68013a26087f49a",
+          "file": "matching.spec.ts",
+          "line": 37,
+          "column": 1
+        },
+        {
+          "title": "TC-S-10 yönetici araç doğrular ve yoldaki sevkiyatı acil iptal eder",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 6398,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:34:58.814Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "91bf08b8b1d7a144a3b2-d330cd64a7528af88cbc",
+          "file": "matching.spec.ts",
+          "line": 54,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "routes.spec.ts",
+      "file": "routes.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-S-06 US-05/AC-05-1, AC-05-2: mola duraklı rota ve geçersiz aralık",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "ölçüm",
+                  "description": "rota 387 ms"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3822,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:05.357Z",
+                  "annotations": [
+                    {
+                      "type": "ölçüm",
+                      "description": "rota 387 ms"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "598fdabf36083b33787e-44edc0bd616b5030810c",
+          "file": "routes.spec.ts",
+          "line": 11,
+          "column": 1
+        },
+        {
+          "title": "TC-S-07 US-06/AC-06-1, AC-06-2: radar işaretleri, 2 km uyarısı ve yedek katman",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3906,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:09.333Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "598fdabf36083b33787e-cfd47dd66b945c272509",
+          "file": "routes.spec.ts",
+          "line": 39,
+          "column": 1
+        },
+        {
+          "title": "TC-S-07 topluluk radar bildirimi yönetici onayına düşer",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3603,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:13.338Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "598fdabf36083b33787e-d3f710d4799537aeeff0",
+          "file": "routes.spec.ts",
+          "line": 63,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "security.spec.ts",
+      "file": "security.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-N-03 NFR-03: tokensız ve değiştirilmiş token ile tüm uç noktalar 401",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "ölçüm",
+                  "description": "90 istek, tamamı 401"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1901,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:17.189Z",
+                  "annotations": [
+                    {
+                      "type": "ölçüm",
+                      "description": "90 istek, tamamı 401"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7e9410bcc1ef00e9656-b19e4bc6433a48467234",
+          "file": "security.spec.ts",
+          "line": 45,
+          "column": 1
+        },
+        {
+          "title": "TC-N-03 NFR-03: yetkisiz roller 403",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "ölçüm",
+                  "description": "42 istek, tamamı 403"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 3503,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:19.253Z",
+                  "annotations": [
+                    {
+                      "type": "ölçüm",
+                      "description": "42 istek, tamamı 403"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7e9410bcc1ef00e9656-74b0224d299b9ff29b81",
+          "file": "security.spec.ts",
+          "line": 70,
+          "column": 1
+        },
+        {
+          "title": "TC-N-03 IDOR: başkasının sevkiyatına ve ilanına erişilemez",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 4584,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:22.920Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7e9410bcc1ef00e9656-6f4c33c7d891b667c5f4",
+          "file": "security.spec.ts",
+          "line": 82,
+          "column": 1
+        },
+        {
+          "title": "TC-N-03 SQLi: filtre parametreleri sorguyu etkilemez",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1478,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:27.791Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7e9410bcc1ef00e9656-fe217265fcdf81a604b7",
+          "file": "security.spec.ts",
+          "line": 108,
+          "column": 1
+        },
+        {
+          "title": "TC-N-03 XSS: yorum ve ilan açıklamasındaki betik metin olarak görünür",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 2983,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:29.540Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7e9410bcc1ef00e9656-09b9a9709e88a91fd35c",
+          "file": "security.spec.ts",
+          "line": 123,
+          "column": 1
+        },
+        {
+          "title": "TC-N-03 BUG-01: sayfa yüklenirken çıkış yapılınca oturum kapanır (5 tekrar)",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [
+                {
+                  "type": "fail",
+                  "description": "Bilinen hata BUG-01: yoldaki ön-yükleme yanıtları oturum çerezini geri yazar",
+                  "location": {
+                    "file": "<depo>\\03_Application\\tests\\system\\security.spec.ts",
+                    "line": 146,
+                    "column": 8
+                  }
+                }
+              ],
+              "expectedStatus": "failed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "failed",
+                  "duration": 16899,
+                  "error": {
+                    "message": "Error: oturumu açık kalan turlar\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   3,\u001b[39m\n\u001b[31m+ ]\u001b[39m",
+                    "stack": "Error: oturumu açık kalan turlar\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   3,\u001b[39m\n\u001b[31m+ ]\u001b[39m\n    at <depo>\\03_Application\\tests\\system\\security.spec.ts:157:46",
+                    "location": {
+                      "file": "<depo>\\03_Application\\tests\\system\\security.spec.ts",
+                      "column": 46,
+                      "line": 157
+                    },
+                    "snippet": " \u001b[90m 155 |\u001b[39m     \u001b[36mawait\u001b[39m page\u001b[33m.\u001b[39mcontext()\u001b[33m.\u001b[39mclose()\u001b[33m;\u001b[39m\n \u001b[90m 156 |\u001b[39m   }\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 157 |\u001b[39m   expect(alive\u001b[33m,\u001b[39m \u001b[32m\"oturumu açık kalan turlar\"\u001b[39m)\u001b[33m.\u001b[39mtoEqual([])\u001b[33m;\u001b[39m\n \u001b[90m     |\u001b[39m                                              \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 158 |\u001b[39m })\u001b[33m;\u001b[39m\n \u001b[90m 159 |\u001b[39m\n \u001b[90m 160 |\u001b[39m test(\u001b[32m\"SRS Bölüm 7: hata yanıtları standart JSON, yığın izi yok\"\u001b[39m\u001b[33m,\u001b[39m \u001b[36masync\u001b[39m ({ request }) \u001b[33m=>\u001b[39m {"
+                  },
+                  "errors": [
+                    {
+                      "location": {
+                        "file": "<depo>\\03_Application\\tests\\system\\security.spec.ts",
+                        "column": 46,
+                        "line": 157
+                      },
+                      "message": "Error: oturumu açık kalan turlar\n\n\u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoEqual\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // deep equality\u001b[22m\n\n\u001b[32m- Expected  - 1\u001b[39m\n\u001b[31m+ Received  + 3\u001b[39m\n\n\u001b[32m- Array []\u001b[39m\n\u001b[31m+ Array [\u001b[39m\n\u001b[31m+   3,\u001b[39m\n\u001b[31m+ ]\u001b[39m\n\n  155 |     await page.context().close();\n  156 |   }\n> 157 |   expect(alive, \"oturumu açık kalan turlar\").toEqual([]);\n      |                                              ^\n  158 | });\n  159 |\n  160 | test(\"SRS Bölüm 7: hata yanıtları standart JSON, yığın izi yok\", async ({ request }) => {\n    at <depo>\\03_Application\\tests\\system\\security.spec.ts:157:46"
+                    }
+                  ],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:32.792Z",
+                  "annotations": [
+                    {
+                      "type": "fail",
+                      "description": "Bilinen hata BUG-01: yoldaki ön-yükleme yanıtları oturum çerezini geri yazar",
+                      "location": {
+                        "file": "<depo>\\03_Application\\tests\\system\\security.spec.ts",
+                        "line": 146,
+                        "column": 8
+                      }
+                    }
+                  ],
+                  "attachments": [
+                    {
+                      "name": "error-context",
+                      "contentType": "text/markdown",
+                      "path": "<depo>\\03_Application\\test-results\\artifacts\\security-TC-N-03-BUG-01-sa-2a59a-ca-oturum-kapanır-5-tekrar-\\error-context.md"
+                    }
+                  ],
+                  "errorLocation": {
+                    "file": "<depo>\\03_Application\\tests\\system\\security.spec.ts",
+                    "column": 46,
+                    "line": 157
+                  }
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7e9410bcc1ef00e9656-aa1b872f887236c92d47",
+          "file": "security.spec.ts",
+          "line": 145,
+          "column": 1
+        },
+        {
+          "title": "SRS Bölüm 7: hata yanıtları standart JSON, yığın izi yok",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 65,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:50.032Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "a7e9410bcc1ef00e9656-d503281603c5080997d0",
+          "file": "security.spec.ts",
+          "line": 160,
+          "column": 1
+        }
+      ]
+    },
+    {
+      "title": "shipment.spec.ts",
+      "file": "shipment.spec.ts",
+      "column": 0,
+      "line": 0,
+      "specs": [
+        {
+          "title": "TC-S-08 US-07/AC-07-1, AC-07-2: canlı takip ve kodla teslim",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 150000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 36154,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:35:50.396Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8505df8782a45772e16a-2d300f55678d782767e3",
+          "file": "shipment.spec.ts",
+          "line": 4,
+          "column": 1
+        },
+        {
+          "title": "TC-N-04 NFR-04: teslimden sonra konum yayını ≤ 60 sn'de durur",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [
+                {
+                  "type": "ölçüm",
+                  "description": "teslim sonrası istekler: [{\"at\":\"+29.0 sn\",\"who\":\"taşıyıcı\",\"method\":\"POST\",\"status\":409},{\"at\":\"+29.6 sn\",\"who\":\"yük sahibi\",\"method\":\"GET\",\"status\":403}]"
+                }
+              ],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 78895,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:36:26.888Z",
+                  "annotations": [
+                    {
+                      "type": "ölçüm",
+                      "description": "teslim sonrası istekler: [{\"at\":\"+29.0 sn\",\"who\":\"taşıyıcı\",\"method\":\"POST\",\"status\":409},{\"at\":\"+29.6 sn\",\"who\":\"yük sahibi\",\"method\":\"GET\",\"status\":403}]"
+                    }
+                  ],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8505df8782a45772e16a-07bc3715e319afb96b5f",
+          "file": "shipment.spec.ts",
+          "line": 45,
+          "column": 1
+        },
+        {
+          "title": "TC-S-09 US-08/AC-08-1, AC-08-2: gecikme bildirimi ve karşılıklı puanlama",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8829,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-12-12T09:37:46.183Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "8505df8782a45772e16a-73a769ab675ed251c1b4",
+          "file": "shipment.spec.ts",
+          "line": 75,
+          "column": 1
+        }
+      ]
+    }
+  ],
+  "errors": [],
+  "stats": {
+    "startTime": "2026-12-12T09:34:16.432Z",
+    "duration": 222139.442,
+    "expected": 23,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

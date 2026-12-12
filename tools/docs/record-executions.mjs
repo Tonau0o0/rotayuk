@@ -37,7 +37,7 @@ for (const spec of (system?.suites ?? []).flatMap(walk)) {
   const id = spec.title.match(ID)?.[0];
   if (!id) continue;
   const t = spec.tests[0], run = t.results.at(-1);
-  checks.push({ id, title: spec.title, ok: run.status === 'passed', date: run.startTime, file: `${rel}/system.json`, note: clean(run.error?.message),
+  checks.push({ id, title: spec.title, ok: run.status === 'passed', date: run.startTime, file: `${rel}/system.json`, note: clean(run.error?.message).replace(/^Error: /, ''),
     measured: t.annotations.filter((a) => a.type === 'ölçüm').map((a) => a.description) });
 }
 
@@ -47,7 +47,7 @@ for (const { id } of testCases) {
   if (!own.length) continue;
   const failed = own.filter((c) => !c.ok);
   const shots = readdirSync(path.join(root, '05_Dynamic_Testing/evidence')).filter((f) => f.startsWith(id)).map((f) => `05_Dynamic_Testing/evidence/${f}`);
-  const actual = [`${own.length} kontrolün ${own.length - failed.length}'i geçti`, ...own.flatMap((c) => c.measured ?? []), ...failed.map((c) => `KALDI: ${c.title} – ${c.note}`)].join('; ');
+  const actual = [`${own.length - failed.length}/${own.length} kontrol geçti`, ...own.flatMap((c) => c.measured ?? []), ...failed.map((c) => `KALDI: ${c.title} – ${c.note}`)].join('; ');
   entries.push({ id, version, commit, date: when(own[0].date), actual, status: failed.length ? 'Fail' : 'Pass', evidence: [own[0].file, ...shots].join('; '),
     bug: [...new Set(failed.flatMap((c) => c.title.match(/BUG-\d+/) ?? []))].join(', '), by: 'Otomatik koşu (Claude Code)' });
 }
