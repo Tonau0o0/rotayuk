@@ -1,15 +1,15 @@
 # DURUM – RotaYük
 
-_Son güncelleme: F1 sonu (12.12.2026). Kesinti olursa buradan devam edilir._
+_Son güncelleme: F2 sonu (12.12.2026). Kesinti olursa buradan devam edilir._
 
 ## Fazlar
 
 | Faz | Durum | Kanıt |
 |---|---|---|
 | F0 – Gereksinimler ve dizin yapısı | Tamam | `43c4001` |
-| F1 – Test planı, risk, test tasarımı, RTM | Tamam | `docs(02): …` commit'i |
-| F2 – Prototip iskeleti | Sırada | – |
-| F3 – Uygulama + unit testler (PR-1) | Bekliyor | – |
+| F1 – Test planı, risk, test tasarımı, RTM | Tamam | `a6df033` |
+| F2 – Prototip iskeleti | Tamam | Prototip testleri: 189 unit, 16 integration geçti; derleme başarılı |
+| F3 – Uygulama + unit testler (PR-1) | Sırada | – |
 | F4 – Integration, kapsam, CI, statik analiz | Bekliyor | – |
 | F5 – System, performans, güvenlik | Bekliyor | – |
 | F6 – v1.0 raporları + README | Bekliyor | – |
