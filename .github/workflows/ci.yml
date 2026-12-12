@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "feature/**", "fix/**", "cr/**", ci-fail-demo]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Lint, tip denetimi, unit + integration, derleme
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: 03_Application
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      # Yalnızca CI'daki geçici veritabanına ait değerler; gizli bilgi içermez.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rotayuk_ci?schema=public
+      TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rotayuk_test?schema=public
+      AUTH_SECRET: ci-only-not-a-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: 03_Application/package-lock.json
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Tip denetimi
+        run: npm run typecheck
+      - name: Unit testleri
+        run: npm test
+      - name: Unit + integration testleri ve kapsam
+        run: npm run test:coverage
+      - name: Üretim derlemesi
+        run: npm run build
+      - name: Kapsam raporunu sakla
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: 03_Application/coverage
+          if-no-files-found: ignore
