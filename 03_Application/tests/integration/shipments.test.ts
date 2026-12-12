@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { call, createShipment, createUser, DELIVERY_CODE, fromNow, HOUR, resetDatabase, statusOf } from "./helpers";
 import { POST as cancel } from "@/app/api/shipments/[id]/cancel/route";
 import { POST as postDelay } from "@/app/api/shipments/[id]/delays/route";
+import { POST as renewCode } from "@/app/api/shipments/[id]/code/route";
 import { POST as deliver } from "@/app/api/shipments/[id]/deliver/route";
 import { GET as getLocation, POST as postLocation } from "@/app/api/shipments/[id]/location/route";
 import { POST as postReview } from "@/app/api/shipments/[id]/reviews/route";
@@ -59,6 +60,50 @@ describe("TC-I-05 FR-10/BR-03 teslim kodu akışı", () => {
     expect((await call(start, carrier, { params })).status).toBe(200);
     expect(await statusOf(load.id)).toBe("YOLDA");
     expect((await call(start, carrier, { params })).status).toBe(409);
+  });
+});
+
+describe("TC-I-16 CR-01 kilitlenen teslim kodunu yenileme", () => {
+  const lock = async (shipment: { id: string }) => prisma.shipment.update({ where: { id: shipment.id }, data: { failedCodeAttempts: 5 } });
+  const codeOf = async (id: string) => (await prisma.shipment.findUniqueOrThrow({ where: { id } })).deliveryCode;
+
+  it("yük sahibi yeniler: eski kod geçersiz, yeni kod teslim eder; kod yanıtta ve bildirimde yer almaz", async () => {
+    const { carrier, shipper, shipment, load, params } = await createShipment("YOLDA");
+    await lock(shipment);
+    const renewed = await call(renewCode, shipper, { params });
+    const code = await codeOf(shipment.id);
+    expect(renewed.status).toBe(200);
+    expect(renewed.raw).not.toContain(code);
+    expect(code).not.toBe(DELIVERY_CODE);
+    const [notice] = await notificationsOf(carrier.id);
+    expect(notice.type).toBe("DELIVERY_CODE_RENEWED");
+    expect(notice.message).not.toContain(code);
+    expect((await call(getShipment, carrier, { params })).raw).not.toContain(code);
+    expect((await call(deliver, carrier, { params, body: { code: DELIVERY_CODE } })).status).toBe(422);
+    expect((await call(deliver, carrier, { params, body: { code } })).status).toBe(200);
+    expect(await statusOf(load.id)).toBe("TESLIM_EDILDI");
+  });
+  it("taşıyıcı, başka yük sahibi ve anonim yenileyemez; kilitli değilken 409", async () => {
+    const { carrier, shipper, shipment, params } = await createShipment("YOLDA");
+    expect((await call(renewCode, shipper, { params })).status).toBe(409);
+    await lock(shipment);
+    expect((await call(renewCode, carrier, { params })).status).toBe(403);
+    expect((await call(renewCode, await createUser("SHIPPER"), { params })).status).toBe(403);
+    expect((await call(renewCode, null, { params })).status).toBe(401);
+    expect(await codeOf(shipment.id)).toBe(DELIVERY_CODE);
+  });
+  it("en çok 3 yenileme; eşzamanlı isteklerden yalnız biri geçer; teslimden sonra yenilenemez", async () => {
+    const { shipper, shipment, params } = await createShipment("YOLDA");
+    await lock(shipment);
+    const race = await Promise.all([1, 2, 3].map(() => call(renewCode, shipper, { params })));
+    expect(race.map((r) => r.status).sort()).toEqual([200, 409, 409]);
+    for (const expected of [200, 200, 409]) {
+      await lock(shipment);
+      expect((await call(renewCode, shipper, { params })).status).toBe(expected);
+    }
+    const delivered = await createShipment("TESLIM_EDILDI");
+    await lock(delivered.shipment);
+    expect((await call(renewCode, delivered.shipper, { params: delivered.params })).status).toBe(409);
   });
 });
 

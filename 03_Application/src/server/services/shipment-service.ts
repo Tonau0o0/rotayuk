@@ -1,6 +1,6 @@
 import type { LoadListing, Shipment } from "@/generated/prisma/client";
 import { canCancel, minutesUntil } from "@/lib/domain/cancellation";
-import { verifyDeliveryCode, type CodeCheck } from "@/lib/domain/delivery-code";
+import { renewCode, verifyDeliveryCode, type CodeCheck } from "@/lib/domain/delivery-code";
 import { DomainError } from "@/lib/domain/errors";
 import { locationAccess } from "@/lib/domain/location-access";
 import { shouldComplete, transition } from "@/lib/domain/shipment-state";
@@ -130,6 +130,24 @@ export async function deliverShipment(actor: Actor, id: string, code: string, no
   if (check.result !== "ACCEPTED") {
     throw new DomainError("DELIVERY_CODE_LOCKED", "Teslim kodu çok sayıda hatalı deneme nedeniyle kilitlendi. Yük sahibiyle iletişime geçin.");
   }
+}
+
+/** CR-01: kilitlenen kodu yalnız ilgili yük sahibi, sevkiyat yoldayken yeniler. Taşıyıcıya kod değil, yalnız bilgi gider. */
+export async function renewDeliveryCode(actor: Actor, id: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const shipment = await lockShipment(tx, id);
+    if (shipment.shipperId !== actor.id) throw forbidden();
+    if (shipment.load.status !== "YOLDA") throw new DomainError("CODE_RENEWAL_NOT_ALLOWED", "Teslim kodu yalnızca sevkiyat yoldayken yenilenebilir.");
+    const renewal = renewCode({ code: shipment.deliveryCode, failedAttempts: shipment.failedCodeAttempts, renewals: shipment.codeRenewals });
+    if (!renewal.allowed) throw new DomainError("CODE_RENEWAL_NOT_ALLOWED", renewal.reason);
+    await tx.shipment.update({ where: { id }, data: { deliveryCode: renewal.code, failedCodeAttempts: 0, codeRenewals: { increment: 1 } } });
+    await notify(tx, {
+      userId: shipment.carrierId,
+      type: "DELIVERY_CODE_RENEWED",
+      message: `#${shipment.load.listingNo} numaralı yükün teslim kodu yenilendi. Yeni kodu yük sahibinden isteyin.`,
+      link: link(shipment),
+    });
+  }, TX_OPTIONS);
 }
 
 /** BR-04: eşleşmiş veya yoldaki sevkiyatın iptali. */

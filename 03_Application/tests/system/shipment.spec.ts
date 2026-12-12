@@ -42,6 +42,29 @@ test("TC-S-08 US-07/AC-07-1, AC-07-2: canlı takip ve kodla teslim", async ({ br
   expect((await shipper.request.get(`/api/shipments/${shipment.id}/location`)).status()).toBe(403);
 });
 
+test("TC-S-11 CR-01: kilitlenen kodu yük sahibi yeniler ve teslim tamamlanır", async ({ browser }) => {
+  const [shipper, carrier] = [await signIn(browser, "shipper"), await signIn(browser, "carrier")];
+  const shipment = await createShipment(shipper, carrier, { departed: true });
+  await carrier.goto(shipment.url);
+  for (const remaining of [4, 3, 2, 1, 0]) {
+    await carrier.getByLabel("6 haneli teslim kodu").fill(wrongCode(shipment.deliveryCode));
+    await carrier.getByRole("button", { name: "Teslim et" }).click();
+    await expect(carrier.getByText(remaining ? `Kalan deneme hakkı: ${remaining}.` : /kilitlendi/).first()).toBeVisible();
+  }
+  await evidence(carrier, "TC-S-11-kilitli");
+
+  await shipper.goto(shipment.url);
+  await evidence(shipper, "TC-S-11-yenileme");
+  await shipper.getByRole("button", { name: "Yeni kod oluştur (3 hak)" }).click();
+  await expect(shipper.getByTestId("delivery-code")).not.toHaveText(shipment.deliveryCode);
+  await expect(shipper.getByRole("button", { name: /Yeni kod oluştur/ })).toHaveCount(0);
+  const renewed = ((await shipper.getByTestId("delivery-code").textContent()) ?? "").trim();
+
+  await carrier.getByLabel("6 haneli teslim kodu").fill(renewed);
+  await carrier.getByRole("button", { name: "Teslim et" }).click();
+  await expect(statusBadge(carrier)).toHaveText("Teslim Edildi");
+});
+
 test("TC-N-04 NFR-04: teslimden sonra konum yayını ≤ 60 sn'de durur", async ({ browser }) => {
   test.setTimeout(180_000);
   const [shipper, carrier] = [await signIn(browser, "shipper"), await signIn(browser, "carrier")];

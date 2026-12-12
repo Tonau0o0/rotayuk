@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
+import { ApiActionButton } from "@/components/api-action-button";
 import { Rating, StatusBadge } from "@/components/badges";
 import { VehicleSummary } from "@/components/listing-cards";
 import { PageHeader } from "@/components/page-header";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cityLocation, type TurkishCity } from "@/lib/constants/cities";
-import type { Role } from "@/lib/domain/types";
+import { LIMITS, type Role } from "@/lib/domain/types";
 import { formatDateTime, formatTons } from "@/lib/format";
 import { CARGO_TYPE_LABELS, DELAY_REASON_LABELS } from "@/lib/labels";
 import type { ShipmentDto } from "@/server/dto";
@@ -109,6 +111,25 @@ function CarrierActions({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
   );
 }
 
+/** CR-01: kod kilitlendiyse yenileme düğmesi, hak dolduysa yönetici yönlendirmesi */
+function LockedCodeNotice({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
+  const { id, status, failedCodeAttempts = 0, codeRenewals = 0 } = shipment;
+  if (status !== "YOLDA" || failedCodeAttempts < LIMITS.deliveryCodeAttempts) return null;
+  const remaining = LIMITS.deliveryCodeRenewals - codeRenewals;
+  return (
+    <Alert variant="destructive" className="mt-3">
+      <AlertDescription>
+        <p>Kod, {LIMITS.deliveryCodeAttempts} hatalı deneme nedeniyle kilitlendi. {remaining === 0 && "Yenileme hakkı doldu; yöneticiyle iletişime geçin."}</p>
+        {remaining > 0 && (
+          <ApiActionButton url={`/api/shipments/${id}/code`} size="sm" successText="Yeni teslim kodu oluşturuldu.">
+            Yeni kod oluştur ({remaining} hak)
+          </ApiActionButton>
+        )}
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 /** Teslim kodu ve canlı takip yalnız yük sahibinin ekranındadır. */
 function ShipperPanel({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
   const { id, load, status } = shipment;
@@ -121,6 +142,7 @@ function ShipperPanel({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
         <p className="mt-1 text-sm text-muted-foreground">
           Yükü teslim aldığınızda bu kodu sürücüye söyleyin. Kod taşıyıcıya gösterilmez.
         </p>
+        <LockedCodeNotice shipment={shipment} />
       </Section>
       {status === "YOLDA" && (
         <Section title="Canlı takip">

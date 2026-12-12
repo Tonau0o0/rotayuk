@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { canCancel, minutesUntil, type CancelActor } from "@/lib/domain/cancellation";
 import { checkCompatibility, type LoadRequirements, type VehicleCapability } from "@/lib/domain/compatibility";
-import { DELIVERY_CODE_PATTERN, generateDeliveryCode, verifyDeliveryCode } from "@/lib/domain/delivery-code";
+import { DELIVERY_CODE_PATTERN, generateDeliveryCode, renewCode, verifyDeliveryCode } from "@/lib/domain/delivery-code";
 import { DomainError } from "@/lib/domain/errors";
 import { locationAccess } from "@/lib/domain/location-access";
 import { canReview, nextAverage } from "@/lib/domain/review";
@@ -113,6 +113,22 @@ describe("TC-U-15 FR-10 teslim kodu", () => {
     expect(verifyDeliveryCode(state({ failedAttempts: 4 }), "999999")).toMatchObject({ remainingAttempts: 0, nowLocked: true });
     expect(verifyDeliveryCode(state({ failedAttempts: 4 }), "012345")).toEqual({ result: "ACCEPTED" });
     expect(verifyDeliveryCode(state({ failedAttempts: 5 }), "012345")).toEqual({ result: "LOCKED" });
+  });
+});
+
+describe("TC-U-24 CR-01 teslim kodu yenileme kuralı", () => {
+  it.each([
+    [0, 0, false], [4, 0, false], [5, 0, true], [5, 2, true], [5, 3, false], [4, 3, false],
+  ])("%i hatalı deneme, %i yenileme → izin %s", (failedAttempts, renewals, allowed) => {
+    expect(renewCode({ code: "123456", failedAttempts, renewals }).allowed).toBe(allowed);
+  });
+  it("yeni kod 6 hanelidir ve eskisinden farklıdır", () => {
+    for (let i = 0; i < 1000; i++) {
+      const renewal = renewCode({ code: "123456", failedAttempts: 5, renewals: 0 });
+      if (!renewal.allowed) throw new Error("Yenileme beklenirdi");
+      expect(renewal.code).toMatch(DELIVERY_CODE_PATTERN);
+      expect(renewal.code).not.toBe("123456");
+    }
   });
 });
 
