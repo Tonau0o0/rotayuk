@@ -48,10 +48,25 @@ export const createLoad = (shipper: Page, over: object = {}) =>
     requiredBodyType: "FRIGORIFIK", requiresColdChain: true, requiredTempC: -18, ...over,
   });
 
-/** Eşleşmiş sevkiyat; `departed` ise yola çıkmış olur. */
+let plateNo = 1000;
+/** Kaydedilmiş ve (istenirse) yönetici tarafından doğrulanmış yeni frigorifik araç. */
+export async function createVehicle(carrier: Page, { verified = true } = {}) {
+  const plate = `32 SYS ${plateNo++}`;
+  const vehicle = await post(carrier, "/api/vehicles", {
+    plate, bodyType: "FRIGORIFIK", maxTonnage: 24, documentNo: "SRC432199", coolingMinC: -25, coolingMaxC: 5,
+  });
+  if (verified) {
+    const admin = await signIn(carrier.context().browser()!, "admin");
+    expect((await admin.request.patch(`/api/admin/vehicles/${vehicle.id}`, { data: { status: "VERIFIED" } })).ok()).toBe(true);
+    await admin.context().close();
+  }
+  return { id: vehicle.id, plate };
+}
+
+/** Eşleşmiş sevkiyat; `departed` ise yola çıkmış olur. Her sevkiyat kendi aracını kullanır (CR-02: meşgul araç eşleşemez). */
 export async function createShipment(shipper: Page, carrier: Page, { departed = false } = {}) {
   const load = await createLoad(shipper);
-  const [vehicle] = await (await carrier.request.get("/api/vehicles")).json();
+  const vehicle = await createVehicle(carrier);
   const offer = await post(carrier, "/api/offers", { direction: "CARRIER_OFFER", loadId: load.id, vehicleId: vehicle.id });
   const { shipmentId } = await post<{ shipmentId: string }>(shipper, `/api/offers/${offer.id}/accept`);
   if (departed) await post(carrier, `/api/shipments/${shipmentId}/start`);

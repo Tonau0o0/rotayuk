@@ -7,6 +7,7 @@ import { locationAccess } from "@/lib/domain/location-access";
 import { canReview, nextAverage } from "@/lib/domain/review";
 import { SHIPMENT_EVENTS, shouldComplete, transition, type ShipmentEvent } from "@/lib/domain/shipment-state";
 import { SHIPMENT_STATUSES, type ShipmentStatus } from "@/lib/domain/types";
+import { ACTIVE_SHIPMENT_STATUSES, checkVehicleEligibility } from "@/lib/domain/vehicle-eligibility";
 
 const load = (over: Partial<LoadRequirements> = {}): LoadRequirements => ({
   weightTons: 15, requiredBodyType: null, requiresColdChain: false, requiredTempC: null, requiresAdr: false, ...over,
@@ -37,6 +38,27 @@ describe("TC-U-08 BR-02 uyumluluk karar tablosu (DT-1)", () => {
     expect(codes(load({ ...cold, requiredTempC: 5 }), vehicle(frigo))).toEqual([]);
     expect(codes(load({ ...cold, requiredTempC: 6 }), vehicle(frigo))).toEqual(["TEMPERATURE_OUT_OF_RANGE"]);
     expect(checkCompatibility(load({ weightTons: 23 }), vehicle())[0].message).toBe("Yük ağırlığı (23 ton) aracın azami tonajını (22 ton) aşıyor.");
+  });
+});
+
+describe("TC-U-25 CR-02 araç kullanılabilirliği karar tablosu (DT-5)", () => {
+  const ok = "izin";
+  it.each([
+    ["K1", "OFFER", "VERIFIED", false, ok],
+    ["K2", "OFFER", "VERIFIED", true, ok],
+    ["K3", "OFFER", "PENDING", false, "VEHICLE_NOT_VERIFIED"],
+    ["K4", "OFFER", "REJECTED", false, "VEHICLE_NOT_VERIFIED"],
+    ["K5", "ACCEPT", "VERIFIED", false, ok],
+    ["K6", "ACCEPT", "VERIFIED", true, "VEHICLE_IN_USE"],
+    ["K7", "ACCEPT", "PENDING", false, "VEHICLE_NOT_VERIFIED"],
+    ["K8", "ACCEPT", "REJECTED", true, "VEHICLE_NOT_VERIFIED"],
+  ] as const)("%s %s, belge %s, aktif sevkiyat %s → %s", (_, stage, verification, hasActiveShipment, expected) => {
+    const decision = checkVehicleEligibility({ stage, verification, hasActiveShipment });
+    expect(decision.allowed ? ok : decision.code).toBe(expected);
+    if (!decision.allowed) expect(decision.reason).toMatch(expected === "VEHICLE_IN_USE" ? /başka bir sevkiyatta/ : /doğrulanmadığı/);
+  });
+  it("aracı yalnız ESLESTI ve YOLDA meşgul eder", () => {
+    expect(SHIPMENT_STATUSES.filter((s) => (ACTIVE_SHIPMENT_STATUSES as readonly string[]).includes(s))).toEqual(["ESLESTI", "YOLDA"]);
   });
 });
 

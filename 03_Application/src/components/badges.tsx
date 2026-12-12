@@ -29,7 +29,7 @@ const VERIFICATION_COLORS: Record<VerificationStatus, string> = {
   REJECTED: "bg-red-100 text-red-900",
 };
 
-/** A-08: doğrulanmamış araçlar kullanılabilir ama rozetle işaretlenir. */
+/** A-08: doğrulanmamış araç kaydedilip ilan edilebilir ama teklif ve eşleşmede kullanılamaz (CR-02). */
 export function VerificationBadge({ status }: Readonly<{ status: VerificationStatus }>) {
   return <Badge className={VERIFICATION_COLORS[status]}>{VERIFICATION_LABELS[status]}</Badge>;
 }

@@ -6,6 +6,7 @@ import { GET as getShipment } from "@/app/api/shipments/[id]/route";
 import { GET as listNotifications } from "@/app/api/notifications/route";
 import { POST as readNotifications } from "@/app/api/notifications/read/route";
 import { POST as cancelVehicleListing } from "@/app/api/vehicle-listings/[id]/cancel/route";
+import { POST as cancelShipment } from "@/app/api/shipments/[id]/cancel/route";
 import { PATCH as patchVehicle } from "@/app/api/vehicles/[id]/route";
 import { prisma } from "@/lib/db";
 import { vehicleSchema } from "@/lib/validation/schemas";
@@ -94,6 +95,79 @@ describe("TC-I-15 BR-02 aktif sevkiyattaki araç uyumsuz hale getirilemez", () =
   it("sevkiyat bittikten sonra araç serbestçe değiştirilebilir", async () => {
     const { carrier, vehicle } = await createShipment("TESLIM_EDILDI");
     expect((await call(patchVehicle, carrier, { params: { id: vehicle.id }, body })).status).toBe(200);
+  });
+});
+
+describe("TC-I-17 CR-02 doğrulanmamış veya meşgul araç eşleşemez", () => {
+  const offerBody = (loadId: string, vehicleId: string) => ({ body: { direction: "CARRIER_OFFER", loadId, vehicleId } });
+  it.each(["PENDING", "REJECTED"] as const)("A-08: belgesi %s araçla teklif 422, kayıt yok", async (verificationStatus) => {
+    const [shipper, carrier] = [await createUser("SHIPPER"), await createUser("CARRIER")];
+    const load = await createLoad(shipper.id);
+    const vehicle = await createVehicle(carrier.id, { verificationStatus });
+    const response = await call(postOffer, carrier, offerBody(load.id, vehicle.id));
+    expect(response).toMatchObject({ status: 422, body: { error: { code: "VEHICLE_NOT_VERIFIED", message: expect.stringContaining("doğrulanmadığı") } } });
+    expect(await prisma.offer.count()).toBe(0);
+    expect(await statusOf(load.id)).toBe("ILAN_ACIK");
+  });
+  it("A-08: doğrulanmamış aracın boş araç ilanına talep 422", async () => {
+    const [shipper, carrier] = [await createUser("SHIPPER"), await createUser("CARRIER")];
+    const [load, listing] = [await createLoad(shipper.id), await vehicleListing(carrier.id)];
+    await prisma.vehicle.update({ where: { id: listing.vehicleId }, data: { verificationStatus: "PENDING" } });
+    const response = await call(postOffer, shipper, { body: { direction: "SHIPPER_REQUEST", loadId: load.id, vehicleListingId: listing.id } });
+    expect(response).toMatchObject({ status: 422, body: { error: { code: "VEHICLE_NOT_VERIFIED" } } });
+  });
+  it("A-08: tekliften sonra araç düzenlenip doğrulaması düşerse kabul 422; yeniden doğrulanınca 200", async () => {
+    const [shipper, carrier] = [await createUser("SHIPPER"), await createUser("CARRIER")];
+    const [load, vehicle] = [await createLoad(shipper.id), await createVehicle(carrier.id)];
+    const offer = await call(postOffer, carrier, offerBody(load.id, vehicle.id));
+    const edit = { plate: "32 DEG 777", bodyType: "FRIGORIFIK", maxTonnage: 22, documentNo: "SRC99999", coolingMinC: -25, coolingMaxC: 5 };
+    expect((await call(patchVehicle, carrier, { params: { id: vehicle.id }, body: edit })).status).toBe(200);
+    expect(await act(shipper, offer.body.id, "accept")).toMatchObject({ status: 422, body: { error: { code: "VEHICLE_NOT_VERIFIED" } } });
+    expect(await statusOf(load.id)).toBe("TEKLIF_BEKLIYOR");
+    expect(await prisma.shipment.count()).toBe(0);
+    await prisma.vehicle.update({ where: { id: vehicle.id }, data: { verificationStatus: "VERIFIED" } });
+    expect((await act(shipper, offer.body.id, "accept")).status).toBe(200);
+  });
+  it.each([
+    ["ESLESTI", 409],
+    ["YOLDA", 409],
+    ["TESLIM_EDILDI", 200],
+  ] as const)("A-11: araç %s durumunda başka sevkiyattayken teklif 201, kabul %s", async (status, expected) => {
+    const { carrier, vehicle } = await createShipment(status);
+    const shipper = await createUser("SHIPPER");
+    const load = await createLoad(shipper.id);
+    const offer = await call(postOffer, carrier, offerBody(load.id, vehicle.id));
+    expect(offer.status).toBe(201);
+    const response = await act(shipper, offer.body.id, "accept");
+    expect(response.status).toBe(expected);
+    if (expected === 409) {
+      expect(response.body.error).toMatchObject({ code: "VEHICLE_IN_USE", message: expect.stringContaining("başka bir sevkiyatta") });
+      expect(await offerStatus(offer.body.id)).toBe("PENDING");
+    }
+  });
+  it("A-11: ilk sevkiyat iptal edilince bekleyen teklif kabul edilebilir", async () => {
+    const first = await createShipment("ESLESTI");
+    const shipper = await createUser("SHIPPER");
+    const load = await createLoad(shipper.id);
+    const offer = await call(postOffer, first.carrier, offerBody(load.id, first.vehicle.id));
+    expect((await act(shipper, offer.body.id, "accept")).status).toBe(409);
+    expect((await call(cancelShipment, first.shipper, { params: first.params, body: {} })).status).toBe(200);
+    expect((await act(shipper, offer.body.id, "accept")).status).toBe(200);
+  });
+  it("A-11: aynı araca iki farklı yükte eşzamanlı kabulden yalnız biri geçer (10 tekrar)", async () => {
+    for (let i = 0; i < 10; i++) {
+      const carrier = await createUser("CARRIER");
+      const vehicle = await createVehicle(carrier.id);
+      const pairs = await Promise.all([1, 2].map(async () => {
+        const shipper = await createUser("SHIPPER");
+        const load = await createLoad(shipper.id, { status: "TEKLIF_BEKLIYOR" });
+        return { shipper, offer: await createOfferRow(load, vehicle) };
+      }));
+      const results = await Promise.allSettled(pairs.map((p) => acceptOffer({ ...p.shipper, role: "SHIPPER" }, p.offer.id)));
+      expect(results.map((r) => r.status).sort()).toEqual(["fulfilled", "rejected"]);
+      expect(results.find((r) => r.status === "rejected")).toMatchObject({ reason: { code: "VEHICLE_IN_USE" } });
+      expect(await prisma.shipment.count({ where: { vehicleId: vehicle.id } })).toBe(1);
+    }
   });
 });
 

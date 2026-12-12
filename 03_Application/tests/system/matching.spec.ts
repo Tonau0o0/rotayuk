@@ -1,5 +1,5 @@
 import { expect, test } from "./test";
-import { createLoad, createShipment, evidence, signIn, statusBadge } from "./helpers";
+import { createLoad, createShipment, createVehicle, evidence, post, signIn, statusBadge } from "./helpers";
 
 test("TC-S-05 US-04/AC-04-1, AC-04-2: uyumsuz teklif engellenir, uyumlu teklif eşleşir", async ({ browser }) => {
   const [shipper, carrier, tented] = [await signIn(browser, "shipper"), await signIn(browser, "carrier"), await signIn(browser, "otherCarrier")];
@@ -32,6 +32,7 @@ test("TC-S-05 US-04/AC-04-1, AC-04-2: uyumsuz teklif engellenir, uyumlu teklif e
   await expect(carrier.getByTestId("delivery-code")).toHaveCount(0);
   expect(await carrier.content()).not.toContain(code!);
   await evidence(carrier, "TC-S-05-tasiyici");
+  await post(shipper, `/api${new URL(shipper.url()).pathname}/cancel`); // demo aracı sonraki teste boş kalsın (CR-02)
 });
 
 test("TC-S-05 UC-02 A1: yük sahibi boş araç ilanına talep gönderir, taşıyıcı onaylar", async ({ browser }) => {
@@ -49,6 +50,39 @@ test("TC-S-05 UC-02 A1: yük sahibi boş araç ilanına talep gönderir, taşıy
   await expect(request.getByRole("link", { name: "Sevkiyata git" })).toBeVisible();
   await shipper.goto("/notifications");
   await expect(shipper.locator("main")).toContainText(`#${load.listingNo}`);
+});
+
+test("TC-S-12 CR-02: doğrulanmamış araç teklif veremez, meşgul aracın ikinci teklifi kabul edilemez", async ({ browser }) => {
+  const [shipper, carrier, admin] = [await signIn(browser, "shipper"), await signIn(browser, "carrier"), await signIn(browser, "admin")];
+  const vehicle = await createVehicle(carrier, { verified: false });
+  const [first, second] = [await createLoad(shipper), await createLoad(shipper)];
+  const offerFor = async (load: { id: string }) => {
+    await carrier.goto(`/loads/${load.id}`);
+    await carrier.getByLabel("Araç").selectOption(vehicle.id);
+    await carrier.getByRole("button", { name: "Teklif gönder" }).click();
+  };
+  await offerFor(first);
+  await expect(carrier.getByRole("alert").filter({ hasText: "doğrulanmadığı için" }).first()).toBeVisible();
+  await evidence(carrier, "TC-S-12-dogrulanmamis");
+
+  await admin.goto("/admin");
+  const row = admin.getByTestId("admin-vehicle").filter({ hasText: vehicle.plate });
+  await row.getByRole("button", { name: "Doğrula" }).click();
+  await expect(row).toContainText("Doğrulandı");
+  for (const load of [first, second]) {
+    await offerFor(load);
+    await expect(statusBadge(carrier)).toHaveText("Teklif Bekliyor");
+  }
+
+  await shipper.goto("/offers");
+  const card = (load: { listingNo: number }) => shipper.getByTestId("offer-card").filter({ hasText: `#${load.listingNo}` });
+  await card(first).getByRole("button", { name: "Onayla" }).click();
+  await expect(card(first).getByRole("link", { name: "Sevkiyata git" })).toBeVisible();
+  await card(second).getByRole("button", { name: "Onayla" }).click();
+  await expect(shipper.getByText(/devam eden başka bir sevkiyatta/).first()).toBeVisible();
+  await evidence(shipper, "TC-S-12-mesgul");
+  await shipper.goto(`/loads/${second.id}`);
+  await expect(statusBadge(shipper)).toHaveText("Teklif Bekliyor");
 });
 
 test("TC-S-10 yönetici araç doğrular ve yoldaki sevkiyatı acil iptal eder", async ({ browser }) => {

@@ -13,6 +13,7 @@ export type DomainErrorCode =
   | "OFFER_NOT_PENDING"
   | "OFFER_DUPLICATE"
   | "VEHICLE_IN_USE"
+  | "VEHICLE_NOT_VERIFIED"
   | "DELAY_NOT_ALLOWED";
 
 export class DomainError extends Error {

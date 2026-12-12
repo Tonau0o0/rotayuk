@@ -34,5 +34,6 @@ export const DOMAIN_ERROR_STATUS: Readonly<Record<DomainErrorCode, number>> = {
   OFFER_NOT_PENDING: 409,
   OFFER_DUPLICATE: 409,
   VEHICLE_IN_USE: 409,
+  VEHICLE_NOT_VERIFIED: 422,
   DELAY_NOT_ALLOWED: 409,
 };

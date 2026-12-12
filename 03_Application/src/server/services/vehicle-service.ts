@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { DomainError } from "@/lib/domain/errors";
+import { ACTIVE_SHIPMENT_STATUSES } from "@/lib/domain/vehicle-eligibility";
 import type { VehicleInput } from "@/lib/validation/schemas";
 import { toVehicleDto, type VehicleDto } from "../dto";
 import { notFound } from "../errors";
@@ -18,7 +19,7 @@ export async function createVehicle(carrierId: string, input: VehicleInput): Pro
 /** BR-02 eşleşmeden sonra da geçerlidir: aktif sevkiyatın yükünü taşıyamayacak değişiklik reddedilir (BUG-02). */
 async function assertStillFits(tx: Tx, vehicleId: string, input: VehicleInput): Promise<void> {
   const active = await tx.shipment.findMany({
-    where: { vehicleId, load: { status: { in: ["ESLESTI", "YOLDA"] } } },
+    where: { vehicleId, load: { status: { in: [...ACTIVE_SHIPMENT_STATUSES] } } },
     select: { load: true },
   });
   const blocking = active.find(({ load }) => incompatibilities(load, input).length > 0);
