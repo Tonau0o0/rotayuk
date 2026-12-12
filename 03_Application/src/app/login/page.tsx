@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">Giriş yap</CardTitle>
-          <CardDescription>E-posta adresiniz ve şifrenizle giriş yapın.</CardDescription>
+          <CardDescription>E-posta adresiniz ve parolanızla giriş yapın.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <LoginForm callbackUrl={safeUrl} />
