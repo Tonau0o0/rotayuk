@@ -191,7 +191,7 @@ const f = (formula, result) => ({ formula, result });
       f('SUM(G2:G4)', rows.filter((x) => !['Pass', 'Fail'].includes(x[9])).length)],
   ]);
   s.getColumn(4).numFmt = '0%';
-  table(wb, 'Varsayımlar', [['ID', 8], ['Konu', 50], ['Varsayım', 70]], assumptions);
+  table(wb, 'Varsayımlar', [['ID', 8], ['Konu', 50], ['Varsayım', 70], ['İşveren kararı (12.12.2026)', 34]], assumptions);
   await wb.xlsx.writeFile(path.join(planDir, 'Traceability_Matrix.xlsx'));
 }
 console.log('XLSX üretildi:', { test: testCases.length, yürütme: executions.length, sürümler: versions });

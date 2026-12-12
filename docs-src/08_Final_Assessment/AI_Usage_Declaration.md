@@ -24,7 +24,7 @@ Uygulama sıfırdan başlamamıştır. İsterler gelmeden önce geliştirilmiş 
 
 - Kod ve testleri aynı araç yazmıştır; aynı yanlış anlama ikisine de yansımış olabilir. Bu riski insan kod incelemesi ve karşı grubun UAT'ı azaltır.
 - Kod incelemesini ekip arkadaşı GitHub'da yapmıştır. İnceleme yorumlarına verilen yanıtlar, düzeltmeler ve `Code_Review_Report` metni kullanıcının talimatıyla Claude Code tarafından hazırlanmıştır; raporun kontrol listesi, inceleme süresi ve onayı insanlara bırakılmıştır.
-- UAT, kullanılabilirlik oturumu ve bireysel katkı beyanı **yapay zekâ tarafından doldurulmamıştır**; şablon olarak bırakılmıştır.
+- UAT'ı ve kullanılabilirlik ölçümünü işveren ekibi yürüttü; asıl raporları `06_Validation/*_Isveren.pdf` ve `Employer_Feedback.pdf` dosyalarıdır. Sonuçların özeti, geliştirici yanıtları, BUG-05 ve CR-02 Claude Code ile hazırlandı. Bireysel katkı beyanı **yapay zekâ tarafından doldurulmamıştır**.
 - Konaklama ve radar noktaları sentetiktir; gerçek yer veya kişi bilgisi içermez.
 
 ## 5. Ekip onayı

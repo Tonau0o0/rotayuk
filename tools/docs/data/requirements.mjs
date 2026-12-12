@@ -27,16 +27,16 @@ export const requirements = [
 ].map(([id, type, priority, desc, story, uc]) => ({ id, type, priority, desc, story, uc }));
 
 export const assumptions = [
-  ['A-01', 'FR-11 ↔ BR-05 çelişkisi: ilk puanda TAMAMLANDI olursa ikinci taraf puanlayamaz', 'İki taraf da puanlayınca veya teslimden 7 gün sonra TAMAMLANDI; puanlama TESLIM_EDILDI ve TAMAMLANDI durumlarında açık'],
-  ['A-02', 'UC-04 "doğrudan sistemden onaylar" ↔ FR-10', 'Teslim her zaman 6 haneli kodla yapılır'],
-  ['A-03', 'FR-08 için gerçek radar/çevirme API\'si yok', 'Harici servis arayüzü + test ortamında sahte servis + topluluk yedek katmanı'],
-  ['A-04', 'FR-07 konaklama verisi kaynağı belirtilmemiş', '500 sentetik konaklama noktası + OSRM; yedek olarak haversine tabanlı sağlayıcı'],
-  ['A-05', 'ADR hem kasa tipi hem şart olarak geçiyor', 'Kasa tipi listesi SRS\'teki gibi; ADR şartlı yük ↔ ADR kasa; soğuk zincir + ADR birlikte istenemez'],
-  ['A-06', 'BR-04, Teklif Bekliyor durumunda iptali tanımlamıyor', 'Teklif kabul edilene kadar sahibi geri çekebilir'],
-  ['A-07', 'Yönetici kaydı', 'Yönetici kendini kaydedemez; başlangıç verisiyle (seed) oluşturulur'],
-  ['A-08', 'Doğrulanmamış araç', 'Kullanılabilir, "Doğrulanmamış" rozetiyle görünür'],
-  ['A-09', 'Frigorifik sıcaklık uyumu', 'İstenen sıcaklık aracın soğutma aralığında olmalıdır'],
-  ['A-10', 'NFR-02 ölçümü', 'Kamuya açık OSRM demo sunucusuna yük testi yapılmaz; yük testi yedek sağlayıcıyla, gerçek OSRM ile tekil ölçüm ayrıca raporlanır'],
-  ['A-11', 'Aynı aracın çakışan tarihlerde birden fazla sevkiyata atanması SRS\'te kısıtlanmamış', 'v1.0\'da engellenmez; kalan risk olarak raporlanır, işverene sorulur'],
-  ['A-12', 'Konum sorgusunda 401 / 403 ayrımı (BR-06 "diğer tüm durumlarda 403" ↔ NFR-03 "401/403")', 'Oturumsuz istek 401 (NFR-03); oturumu olan ama yetkisiz istek 403 (BR-06)'],
+  ['A-01', 'FR-11 ↔ BR-05 çelişkisi: ilk puanda TAMAMLANDI olursa ikinci taraf puanlayamaz', 'İki taraf da puanlayınca veya teslimden 7 gün sonra TAMAMLANDI; puanlama TESLIM_EDILDI ve TAMAMLANDI durumlarında açık', 'Onay'],
+  ['A-02', 'UC-04 "doğrudan sistemden onaylar" ↔ FR-10', 'Teslim her zaman 6 haneli kodla yapılır', 'Onay'],
+  ['A-03', 'FR-08 için gerçek radar/çevirme API\'si yok', 'Harici servis arayüzü + test ortamında sahte servis + topluluk yedek katmanı', 'Onay'],
+  ['A-04', 'FR-07 konaklama verisi kaynağı belirtilmemiş', '500 sentetik konaklama noktası + OSRM; yedek olarak haversine tabanlı sağlayıcı', 'Onay'],
+  ['A-05', 'ADR hem kasa tipi hem şart olarak geçiyor', 'Kasa tipi listesi SRS\'teki gibi; ADR şartlı yük ↔ ADR kasa; soğuk zincir + ADR birlikte istenemez', 'Onay'],
+  ['A-06', 'BR-04, Teklif Bekliyor durumunda iptali tanımlamıyor', 'Teklif kabul edilene kadar sahibi geri çekebilir', 'Onay'],
+  ['A-07', 'Yönetici kaydı', 'Yönetici kendini kaydedemez; başlangıç verisiyle (seed) oluşturulur', 'Onay'],
+  ['A-08', 'Doğrulanmamış araç', 'Kaydedilebilir ve boş araç ilanında "Doğrulanmamış" rozetiyle görünür; teklif ve eşleşmede kullanılamaz (422). v1.0\'da kullanılabiliyordu; CR-02 ile değişti', 'Koşullu onay: sevkiyata atanamaz'],
+  ['A-09', 'Frigorifik sıcaklık uyumu', 'İstenen sıcaklık aracın soğutma aralığında olmalıdır', 'Onay'],
+  ['A-10', 'NFR-02 ölçümü', 'Kamuya açık OSRM demo sunucusuna yük testi yapılmaz; yük testi yedek sağlayıcıyla, gerçek OSRM ile tekil ölçüm ayrıca raporlanır', 'Onay'],
+  ['A-11', 'Aynı aracın çakışan tarihlerde birden fazla sevkiyata atanması SRS\'te kısıtlanmamış', 'Engellenir: araç Eşleşti veya Yolda durumunda başka bir sevkiyattayken yeni teklifi kabul edilemez (409). SRS bitiş zamanını tanımlamadığından tarih karşılaştırılmaz. v1.0\'da engellenmiyordu; CR-02 ile değişti', 'Ret: engellenmeli. Kuralın yorumu onay bekliyor'],
+  ['A-12', 'Konum sorgusunda 401 / 403 ayrımı (BR-06 "diğer tüm durumlarda 403" ↔ NFR-03 "401/403")', 'Oturumsuz istek 401 (NFR-03); oturumu olan ama yetkisiz istek 403 (BR-06)', 'Henüz sorulmadı'],
 ];

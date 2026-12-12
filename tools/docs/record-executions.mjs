@@ -1,6 +1,6 @@
 /**
  * Araç çıktılarından yürütme kaydı üretir (elle sonuç yazılmaz).
- * Kullanım: node record-executions.mjs <sürüm> <commit>
+ * Kullanım: node record-executions.mjs <sürüm> <commit> [k6 ve kalıcılık ölçümünün commit'i]
  * Girdi: 05_Dynamic_Testing/results/<sürüm>/{vitest,system,TC-N-01,TC-N-02,persistence}.json (bulunanlar)
  * Bir test ID'sinin tüm kontrolleri geçerse Pass; biri bile kalırsa Fail. "Bilinen hata" işaretli
  * (it.fails / test.fail) testler araçta yeşil görünse de burada Fail sayılır.
@@ -9,9 +9,10 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { manualExecutions } from './data/manual-executions.mjs';
 import { testCases } from './data/testcases.mjs';
 
-const [version, commit] = process.argv.slice(2);
+const [version, commit, measuredCommit = commit] = process.argv.slice(2);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const shotDir = `05_Dynamic_Testing/evidence/${version}`;
 const rel = `05_Dynamic_Testing/results/${version}`;
@@ -62,17 +63,18 @@ for (const [id, limit] of Object.entries(LIMITS)) {
   const d = k6.metrics.islem_suresi.values, failedRate = k6.metrics.http_req_failed.values.rate, checkRate = k6.metrics.checks.values.rate;
   const ok = d['p(95)'] <= limit && failedRate < 0.01 && checkRate > 0.99;
   const osrm = id === 'TC-N-02' ? read('osrm.json') : null;
-  entries.push({ id, version, commit, date: when(k6.recordedAt), status: ok ? 'Pass' : 'Fail', bug: '', by: 'Otomatik koşu (Claude Code)',
+  entries.push({ id, version, commit: measuredCommit, date: when(k6.recordedAt), status: ok ? 'Pass' : 'Fail', bug: '', by: 'Otomatik koşu (Claude Code)',
     actual: `${k6.metrics.http_reqs.values.count} istek, ${k6.metrics.vus_max.values.max} VU; p95 ${d['p(95)'].toFixed(0)} ms (sınır ${limit}), ortalama ${d.avg.toFixed(0)} ms, en yüksek ${d.max.toFixed(0)} ms; HTTP hata %${(failedRate * 100).toFixed(2)}; içerik denetimi %${(checkRate * 100).toFixed(2)}`
       + (osrm ? `. Ayrıca gerçek OSRM ile tekil: ${osrm.map((o) => `${o.km} km ${o.ms} ms (${o.source})`).join(', ')}` : ''),
     evidence: [`${rel}/${id}.json`, osrm && `${rel}/osrm.json`].filter(Boolean).join('; ') });
 }
 
 const p = read('persistence.json');
-if (p) entries.push({ id: 'TC-N-06', version, commit, date: when(p.recordedAt), actual: p.actual, status: p.ok ? 'Pass' : 'Fail', evidence: `${rel}/persistence.json`, bug: '', by: 'Otomatik koşu (Claude Code)' });
+if (p) entries.push({ id: 'TC-N-06', version, commit: measuredCommit, date: when(p.recordedAt), actual: p.actual, status: p.ok ? 'Pass' : 'Fail', evidence: `${rel}/persistence.json`, bug: '', by: 'Otomatik koşu (Claude Code)' });
 
 for (const t of testCases.filter((x) => x.id === 'TC-N-05' || x.id.startsWith('TC-UAT'))) {
-  entries.push({ id: t.id, version, commit: '', date: '', actual: 'Yürütülmedi: karşı grubun UAT oturumu bekleniyor', status: 'Not Run', evidence: '', bug: '', by: '' });
+  const manual = manualExecutions.find((e) => e.id === t.id && e.version === version);
+  entries.push(manual ?? { id: t.id, version, commit: '', date: '', actual: 'Yürütülmedi: işveren oturumu bekleniyor', status: 'Not Run', evidence: '', bug: '', by: '' });
 }
 
 const out = path.join(root, 'tools/docs/data/executions.json');

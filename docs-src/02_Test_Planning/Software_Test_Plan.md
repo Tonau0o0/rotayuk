@@ -45,11 +45,11 @@ Standartlar ders kapsamına uyarlanarak kullanılmıştır; tam uygunluk iddia e
 
 ## 5. Varsayımlar ve açık sorular
 
-SRS'te belirsiz veya çelişkili bulunan noktalar için aşağıdaki varsayımlar kabul edilmiştir. Bunlar işveren ekibine yöneltilecek sorulardır; yanıt gelirse plan güncellenir.
+SRS'te belirsiz veya çelişkili bulunan noktalar için aşağıdaki varsayımlar kabul edilmiş ve işverene sorulmuştur. Kararlar Halil Yaşar tarafından `06_Validation/Employer_Feedback.pdf` içinde verilmiştir; diğer iki işveren üyesinin onayı bekleniyor.
 
 <!-- @table assumptions -->
 
-**A-01'in kabul kriterine etkisi:** AC-08-1, tek puanlamadan sonra "Tamamlandı" durumunu bekler. Bu ifade aynen uygulanırsa FR-11'deki karşılıklı puanlama BR-05 gereği olanaksız hale gelir. Testler A-01'e göre tasarlanmıştır ve bu sapma UAT'ta işverene gösterilecektir.
+**A-01'in kabul kriterine etkisi:** AC-08-1, tek puanlamadan sonra "Tamamlandı" durumunu bekler. Bu ifade aynen uygulanırsa FR-11'deki karşılıklı puanlama BR-05 gereği olanaksız hale gelir. Testler A-01'e göre tasarlanmıştır ve işveren bu sapmayı onaylamıştır (A-01).
 
 ## 6. Test seviyeleri ve hedefler
 
@@ -146,6 +146,18 @@ Tam 2 saat (120 dk) kala iptal **izinlidir** (≥).
 | P2 | TESLIM_EDILDI veya TAMAMLANDI | Evet | Evet | Ret (409, mükerrer) |
 | P3 | Diğer durumlar | Evet | – | Ret (409, erken) |
 | P4 | – | Hayır | – | Ret (403) |
+
+### 8.6.1 DT-5: CR-02 araç kullanılabilirliği karar tablosu (A-08, A-11)
+
+| Kural | Aşama | Araç belgesi | Araç başka aktif sevkiyatta | Beklenen |
+|---|---|---|---|---|
+| K1, K2 | Teklif | Doğrulandı | Hayır / Evet | İzin |
+| K3, K4 | Teklif | Bekliyor / Reddedildi | – | Ret (422) |
+| K5 | Kabul | Doğrulandı | Hayır | İzin |
+| K6 | Kabul | Doğrulandı | Evet | Ret (409) |
+| K7, K8 | Kabul | Bekliyor / Reddedildi | – | Ret (422) |
+
+Aktif sevkiyat: ESLESTI veya YOLDA.
 
 ### 8.7 ST-1: Durum geçiş modeli (BR-03)
 
@@ -292,3 +304,4 @@ Hatalar GitHub Issues'ta ve `07_Defect_Management/Bug_Report.xlsx` içinde izlen
 | v1.1 | 12.12.2026 | Yürütme sırasındaki keşif testinde bulunan BUG-02 için TC-I-15 kataloğa eklendi; diğer tasarımlar ve kriterler değişmedi | Tunahan Karabulut |
 | v1.2 | 12.12.2026 | CR-01 için TC-U-24, TC-I-16 ve TC-S-11 eklendi | Tunahan Karabulut |
 | v1.3 | 12.12.2026 | Kod incelemesi sonrası A-12 varsayımı eklendi; TC-S-09 adımları BUG-04 düzeltmesine göre güncellendi | Tunahan Karabulut |
+| v1.4 | 12.12.2026 | İşveren kararları varsayımlara işlendi (A-08, A-11 değişti); CR-02 için DT-5, TC-U-25, TC-I-17, TC-S-12; BUG-05 için TC-S-07 genişletildi | Tunahan Karabulut |

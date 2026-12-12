@@ -34,7 +34,7 @@
 
 ## 5. v1.1 sonuçları
 
-BUG-02 düzeltildi, CR-01 için TC-I-16 eklendi.
+BUG-02 düzeltildi; CR-01 için TC-I-16, CR-02 için TC-I-17 eklendi; TC-I-07, I-08, I-09 ve I-15 genişletildi. Sonuçlar `107235b`, kapsam tablosu `f9ff487` koşusuna aittir.
 
 <!-- @table results TC-I- v1.1 -->
 

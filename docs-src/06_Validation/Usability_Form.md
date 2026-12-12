@@ -1,6 +1,6 @@
 # Kullanılabilirlik Gözlem Formu (TC-N-05 / NFR-06)
 
-> **ŞABLON – oturum henüz yapılmadı.** Uygulamayı ilk kez kullanan katılımcılarla doldurulur. Ad yazmayın; K1, K2… kullanın.
+> **Kısmen dolduruldu (1/5).** K1 satırları işverenin `Usability_Form_Isveren.pdf` formundan aktarıldı. K2–K5 bekleniyor. Uygulamayı ilk kez kullanan katılımcılarla doldurulur; ad yazmayın, K1, K2… kullanın.
 
 **Yönerge:** Görevi okuyun, yardım etmeyin. Süreyi görev okunduktan sonra başlatın, katılımcı "bitti" dediğinde durdurun. Yanlış sayfaya gitme, reddedilen form ve geri dönüşlerin her birini bir hata sayın.
 
@@ -12,9 +12,9 @@
 
 | Katılımcı | Görev | Süre (sn) | Hata sayısı | Yardımsız tamamladı mı | Not |
 |---|---|---|---|---|---|
-| K1 | G1 | | | | |
-| K1 | G2 | | | | |
-| K1 | G3 | | | | |
+| K1 | G1 | 18 | 0 | Evet | Beyan; ilk kullanım olup olmadığı doğrulanmadı |
+| K1 | G2 | 23 | 0 | Evet | Beyan; ilk kullanım olup olmadığı doğrulanmadı |
+| K1 | G3 | 11 | 0 | Evet | Beyan; ilk kullanım olup olmadığı doğrulanmadı |
 | K2 | G1 | | | | |
 | K2 | G2 | | | | |
 | K2 | G3 | | | | |

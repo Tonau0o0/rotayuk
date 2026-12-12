@@ -24,7 +24,7 @@ const executions = existsSync(execFile) ? JSON.parse(readFileSync(execFile, 'utf
 
 /** Belgelerdeki <!-- @table ad arg --> yer tutucuları ortak veriden doldurulur. */
 const tables = {
-  assumptions: () => md(['ID', 'Konu', 'Varsayım'], assumptions),
+  assumptions: () => md(['ID', 'Konu', 'Varsayım', 'İşveren kararı (12.12.2026)'], assumptions),
   risks: () => md(['ID', 'Risk', 'O', 'E', 'Skor', 'Seviye', 'Azaltma'], [...risks].sort((a, b) => b.p * b.i - a.p * a.i)
     .map((r) => [r.id, r.risk, r.p, r.i, r.p * r.i, level(r.p * r.i), r.mitigation])),
   coverage: () => md(['Req ID', 'Gereksinim', 'Öncelik', 'Testler'], requirements.map((r) => [r.id, r.desc, r.priority,

@@ -50,8 +50,8 @@ v1.0'da `Fail` olan gereksinimler: FR-01, FR-02, FR-05, NFR-03, BR-02.
 
 ## 6. Yorum
 
-- Üç hatanın ikisi yüksek önemdedir ve ikisi de planlı testlerin dışında, beklenmedik bir sonucun araştırılması ve keşif testiyle bulunmuştur. Yalnız planlı testlere bakılsaydı v1.0 olduğundan iyi görünecekti.
-- v1.0 hata yoğunluğu v1.0'da bulunan 3 hatayı, v1.1 değeri bunlara v1.1'de elle testte bulunan BUG-04'ü ekleyerek hesaplanır. İki değer bu yüzden doğrudan kalite karşılaştırması değildir.
-- **Açık hatalar (v1.1):** bilinen açık hata yok. BUG-04 `0e5e4e3` ile düzeltildi; bu raporun test, kapsam ve statik ölçümleri düzeltmeden önceki `f9ff487` koşusuna aittir.
-- Hata sayısı **bulunan** hatalardır. UAT henüz yapılmadığından gerçek sayı daha yüksek olabilir.
+- v1.0'da ekibin bulduğu üç hatanın ikisi yüksek önemdeydi ve planlı testlerin dışında, beklenmedik bir sonucun araştırılması ve keşif testiyle bulundu. BUG-05'i ise işveren UAT'ta buldu: otomatik testler topluluk katmanını yalnız harici servis çökmüşken denetliyordu.
+- v1.0 hata yoğunluğu v1.0'da bulunan 4 hatayı (UAT'taki BUG-05 dahil), v1.1 değeri bunlara BUG-04'ü ekleyerek hesaplanır. İki değer bu yüzden doğrudan kalite karşılaştırması değildir.
+- **Açık hatalar (v1.1):** bilinen açık hata yok. Test sonuçları `107235b`, kapsam ve statik ölçümler ile k6 değerleri `f9ff487` koşusuna aittir; BUG-04, BUG-05 ve CR-02 kodunu içermez.
+- Hata sayısı **bulunan** hatalardır. İşveren v1.1'i henüz test etmediğinden gerçek sayı daha yüksek olabilir.
 - Performans değerleri tek bilgisayarda ölçülmüştür ve yalnız NFR eşiklerinin bu ortamda karşılandığını gösterir.

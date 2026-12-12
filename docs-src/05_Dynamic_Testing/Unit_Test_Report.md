@@ -31,6 +31,6 @@ Her test ID'si birden çok kontrol içerir (sınırın altı, kendisi, üstü gi
 
 ## 5. v1.1 sonuçları
 
-CR-01 için TC-U-24 eklendi; diğer testler değişmeden yeniden çalıştırıldı.
+CR-01 için TC-U-24, CR-02 için TC-U-25 eklendi; diğer testler değişmeden yeniden çalıştırıldı.
 
 <!-- @table results TC-U- v1.1 -->

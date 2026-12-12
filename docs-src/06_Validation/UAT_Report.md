@@ -1,81 +1,68 @@
 # Kullanıcı Kabul Testi (UAT) Raporu – RotaYük
 
-> **ŞABLON – UAT henüz yapılmadı.** Senaryoları geliştirici ekip hazırladı; "Gerçek sonuç", "Durum", "Geri bildirim" ve "Karar" alanlarını **karşı grup** doldurur.
+UAT'ı işveren ekibi yürüttü. **Değerlendiricinin asıl raporu `UAT_Report_Isveren.pdf` dosyasıdır**; varsayım kararları `Employer_Feedback.pdf`, kullanılabilirlik ölçümü `Usability_Form_Isveren.pdf` içindedir. Bu belge sonuçları özetler ve geliştirici ekibin yanıtlarını içerir.
 
 | | |
 |---|---|
-| **Test edilen sürüm / commit** | |
-| **Tarih ve ortam** | |
-| **Yürütenler (karşı grup)** | |
-| **Gözlemci (geliştirici ekip)** | |
+| **Test edilen sürüm** | v1.0 (`git checkout v1.0` talimatı verildi; işveren commit'i doğrulamadı) |
+| **Tarih ve ortam** | 12.12.2026, tarayıcı üzerinden demo uygulama |
+| **Yürüten** | Halil Yaşar (işveren ekibi) |
+| **Gözlemci (geliştirici ekip)** | Belirtilmedi |
+| **İşverenin kararı** | **Koşullu kabul**: 3 Pass, 2 Fail |
 
-## 1. Hazırlık
+## 1. Senaryolar ve işveren sonuçları
 
-Kurulum ve demo hesaplar: depodaki `README.md`. Tüm hesapların parolası `Rota1234`. Taşıyıcı ve yük sahibi için iki ayrı tarayıcı (veya biri gizli pencere) açın.
+| Senaryo | Given / When / Then | İşveren sonucu | Durum |
+|---|---|---|---|
+| UAT-01 (US-01; AC-01-1, AC-01-2) | Yük sahibi giriş yapmış / 18 t Frigorifik ilan yayınlar, sonra 45 t dener / ilk ilan "İlan Açık", ikincisi alan hatasıyla reddedilir | Başarılı (önceki oturum kaydı) | Pass |
+| UAT-02 (US-03; AC-03-1, AC-03-2) | Taşıyıcı "Yük İlanları"nda / filtreler, sonra eşleşmesi olmayan kombinasyon dener / uygun ilanlar veya boş sonuç mesajı ve temizleme seçeneği | Temizleme sonrası 7 ilan listelendi, eski filtre değerleri formda kaldı | **Fail** |
+| UAT-03 (US-04; AC-04-1, AC-04-2) | İlan açık / önce Tenteli, sonra Frigorifik araçla teklif verilir, yük sahibi kabul eder / uyumsuz teklif engellenir, kodu yalnız yük sahibi görür | Başarılı (önceki oturum kaydı) | Pass |
+| UAT-04 (US-05, US-06) | Taşıyıcı "Akıllı Rota"da / İstanbul–Kayseri 4,0 saat, simülasyon, sonra 5,0 saat / molalar, radar işaretleri, 2 km uyarısı; 5,0 saat reddedilir | Rota, mola ve 5 saat reddi doğru; onaylanan radar bildirimi görünmedi, 2 km uyarısı test edilemedi | **Fail** |
+| UAT-05 (US-07, US-08) | Sevkiyat eşleşmiş / yola çıkış, konum, gecikme, yanlış ve doğru kod, karşılıklı puan / konum ve gecikme görünür, doğru kodla yayın durur, durum "Tamamlandı" | Başarılı (önceki oturum kaydı) | Pass |
 
-## 2. Senaryolar
+## 2. Geliştirici yanıtları ve kararlar
 
-### UAT-01 – Yük ilanı oluşturma (US-01; AC-01-1, AC-01-2)
+### 2.1 Senaryolar
 
-- **Given** yük sahibi (`yuk1@rotayuk.test`) giriş yapmış
-- **When** Isparta → İstanbul, 18 t, gelecek tarihli, Frigorifik (−18 °C) ilan yayınlar; ardından ağırlığı 45 t olan ikinci bir ilan dener
-- **Then** ilk ilan "İlan Açık" durumunda listelenir; ikincisi kaydedilmez ve ağırlık alanının altında hata görünür
+| Senaryo | Yanıt | Karar | Kayıt |
+|---|---|---|---|
+| UAT-01 | Ek kanıt istendi. AC-01-1 ve AC-01-2, v1.1'de TC-S-01, TC-S-02 ve TC-I-02 ile yeniden doğrulandı | Değişiklik yok | – |
+| UAT-02 | v1.0'da bilinen BUG-03 ile aynı belirti. Frigorifik filtre kombinasyonu ve alanların sıfırlanması v1.1'de TC-S-04 ve TC-I-14 ile yeniden doğrulandı | v1.1'de düzeltildi (`c6b920b`); işveren retest'i bekleniyor | BUG-03, [#4](https://github.com/Tonau0o0/rotayuk/issues/4) |
+| UAT-03 | Ek kanıt istendi. Uyumsuz teklif ve kod gizliliği v1.1'de TC-S-05, TC-I-03 ve TC-I-04 ile yeniden doğrulandı | Değişiklik yok; eşleşme kuralları CR-02 ile sıkılaştı | CR-02, [#10](https://github.com/Tonau0o0/rotayuk/issues/10) |
+| UAT-04 | Yeni ve gerçek bir hata (Bölüm 2.2) | v1.1'de düzeltildi (`6cb5f4a`); işveren retest'i bekleniyor | BUG-05, [#9](https://github.com/Tonau0o0/rotayuk/issues/9) |
+| UAT-05 | Ek kanıt istendi. Konum, gecikme, kod ve puanlama v1.1'de TC-S-08, TC-S-09, TC-N-04 ve TC-I-05…I-07 ile yeniden doğrulandı | Değişiklik yok | – |
 
-| Gerçek sonuç | Durum (Pass/Fail) | Geri bildirim |
-|---|---|---|
-| | | |
+### 2.2 UAT-04 incelemesi
 
-### UAT-02 – İlan filtreleme (US-03; AC-03-1, AC-03-2)
-
-- **Given** taşıyıcı (`sofor1@rotayuk.test`) "Yük İlanları" sayfasında
-- **When** Isparta → İstanbul, Frigorifik ve en az 4 puan ile filtreler; ardından eşleşmesi olmayan bir kombinasyon dener
-- **Then** yalnız uygun ilanlar görünür; sonuç yoksa "Kriterlerinize uygun ilan bulunamadı" mesajı ve filtre temizleme seçeneği çıkar
-
-| Gerçek sonuç | Durum (Pass/Fail) | Geri bildirim |
-|---|---|---|
-| | | |
-
-### UAT-03 – Teklif ve eşleşme (US-04; AC-04-1, AC-04-2)
-
-- **Given** UAT-01'deki ilan açık; `sofor2@rotayuk.test` Tenteli (uyumsuz), `sofor1@rotayuk.test` 24 t Frigorifik (uyumlu) araca sahip
-- **When** önce `sofor2`, sonra `sofor1` teklif vermeyi dener; yük sahibi gelen teklifi kabul eder
-- **Then** uyumsuz teklif gerekçesiyle engellenir; kabulden sonra durum "Eşleşti" olur ve 6 haneli kodu **yalnız yük sahibi** görür
-
-| Gerçek sonuç | Durum (Pass/Fail) | Geri bildirim |
-|---|---|---|
-| | | |
-
-### UAT-04 – Mola duraklı ve radarlı rota (US-05, US-06)
-
-- **Given** taşıyıcı "Akıllı Rota" sayfasında
-- **When** İstanbul → Kayseri için 4,0 saat aralıkla rota oluşturur, sürüş simülasyonunu başlatır; sonra 5,0 saat dener
-- **Then** her biri en az 45 dk molalar, toplam süre ve radar işaretleri görünür; radara 2 km kala uyarı çıkar; 5,0 saat "geçerli aralık 1,0–4,5 saat" mesajıyla reddedilir
-
-| Gerçek sonuç | Durum (Pass/Fail) | Geri bildirim |
-|---|---|---|
-| | | |
-
-### UAT-05 – Canlı takip, teslim ve puanlama (US-07, US-08)
-
-- **Given** UAT-03'te eşleşen sevkiyat
-- **When** taşıyıcı yola çıkar, simülasyonla konum paylaşır, gecikme bildirir; önce yanlış, sonra doğru kodu girer; iki taraf birbirini puanlar
-- **Then** yük sahibi konumu ve gecikme bildirimini görür; yanlış kod teslimi tamamlamaz; doğru kodla konum yayını durur; iki puandan sonra durum "Tamamlandı" olur
-
-| Gerçek sonuç | Durum (Pass/Fail) | Geri bildirim |
-|---|---|---|
-| | | |
-
-## 3. Karşı gruba özellikle sorulacaklar
-
-- **A-01:** AC-08-1 tek puanlamadan sonra "Tamamlandı" der; biz iki tarafın da puanlamasını bekliyoruz. Bu kabul edilebilir mi?
-- **A-08:** Doğrulanmamış aracın rozetle kullanılabilmesi uygun mu?
-- **A-11:** Aynı aracın çakışan tarihli iki sevkiyata atanması engellenmeli mi?
-
-## 4. Karar
-
-| Özet | Değer |
+| Olasılık | Bulgu |
 |---|---|
-| Pass / Fail / yürütülmedi | |
-| Kabul kararı (Kabul / Koşullu kabul / Ret) | |
-| Koşullar ve açılan Issue'lar | |
-| Karşı grup – ad, tarih, imza | |
+| Onay kalıcı değil | Elendi: kayıt veritabanında `VERIFIED` |
+| Bildirim rotadan uzak | Elendi: 39.88545, 32.61191 noktası 777,8 km'lik OSRM rotasına 5,5 m uzakta (sınır 1 km) |
+| Önbellek | Elendi: rota ve radar sonucu önbelleğe alınmıyor |
+| **Kök neden** | Harici radar servisi yanıt verdiğinde topluluk katmanı hiç okunmuyordu; onaylı bildirimler yalnız servis hata verdiğinde görünüyordu |
+
+**Onaydan önceki "Radar ve çevirme (0)" değeri** ayrı bir veri kısıtıdır, hata değildir (A-03). Sentetik radar noktaları il merkezleri arasındaki doğrular üzerindedir; bu rotaya en yakını 2,29 km'dedir. Harici servisin işaretlerini görmek için İzmir–Uşak rotası kullanılabilir (ölçümde 1 nokta).
+
+### 2.3 Varsayım kararları ve diğer geri bildirim
+
+| Konu | İşveren | Yanıt |
+|---|---|---|
+| A-01…A-07, A-09, A-10 | Onay | STP güncellendi |
+| A-08 doğrulanmamış araç | Koşullu onay: kaydedilebilir, sevkiyata atanamaz | CR-02 ile uygulandı (`b03172b`) |
+| A-11 çakışan sevkiyatlar | Ret: engellenmeli | CR-02 ile uygulandı; kuralın yorumu `Change_Request_CR-02.pdf` Bölüm 2'de, işveren onayı bekliyor |
+| A-12 konum sorgusunda 401 / 403 | Sorulmadı (UAT'tan sonra eklendi) | İşverene iletilecek |
+| CR-01 | Halil Yaşar: Onay; iki üye bekleniyor | `CR-01_Isveren_Onayli.pdf` |
+| TC-N-05 | 1/5 katılımcı, 3/3 görev başarılı | Kısmi; 4 katılımcı daha gerekir, NFR-06 doğrulanmadı |
+
+## 3. İşveren retest'i için adımlar (v1.1)
+
+1. Commit'i kaydedin: `git rev-parse --short HEAD`.
+2. **UAT-02:** "Yük İlanları"nda filtreleyin, "Filtreleri temizle"ye basın. Liste ve tüm form alanları sıfırlanmalı.
+3. **UAT-04:** İstanbul–Kayseri, 4 saat. Simülasyonu başlatın, konumu boş bırakıp radar bildirin. Yönetici olarak doğrulayın, rotayı yeniden oluşturun: sayaç artmalı ve simülasyon noktaya yaklaşınca 2 km uyarısı çıkmalı.
+4. **CR-02:** yeni bir araç kaydedip doğrulanmadan teklif verin: gerekçeyle reddedilmeli.
+
+## 4. Açık koşullar
+
+- BUG-03, BUG-05 ve CR-02 için işveren retest'i.
+- TC-N-05 için dört katılımcı.
+- İşveren ekibinden İbrahim Harun Vardar ve Melih Uğurlu'nun onayı; raporlardaki imza alanları boş.

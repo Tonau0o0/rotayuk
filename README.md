@@ -77,7 +77,7 @@ Next.js 16.5 · React 19.3 · Prisma 7.10 · PostgreSQL 17 (Docker/CI) veya `emb
 | [`03_Application/`](03_Application) | Uygulama, testler, betikler |
 | [`04_Static_Verification/`](04_Static_Verification) | Statik analiz raporu; kod inceleme raporu (bulgular ve yanıtlar; kontrol listesi ve onay insanda) |
 | [`05_Dynamic_Testing/`](05_Dynamic_Testing) | Birim, entegrasyon, sistem raporları; ham sonuçlar, ekran görüntüleri, kapsam |
-| [`06_Validation/`](06_Validation) | UAT raporu ve kullanılabilirlik formu (şablon) |
+| [`06_Validation/`](06_Validation) | İşverenin UAT raporu, geri bildirimi ve kullanılabilirlik formu; geliştirici yanıtları |
 | [`07_Defect_Management/`](07_Defect_Management) | Hata kayıtları, değişiklik talebi, regresyon raporu |
 | [`08_Final_Assessment/`](08_Final_Assessment) | Kalite metrikleri, V&V özeti, yapay zekâ beyanı, bireysel katkılar (şablon) |
 

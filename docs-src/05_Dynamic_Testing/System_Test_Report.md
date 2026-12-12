@@ -42,11 +42,11 @@ BUG-01, "kararsız test" olarak geçiştirilmek yerine araştırıldığı için
 
 ## 5. Yürütülmeyen testler
 
-**TC-N-05 (kullanılabilirlik, NFR-06)** gerçek katılımcı gerektirir; UAT oturumunda yapılacaktır. Form: `06_Validation/Usability_Form.pdf`.
+**TC-N-05 (kullanılabilirlik, NFR-06):** 5 katılımcıdan 1'i tamamlandı (K1: 18, 23, 11 sn; 0 hata). Ölçüt en az 4/5 katılımcı istediği için sonuç verilemez; `Blocked` olarak kayıtlıdır. Form: `06_Validation/Usability_Form_Isveren.pdf`.
 
 ## 6. v1.1 sonuçları
 
-Tüm otomatik sistem testleri yeniden yürütüldü; CR-01 için TC-S-11 eklendi.
+Tüm Playwright testleri `107235b` üzerinde yeniden yürütüldü; CR-01 için TC-S-11, CR-02 için TC-S-12 eklendi, TC-S-07 BUG-05 için genişletildi. TC-N-01, N-02 ve N-06 `f9ff487` ölçümüdür.
 
 <!-- @table results TC-S- v1.1 -->
 
@@ -54,4 +54,6 @@ Tüm otomatik sistem testleri yeniden yürütüldü; CR-01 için TC-S-11 eklendi
 
 **v1.0 ile performans karşılaştırması:** v1.1 koşusu sırasında bilgisayarda başka uygulamalar (oyun, tarayıcı, müzik) açıktı ve işlemci %99 yükteydi; sistem testleri de yaklaşık iki kat uzun sürdü. Bu yüzden p95 artışı (arama 45 → 122 ms, rota 118 → 177 ms) koda bağlanamaz ve iki sürüm doğrudan karşılaştırılamaz. Sonuç yalnız eşiklerin yük altında da karşılandığını gösterir. v1.1'de gerçek OSRM ölçümü tekrarlanmadı; rota sağlayıcısı değişmedi.
 
-**BUG-04 (FR-11, BR-05; Low / P3), çözüldü:** puan formu puanlamadan sonra ve sevkiyat Yolda iken de görünüyordu (elle test ve PR #1 incelemesi). `0e5e4e3` ile düzeltildi; güncellenen TC-S-09 ile tüm sistem testleri yeniden koşuldu (24/24 Pass, `05_Dynamic_Testing/results/v1.1-review/`). Yukarıdaki tablolar önceki v1.1 koşusuna (`f9ff487`) aittir; o koşudaki TC-S-09 formun kaybolmasını denetlemiyordu.
+**BUG-04 (Low / P3), çözüldü:** puan formu puanlamadan sonra ve Yolda iken de görünüyordu; `0e5e4e3` ile düzeltildi, TC-S-09 artık denetliyor.
+
+**BUG-05 (Medium / P2), çözüldü:** işveren UAT'ında bulundu; `6cb5f4a` ile düzeltildi. TC-S-07 aynı adımları ve 2 km uyarısını arayüzden doğruluyor.

@@ -35,4 +35,12 @@ export const bugs = [
     cause: 'Kod incelemesi: shipments/[id]/page.tsx formu yalnız rol ve duruma göre gösteriyor, daha önce puanlandığına bakmıyor (router.refresh çağrısı mevcut). Düzeltme notu: ilk gözlemdeki "sekme değiştirip dönünce ya da yenileyince kayboluyor" bilgisi yanlıştı; 20:18 kontrolü yenilemede formun boş olarak göründüğünü gösterdi ve kök nedenle uyumlu',
     status: 'Resolved', fixCommit: '0e5e4e3', fixed: 'v1.1', retest: 'Pass',
   },
+  {
+    id: 'BUG-05', issue: `${repo}/issues/9`, req: 'FR-08', test: 'TC-UAT-04, TC-I-09, TC-S-07', title: 'Yönetici onaylı radar bildirimi rotada görünmüyor', found: 'v1.0', env: 'İşveren UAT\'ı, 12.12.2026 (commit doğrulanmadı); v1.1 dalında ve gerçek OSRM rotasında yeniden üretildi',
+    steps: '1) İstanbul–Kayseri rotası 2) Simülasyon konumundan radar bildir (39.88545, 32.61191) 3) Yönetici doğrular 4) Rotayı yeniden oluştur',
+    expected: 'Onaylı nokta rotada işaretlenir ve 2 km kala uyarı verir', actual: 'Radar sayacı 0 kalıyor',
+    severity: 'Medium', priority: 'P2', evidence: '06_Validation/UAT_Report_Isveren.pdf; nokta rotaya 5,5 m (777,8 km OSRM), kayıt VERIFIED',
+    cause: 'resolveRadars, harici servis yanıt verdiğinde topluluk katmanını okumuyordu; onaylı bildirimler yalnız servis hatasında görünüyordu',
+    status: 'Resolved', fixCommit: '6cb5f4a', fixed: 'v1.1', retest: 'Pass',
+  },
 ];

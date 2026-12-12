@@ -7,7 +7,7 @@
 | **Kaynak** | Geliştirici ekip, v1.0'da bilinen kısıt |
 | **Tarih / hedef sürüm** | 12.12.2026 / v1.1 |
 | **Öncelik** | P2 |
-| **Durum** | `cr/CR-01` dalında uygulandı; **onay ve birleştirme bekliyor** |
+| **Durum** | `cr/CR-01` dalında uygulandı; işverenden Halil Yaşar onayladı, **diğer onaylar ve birleştirme bekliyor** |
 
 ## 1. Gerekçe
 
@@ -46,9 +46,11 @@ FR-10 teslimi 6 haneli koda bağlar; kaba kuvvete karşı kod 5 hatalı denemede
 
 ## 6. Onay
 
-> Bu alanı insanlar doldurur.
+İşverenin onay kaydı: `CR-01_Isveren_Onayli.pdf` (imza sütunu boştur). Geliştirici ekip satırını ekip doldurur.
 
 | Rol | Ad | Karar (Onay / Ret) | Tarih | İmza |
 |---|---|---|---|---|
 | Geliştirici ekip | | | | |
-| İşveren ekibi | | | | |
+| İşveren ekibi | Halil Yaşar | Onay | 12.12.2026 | – |
+| İşveren ekibi | İbrahim Harun Vardar | İmza bekleniyor | | |
+| İşveren ekibi | Melih Uğurlu | İmza bekleniyor | | |

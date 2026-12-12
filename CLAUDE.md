@@ -50,7 +50,7 @@ Bu dosya, bu depoda çalışan Claude Code oturumunun **tek doğruluk kaynağıd
 SHIPPER (Yük Sahibi), CARRIER (Taşıyıcı/Şoför), ADMIN. Kayıt: e-posta + parola (≥8 karakter, en az 1 harf ve 1 rakam). ADMIN kendini kaydedemez; seed ile gelir (A-07). Parola bcrypt. Her API'de sunucu tarafı rol kontrolü; yetkisiz → 401 (oturum yok) / 403 (rol/sahiplik yok).
 
 ### 4.2 Araç (FR-02)
-Alanlar: plaka (TR formatı, il kodu 01–81: `^(0[1-9]|[1-7][0-9]|8[01]) ?[A-Z]{1,3} ?\d{2,5}$`), kasa tipi `FRIGORIFIK | TENTELI | DAMPERLI | ADR | ACIK`, azami tonaj 1–40 (0,1 hassasiyet), soğutma aralığı min/max °C (sadece FRIGORIFIK'te zorunlu; −25 ≤ min ≤ max ≤ +15), SRC/K1 belge no (5–20 harf/rakam), doğrulama durumu `PENDING | VERIFIED | REJECTED` (ADMIN değiştirir). Doğrulanmamış araç ilan/teklifte kullanılabilir ama "Doğrulanmamış" rozetiyle görünür (A-08).
+Alanlar: plaka (TR formatı, il kodu 01–81: `^(0[1-9]|[1-7][0-9]|8[01]) ?[A-Z]{1,3} ?\d{2,5}$`), kasa tipi `FRIGORIFIK | TENTELI | DAMPERLI | ADR | ACIK`, azami tonaj 1–40 (0,1 hassasiyet), soğutma aralığı min/max °C (sadece FRIGORIFIK'te zorunlu; −25 ≤ min ≤ max ≤ +15), SRC/K1 belge no (5–20 harf/rakam), doğrulama durumu `PENDING | VERIFIED | REJECTED` (ADMIN değiştirir). Doğrulanmamış araç ilanda "Doğrulanmamış" rozetiyle görünür; teklif ve eşleşmede kullanılamaz (A-08, CR-02).
 
 ### 4.3 İlanlar (FR-03, FR-04)
 - **Yük ilanı (LoadListing)** – yük sahibi: çıkış/varış ili, yük türü, ağırlık 1–40 ton, yükleme tarihi-saati (gelecekte), şartlar: `requiredBodyType?`, `requiresColdChain` (+ istenen sıcaklık −25..+15), `requiresAdr`. Hem soğuk zincir hem ADR isteyen ilan reddedilir (tek kasa tipi; A-05).
@@ -103,6 +103,7 @@ Tam 2 saat (120 dk) **izinli** (≥).
 
 ### 4.8 Radar/çevirme (FR-08, NFR-05, US-06)
 - `RadarProvider`: `ExternalRadarProvider` (`RADAR_API_URL`; geliştirme/testte depo içi sahte servis `/api/mock/radar?delayMs=&status=`), **5 sn timeout** (AbortController). Timeout / 5xx / ağ hatası → `CommunityRadarProvider` (DB `RadarPoint`, `source=COMMUNITY`, yalnız `VERIFIED` olanlar) + uyarı metni **birebir**: `Canlı trafik verisi geçici olarak alınamadı, yerel veriler gösteriliyor`.
+- Harici servis çalışırken de `VERIFIED` topluluk noktaları harici veriye eklenir (BUG-05).
 - Rotaya ≤ 1 km olan noktalar işaretlenir. 2 km uyarısı saf fonksiyon `nearbyAlerts(position, points, 2.0)`; ≤ 2,0 km → uyarı.
 - Taşıyıcı topluluk radar bildirimi gönderebilir (`PENDING`); ADMIN doğrular/reddeder (Vision: yönetici denetimi).
 
@@ -140,7 +141,9 @@ Admin, 3 taşıyıcı (doğrulanmış araçlar: frigorifik 24 t, tenteli 18 t, A
 | A-05 | ADR hem kasa tipi hem şart | Kasa tipi listesi SRS'teki gibi; ADR şartlı yük ↔ ADR kasa; soğuk zincir+ADR birlikte istenemez |
 | A-06 | BR-04 TEKLIF_BEKLIYOR iptali tanımsız | Teklif kabul edilene kadar geri çekilebilir |
 | A-07 | Admin kaydı | Admin kendini kaydedemez; seed |
-| A-08 | Doğrulanmamış araç | Kullanılabilir, "Doğrulanmamış" rozeti |
+| A-08 | Doğrulanmamış araç | İşveren kararı (CR-02): kaydedilir ve "Doğrulanmamış" rozetiyle ilan edilir; teklif ve kabulde 422 |
+| A-11 | Aynı aracın çakışan sevkiyatları | İşveren kararı (CR-02): araç ESLESTI/YOLDA başka sevkiyattayken yeni teklifi kabul edilemez (409) |
+| A-12 | Konum 401/403 | Oturumsuz 401, oturumlu yetkisiz 403 |
 | A-09 | Frigorifik sıcaklık uyumu | İstenen sıcaklık aracın soğutma aralığında olmalı |
 | A-10 | NFR-02 ölçümü | Kamu OSRM demo sunucusuna yük testi yapılmaz; yük testi Fallback/sahte sağlayıcıyla, gerçek OSRM ile tekil ölçüm ayrıca raporlanır |
 
