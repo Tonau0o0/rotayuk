@@ -124,7 +124,8 @@ export async function acceptOffer(actor: Actor, offerId: string, now = new Date(
     const status = transition(offer.load.status, "OFFER_ACCEPTED");
     assertNotExpired(offer.load, now);
     await lockVehicle(tx, offer.vehicleId); // BUG-02: araç bu sırada değiştirilemez
-    assertCompatible(offer.load, await tx.vehicle.findUniqueOrThrow({ where: { id: offer.vehicleId } }));
+    const vehicle = await tx.vehicle.findUniqueOrThrow({ where: { id: offer.vehicleId } }); // kilit altındaki güncel araç
+    assertCompatible(offer.load, vehicle);
     await claimVehicleListing(tx, offer.vehicleListingId);
     await rejectCompetingOffers(tx, offer);
 
@@ -148,7 +149,7 @@ export async function acceptOffer(actor: Actor, offerId: string, now = new Date(
       message: `#${offer.load.listingNo} numaralı yük için teklifiniz kabul edildi.`,
       link: `/shipments/${shipment.id}`,
     });
-    return { ...offer, status: "ACCEPTED" as const, shipment };
+    return { ...offer, vehicle, status: "ACCEPTED" as const, shipment };
   }, TX_OPTIONS);
 
   if (accepted.vehicleListingId) await rejectListingRequests(accepted.vehicleListingId);

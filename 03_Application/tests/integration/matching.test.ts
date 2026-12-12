@@ -11,6 +11,7 @@ import { prisma } from "@/lib/db";
 import { vehicleSchema } from "@/lib/validation/schemas";
 import { acceptOffer } from "@/server/services/offer-service";
 import { updateVehicle } from "@/server/services/vehicle-service";
+import { lockVehicle } from "@/server/services/db-types";
 
 beforeEach(resetDatabase);
 
@@ -65,6 +66,19 @@ describe("TC-I-15 BR-02 aktif sevkiyattaki araç uyumsuz hale getirilemez", () =
     const { carrier, vehicle } = await createShipment("YOLDA");
     const compatible = { plate: "32 DEG 102", bodyType: "FRIGORIFIK", maxTonnage: 20, documentNo: "SRC12345", coolingMinC: -20, coolingMaxC: 0 };
     expect((await call(patchVehicle, carrier, { params: { id: vehicle.id }, body: compatible })).status).toBe(200);
+  });
+  it("kabul yanıtı, kilit altında denetlenen güncel aracı döner", async () => {
+    const [shipper, carrier] = [await createUser("SHIPPER"), await createUser("CARRIER")];
+    const [load, vehicle] = [await createLoad(shipper.id, { status: "TEKLIF_BEKLIYOR" }), await createVehicle(carrier.id)];
+    const offer = await createOfferRow(load, vehicle);
+    let pending!: ReturnType<typeof acceptOffer>;
+    await prisma.$transaction(async (tx) => {
+      await lockVehicle(tx, vehicle.id);
+      pending = acceptOffer({ id: shipper.id, role: "SHIPPER" } as Parameters<typeof acceptOffer>[0], offer.id);
+      await new Promise((resolve) => setTimeout(resolve, 1000)); // kabul, araç kilidinde bekler
+      await tx.vehicle.update({ where: { id: vehicle.id }, data: { maxTonnage: 23 } });
+    }, { timeout: 10_000 });
+    expect((await pending).vehicle.maxTonnage).toBe(23);
   });
   it("kabul ile araç değişikliği yarışında uyumsuz eşleşme oluşmaz (10 tekrar)", async () => {
     for (let i = 0; i < 10; i++) {
