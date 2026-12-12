@@ -38,4 +38,17 @@ Plan en az 5 etkilenen testin yeniden yürütülmesini gerektiriyordu. Otomasyon
 
 ## 6. Açık hatalar
 
-BUG-04 (Low / P3): puanlama formu gönderimden sonra ekranda kalıyor, sayfa yeniden yüklenince de boş olarak tekrar görünüyor (ilk "yenileyince kayboluyor" gözlemi yanlıştı). Yukarıdaki koşulardan sonra elle testte bulundu; düzeltilmedi, retest `Not Run`.
+Yukarıdaki koşulardan sonra elle testte BUG-04 (Low / P3) bulundu; `0e5e4e3` ile düzeltildi ve retest edildi (Bölüm 7). Bilinen açık hata yoktur.
+
+## 7. İnceleme sonrası düzeltmeler
+
+PR #1 ve PR #6 incelemelerinden sonra `cr/CR-01` dalında yapılan değişiklikler. Her düzeltmeden sonra unit + integration testleri çalıştırıldı; son durumda (`0e5e4e3`) 411/411 unit + integration ve 24/24 sistem testi geçti. Ham sonuçlar: `05_Dynamic_Testing/results/v1.1-review/`. Performans (k6) ve kalıcılık testleri bu turda **yeniden çalıştırılmadı**; Bölüm 2–5'teki tablolar `f9ff487` koşusuna aittir.
+
+| Değişen davranış | Commit | Yeni / güncellenen kontrol | Düzeltmeden önce | Sonra | Regresyon (yeniden koşulan) |
+|---|---|---|---|---|---|
+| İptal 2 saat eşiği kilit alındıktan sonraki saate göre | `62daeed` | TC-I-08: kilit beklerken eşik geçilirse 409 | Fail | Pass | TC-U-16, TC-I-08 |
+| Tamamlama ve `completedAt` tek işlemde | `d37d876` | TC-I-07: eski veriyle ikinci çağrı zaman damgasını ezmez | Fail | Pass | TC-I-07, TC-S-09 |
+| Teklif kabul yanıtı güncel aracı döner | `c822d30` | TC-I-15: kilit beklerken değişen araç yanıtta görünür | Fail | Pass | TC-I-04, TC-I-12, TC-I-15, TC-S-05 |
+| Puan formu yalnız izin verilen durumda (BUG-04) | `0e5e4e3` | TC-S-09: Yolda ve puanladıktan sonra form yok; eski sekmeden gönderim reddedilir | Elle testte Fail | Pass | TC-I-07, TC-S-08, TC-S-09, TC-N-03 (XSS) |
+
+Not: `62daeed` sonrasındaki ilk tam koşuda Vitest işlenmemiş bir hata bildirdi (392/409 test sayıldı, 7 dosyadan 6'sı tamamlandı). Hata ayrıntısı kaydedilmedi; ardından yapılan altı tam koşuda (409/409) ve sonraki koşularda tekrarlanmadı. Nedeni belirlenemedi.

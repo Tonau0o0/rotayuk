@@ -23,7 +23,8 @@ Uygulama sıfırdan başlamamıştır. İsterler gelmeden önce geliştirilmiş 
 ## 4. Sınırlar
 
 - Kod ve testleri aynı araç yazmıştır; aynı yanlış anlama ikisine de yansımış olabilir. Bu riski insan kod incelemesi ve karşı grubun UAT'ı azaltır.
-- Kod incelemesi, UAT, kullanılabilirlik oturumu ve bireysel katkı beyanı **yapay zekâ tarafından doldurulmamıştır**; şablon olarak bırakılmıştır.
+- Kod incelemesini ekip arkadaşı GitHub'da yapmıştır. İnceleme yorumlarına verilen yanıtlar, düzeltmeler ve `Code_Review_Report` metni kullanıcının talimatıyla Claude Code tarafından hazırlanmıştır; raporun kontrol listesi, inceleme süresi ve onayı insanlara bırakılmıştır.
+- UAT, kullanılabilirlik oturumu ve bireysel katkı beyanı **yapay zekâ tarafından doldurulmamıştır**; şablon olarak bırakılmıştır.
 - Konaklama ve radar noktaları sentetiktir; gerçek yer veya kişi bilgisi içermez.
 
 ## 5. Ekip onayı

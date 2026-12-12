@@ -1,17 +1,15 @@
 # Kod İnceleme Raporu – RotaYük
 
-> **ŞABLON – henüz doldurulmadı.** Kod incelemesini ekip üyeleri yapar. Aşağıdaki boş alanlar GitHub'daki gerçek inceleme yorumlarına göre doldurulmalıdır; yapılmamış inceleme yazılmamalıdır.
+> İnceleme yorumları GitHub'daki gerçek kayıtlardan aktarılmıştır. Yazar yanıtları ve düzeltmeler Claude Code ile hazırlanmıştır. Kontrol listesi, inceleme süresi ve nihai onay **insanlar tarafından doldurulacaktır**.
 
 ## 1. İncelenen değişiklikler
 
-| PR | Konu | Yazar | İnceleyen | Tarih | Karar |
-|---|---|---|---|---|---|
-| [PR-1](https://github.com/Tonau0o0/rotayuk/pull/1) | v1.0 çekirdek uygulama (FR-01…12) | Tunahan Karabulut | [EKİP ÜYESİ 2] | | |
-| [PR-2](https://github.com/Tonau0o0/rotayuk/pull/6) | v1.1: hata düzeltmeleri ve CR-01 | Tunahan Karabulut | [EKİP ÜYESİ 2] | | |
+| PR | Konu | Yazar | İnceleyen | Tarih | İncelenen commit | GitHub durumu |
+|---|---|---|---|---|---|---|
+| [PR-1](https://github.com/Tonau0o0/rotayuk/pull/1) | v1.0 çekirdek uygulama (FR-01…12) | Tunahan Karabulut | Foq-XIII | 12.12.2026 | `0f62d8a` | Commented (onay verilmedi) |
+| [PR-2](https://github.com/Tonau0o0/rotayuk/pull/6) | v1.1: hata düzeltmeleri ve CR-01 | Tunahan Karabulut | Foq-XIII | 12.12.2026 | `e0c2d4b` | Commented (onay verilmedi) |
 
-## 2. Önerilen inceleme sırası (risk öncelikli)
-
-PR-1 büyüktür; süre sınırlıysa aşağıdaki dosyalardan başlanması önerilir.
+## 2. İnceleme odağı (risk öncelikli)
 
 | Sıra | Dosya | Bakılacak nokta | Risk |
 |---|---|---|---|
@@ -34,21 +32,28 @@ PR-1 büyüktür; süre sınırlıysa aşağıdaki dosyalardan başlanması öne
 | Testler davranışı doğruluyor, uygulama ayrıntısını değil | | |
 | Depoda gizli bilgi veya gerçek kişisel veri yok | | |
 
-## 4. Bulgular ve yanıtlar
+## 4. Bulgular ve kararlar
 
-| No | PR / dosya:satır | Bulgu | Önem | Yazarın yanıtı | Düzeltme commit'i | Yorum bağlantısı |
+Önem sütunu yazarın değerlendirmesidir; inceleyen önem derecesi belirtmemiştir. Bütün düzeltmeler `cr/CR-01` (v1.1) dalındadır; v1.0 (`0f62d8a`) değiştirilmemiştir.
+
+| No | PR / dosya:satır | Bulgu | Önem | Karar ve yanıt | Commit | Yorum |
 |---|---|---|---|---|---|---|
-| 1 | | | | | | |
-| 2 | | | | | | |
-| 3 | | | | | | |
-| 4 | | | | | | |
-| 5 | | | | | | |
+| 1 | PR-1 `vehicle-service.ts:19` | Aktif sevkiyattaki araç güncellenince uyumluluk denetlenmeli; kabul ve güncelleme aynı araç satırını kilitlemeli | Büyük | Kabul. İncelemeden önce BUG-02 olarak düzeltilmişti; iki yol da `lockVehicle` kullanıyor, ek kilit gerekmedi | `b345057` | [r4899447488](https://github.com/Tonau0o0/rotayuk/pull/1#discussion_r4899447488) |
+| 2 | PR-1 `delivery-code.ts:26` | Kilitlenen kod teslimi tıkıyor; sınırlı kod yenileme | Büyük | Kabul. CR-01 ile çözülmüştü | `2b11b38` | [r4899451768](https://github.com/Tonau0o0/rotayuk/pull/1#discussion_r4899451768) |
+| 3 | PR-1 `shipment-service.ts:141` | İptal saati kilit beklemesinden önce alınıyor | Küçük | Kabul, düzeltildi | `62daeed` | [r4899461105](https://github.com/Tonau0o0/rotayuk/pull/1#discussion_r4899461105) |
+| 4 | PR-1 `shipments/[id]/page.tsx:145` | Puan formu izin verilmeyen durumlarda görünüyor | Küçük | Kabul, düzeltildi (BUG-04) | `0e5e4e3` | [r4899464073](https://github.com/Tonau0o0/rotayuk/pull/1#discussion_r4899464073) |
+| 5 | PR-1 `shipment-service.ts:178` | Anonim konum isteği 401, BR-06 ise 403 diyor | Küçük | Kod değişmedi. Oturumsuz 401 (NFR-03), oturumlu yetkisiz 403 (BR-06); STP'ye A-12 eklendi | – | [r4899466990](https://github.com/Tonau0o0/rotayuk/pull/1#discussion_r4899466990) |
+| 6 | PR-1 `shipment-service.ts:50` | Durum ve `completedAt` ayrı yazılıyor | Küçük | Kabul, düzeltildi | `d37d876` | [r4899472512](https://github.com/Tonau0o0/rotayuk/pull/1#discussion_r4899472512) |
+| 7 | PR-2 `offer-service.ts:127` | Kabul yanıtı kilit öncesi okunan aracı döndürüyor | Küçük | Kabul, düzeltildi | `c822d30` | [r4899497629](https://github.com/Tonau0o0/rotayuk/pull/6#discussion_r4899497629) |
+| 8 | PR-2 `delivery-code.ts:43` | Yenilemede daha önce geçersiz kılınan kod yeniden üretilebilir | Küçük | Kabul edilen risk, v1.2'ye ertelendi (kod geçmişi için migration gerekir). Olasılık yaklaşık 3 / 1.000.000, etki düşük | – | [r4899500462](https://github.com/Tonau0o0/rotayuk/pull/6#discussion_r4899500462) |
+
+Bulgu 1, 2 ve 4'teki sorunlar incelemeden önce ekip tarafından da tespit edilmişti (BUG-02, CR-01, BUG-04).
 
 ## 5. Özet
 
 | Ölçüt | Değer |
 |---|---|
 | İnceleme süresi (kişi-saat) | |
-| Bulgu sayısı (kritik / büyük / küçük) | |
-| Düzeltilen / kabul edilen | |
+| Bulgu sayısı (kritik / büyük / küçük) | 0 / 2 / 6 |
+| Düzeltilen / kod değişmeden açıklanan / ertelenen | 6 / 1 / 1 |
 | İnceleyenin kararı | |

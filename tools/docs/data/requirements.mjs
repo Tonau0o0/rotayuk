@@ -38,4 +38,5 @@ export const assumptions = [
   ['A-09', 'Frigorifik sıcaklık uyumu', 'İstenen sıcaklık aracın soğutma aralığında olmalıdır'],
   ['A-10', 'NFR-02 ölçümü', 'Kamuya açık OSRM demo sunucusuna yük testi yapılmaz; yük testi yedek sağlayıcıyla, gerçek OSRM ile tekil ölçüm ayrıca raporlanır'],
   ['A-11', 'Aynı aracın çakışan tarihlerde birden fazla sevkiyata atanması SRS\'te kısıtlanmamış', 'v1.0\'da engellenmez; kalan risk olarak raporlanır, işverene sorulur'],
+  ['A-12', 'Konum sorgusunda 401 / 403 ayrımı (BR-06 "diğer tüm durumlarda 403" ↔ NFR-03 "401/403")', 'Oturumsuz istek 401 (NFR-03); oturumu olan ama yetkisiz istek 403 (BR-06)'],
 ];

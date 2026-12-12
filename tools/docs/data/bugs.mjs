@@ -30,9 +30,9 @@ export const bugs = [
   {
     id: 'BUG-04', issue: `${repo}/issues/7`, req: 'FR-11, BR-05', test: 'TC-S-09', title: 'Puanlama formu gönderimden sonra ekranda kalıyor', found: 'v1.1', env: 'Windows 11, v1.1 (cr/CR-01) yerelde çalışırken elle test',
     steps: '1) Sevkiyatı teslim et 2) Sevkiyat sayfasında puan ver ve "Puanla"ya bas 3) Sayfayı yeniden yükle',
-    expected: 'Başarı mesajından sonra form kaybolur, yalnız yorum görünür', actual: 'Form girilen puan ve yorumla ekranda kalıyor; sayfa yeniden yüklenince boş olarak tekrar görünüyor (Tamamlandı durumunda, iki taraf puanladıktan sonra da). Tekrar "Puanla" sunucuda "zaten puanladınız" hatası veriyor; mükerrer kayıt yok',
+    expected: 'Başarı mesajından sonra form kaybolur, yalnız yorum görünür', actual: 'Form girilen puan ve yorumla ekranda kalıyor; sayfa yeniden yüklenince boş olarak tekrar görünüyor (Tamamlandı durumunda, iki taraf puanladıktan sonra da). Sevkiyat Yolda iken de form görünüyor (PR #1 incelemesi). Tekrar "Puanla" sunucuda "zaten puanladınız" hatası veriyor; mükerrer kayıt yok',
     severity: 'Low', priority: 'P3', evidence: 'Elle test, 12.12.2026 yaklaşık 16:26; yeniden kontrol 20:18: #543 sevkiyatı, sofor1 (Ali Yılmaz), durum Tamamlandı, iki taraf puanlamış, "Mehmet Kaya (Kaya İnşaat) için puanınız" formu boş geliyor',
     cause: 'Kod incelemesi: shipments/[id]/page.tsx formu yalnız rol ve duruma göre gösteriyor, daha önce puanlandığına bakmıyor (router.refresh çağrısı mevcut). Düzeltme notu: ilk gözlemdeki "sekme değiştirip dönünce ya da yenileyince kayboluyor" bilgisi yanlıştı; 20:18 kontrolü yenilemede formun boş olarak göründüğünü gösterdi ve kök nedenle uyumlu',
-    status: 'New', fixCommit: '', fixed: '', retest: 'Not Run',
+    status: 'Resolved', fixCommit: '0e5e4e3', fixed: 'v1.1', retest: 'Pass',
   },
 ];

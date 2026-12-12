@@ -291,3 +291,4 @@ Hatalar GitHub Issues'ta ve `07_Defect_Management/Bug_Report.xlsx` içinde izlen
 | v1.0 | 12.12.2026 | İlk sürüm: plan, risk analizi, gereksinim tabanlı test tasarımları (kod öncesi) | Tunahan Karabulut |
 | v1.1 | 12.12.2026 | Yürütme sırasındaki keşif testinde bulunan BUG-02 için TC-I-15 kataloğa eklendi; diğer tasarımlar ve kriterler değişmedi | Tunahan Karabulut |
 | v1.2 | 12.12.2026 | CR-01 için TC-U-24, TC-I-16 ve TC-S-11 eklendi | Tunahan Karabulut |
+| v1.3 | 12.12.2026 | Kod incelemesi sonrası A-12 varsayımı eklendi; TC-S-09 adımları BUG-04 düzeltmesine göre güncellendi | Tunahan Karabulut |
