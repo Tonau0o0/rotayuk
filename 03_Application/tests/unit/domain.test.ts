@@ -137,6 +137,12 @@ describe("TC-U-16 BR-04 iptal karar tablosu (DT-2)", () => {
   it("kalan süre dakika cinsinden hesaplanır", () => {
     expect(minutesUntil(new Date("2026-12-12T12:00:00Z"), new Date("2026-12-12T10:00:00Z"))).toBe(120);
   });
+    it("yüklemeye iki saatten 1 ms az kaldığında taraf iptal edemez", () => {
+    const loadingAt = new Date("2026-12-12T12:00:00.000Z");
+    const now = new Date("2026-12-12T10:00:00.001Z");
+
+    expect(canCancel("ESLESTI", minutesUntil(loadingAt, now), "PARTY").allowed).toBe(false);
+  });
 });
 
 describe("TC-U-18 BR-05 puanlama karar tablosu (DT-4)", () => {
