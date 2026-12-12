@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { FALLBACK_RADAR_WARNING, type RadarMarker } from "@/lib/domain/radar";
+import { COMMUNITY_RADAR_WARNING, FALLBACK_RADAR_WARNING, type RadarMarker } from "@/lib/domain/radar";
 import { RADAR_TYPES } from "@/lib/domain/types";
 import { prisma } from "@/lib/db";
 import { fetchExternalJson } from "./external-fetch";
@@ -46,14 +46,25 @@ export interface ResolvedRadars {
   notice: string | null;
 }
 
+const logFailure = (provider: string, error: unknown) =>
+  console.warn(`[radar] ${provider} kullanılamadı:`, error instanceof Error ? error.message : error);
+
+/** Harici veri, yönetici onaylı topluluk noktalarıyla birleşir (BUG-05). Harici servis çökerse topluluk katmanı, topluluk katmanı çökerse harici veri kalır. */
 export async function resolveRadars(
-  primary: RadarProvider = new ExternalRadarProvider(process.env.RADAR_API_URL),
-  fallback: RadarProvider = new CommunityRadarProvider(),
+  external: RadarProvider = new ExternalRadarProvider(process.env.RADAR_API_URL),
+  community: RadarProvider = new CommunityRadarProvider(),
 ): Promise<ResolvedRadars> {
+  let radars: RadarMarker[];
   try {
-    return { radars: await primary.list(), source: "EXTERNAL", notice: null };
+    radars = await external.list();
   } catch (error) {
-    console.warn("[radar] Harici servis kullanılamadı:", error instanceof Error ? error.message : error);
-    return { radars: await fallback.list(), source: "COMMUNITY", notice: FALLBACK_RADAR_WARNING };
+    logFailure("Harici servis", error);
+    return { radars: await community.list(), source: "COMMUNITY", notice: FALLBACK_RADAR_WARNING };
+  }
+  try {
+    return { radars: [...radars, ...(await community.list())], source: "EXTERNAL", notice: null };
+  } catch (error) {
+    logFailure("Topluluk katmanı", error);
+    return { radars, source: "EXTERNAL", notice: COMMUNITY_RADAR_WARNING };
   }
 }

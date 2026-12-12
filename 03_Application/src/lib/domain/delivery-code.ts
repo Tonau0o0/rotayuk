@@ -30,3 +30,16 @@ export function verifyDeliveryCode(state: DeliveryCodeState, input: string): Cod
   const remainingAttempts = LIMITS.deliveryCodeAttempts - failedAttempts;
   return { result: "REJECTED", failedAttempts, remainingAttempts, nowLocked: remainingAttempts === 0 };
 }
+
+export type CodeRenewal = { allowed: true; code: string } | { allowed: false; reason: string };
+
+/** CR-01: yalnız kilitlenmiş kod, sınırlı sayıda yenilenir; yeni kod eskisinden farklıdır. */
+export function renewCode(state: { code: string; failedAttempts: number; renewals: number }): CodeRenewal {
+  if (state.failedAttempts < LIMITS.deliveryCodeAttempts) return { allowed: false, reason: "Teslim kodu kilitli değil; yenilemeye gerek yok." };
+  if (state.renewals >= LIMITS.deliveryCodeRenewals) {
+    return { allowed: false, reason: "Teslim kodu yenileme hakkı doldu. Yöneticiyle iletişime geçin." };
+  }
+  let code = generateDeliveryCode();
+  while (code === state.code) code = generateDeliveryCode();
+  return { allowed: true, code };
+}

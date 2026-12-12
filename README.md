@@ -28,6 +28,8 @@ npm run build
 npm start                 # http://localhost:3000
 ```
 
+**v1.0'dan v1.1'e geçerken** `npm install`, `npm run db:deploy` ve `npm run build` yeterlidir; veriniz korunur.
+
 Docker tercih ederseniz `npm run db:local` yerine `npm run db:up` kullanın.
 
 ## Demo hesaplar
@@ -73,9 +75,9 @@ Next.js 16.5 · React 19.3 · Prisma 7.10 · PostgreSQL 17 (Docker/CI) veya `emb
 | [`01_Requirements/`](01_Requirements) | İşveren belgeleri: Vision, SRS, User Stories, Use Cases, Requirements Review |
 | [`02_Test_Planning/`](02_Test_Planning) | Test planı, risk analizi, test durumları ve yürütme günlüğü, izlenebilirlik matrisi |
 | [`03_Application/`](03_Application) | Uygulama, testler, betikler |
-| [`04_Static_Verification/`](04_Static_Verification) | Statik analiz raporu; kod inceleme raporu (şablon) |
+| [`04_Static_Verification/`](04_Static_Verification) | Statik analiz raporu; kod inceleme raporu (bulgular ve yanıtlar; kontrol listesi ve onay insanda) |
 | [`05_Dynamic_Testing/`](05_Dynamic_Testing) | Birim, entegrasyon, sistem raporları; ham sonuçlar, ekran görüntüleri, kapsam |
-| [`06_Validation/`](06_Validation) | UAT raporu ve kullanılabilirlik formu (şablon) |
+| [`06_Validation/`](06_Validation) | İşverenin UAT raporu, geri bildirimi ve kullanılabilirlik formu; geliştirici yanıtları |
 | [`07_Defect_Management/`](07_Defect_Management) | Hata kayıtları, değişiklik talebi, regresyon raporu |
 | [`08_Final_Assessment/`](08_Final_Assessment) | Kalite metrikleri, V&V özeti, yapay zekâ beyanı, bireysel katkılar (şablon) |
 

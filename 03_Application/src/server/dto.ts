@@ -125,7 +125,7 @@ export function toShipmentDto(s: ShipmentRow, viewerId: string) {
       comment: r.comment,
       createdAt: r.createdAt.toISOString(),
     })),
-    ...(viewerId === s.shipperId ? { deliveryCode: s.deliveryCode, failedCodeAttempts: s.failedCodeAttempts } : {}),
+    ...(viewerId === s.shipperId ? { deliveryCode: s.deliveryCode, failedCodeAttempts: s.failedCodeAttempts, codeRenewals: s.codeRenewals } : {}),
   };
 }
 export type ShipmentDto = ReturnType<typeof toShipmentDto>;

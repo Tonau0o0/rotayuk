@@ -1,6 +1,6 @@
 import type { LoadListing, Shipment } from "@/generated/prisma/client";
 import { canCancel, minutesUntil } from "@/lib/domain/cancellation";
-import { verifyDeliveryCode, type CodeCheck } from "@/lib/domain/delivery-code";
+import { renewCode, verifyDeliveryCode, type CodeCheck } from "@/lib/domain/delivery-code";
 import { DomainError } from "@/lib/domain/errors";
 import { locationAccess } from "@/lib/domain/location-access";
 import { shouldComplete, transition } from "@/lib/domain/shipment-state";
@@ -46,8 +46,13 @@ export async function completeIfDue(db: Db, shipment: ShipmentWithLoad, reviewCo
   if (shipment.load.status !== "TESLIM_EDILDI" || !shipment.deliveredAt) return false;
   if (!shouldComplete(reviewCount, shipment.deliveredAt, now)) return false;
   const status = transition(shipment.load.status, "COMPLETE");
-  await db.loadListing.updateMany({ where: { id: shipment.loadId, status: "TESLIM_EDILDI" }, data: { status } });
-  await db.shipment.update({ where: { id: shipment.id }, data: { completedAt: now } });
+  const write = async (tx: Tx) => {
+    const { count } = await tx.loadListing.updateMany({ where: { id: shipment.loadId, status: "TESLIM_EDILDI" }, data: { status } });
+    // 0 satır: eşzamanlı bir çağrı tamamlamış; onun zaman damgası korunur.
+    if (count === 1) await tx.shipment.update({ where: { id: shipment.id }, data: { completedAt: now } });
+  };
+  // createReview zaten bir işlem içindedir; okuma yolları kendi işlemini açar.
+  await ("$transaction" in db ? db.$transaction(write, TX_OPTIONS) : write(db));
   return true;
 }
 
@@ -132,16 +137,35 @@ export async function deliverShipment(actor: Actor, id: string, code: string, no
   }
 }
 
-/** BR-04: eşleşmiş veya yoldaki sevkiyatın iptali. */
-export async function cancelShipment(actor: Actor, id: string, reason: string | undefined, now = new Date()): Promise<void> {
+/** CR-01: kilitlenen kodu yalnız ilgili yük sahibi, sevkiyat yoldayken yeniler. Taşıyıcıya kod değil, yalnız bilgi gider. */
+export async function renewDeliveryCode(actor: Actor, id: string): Promise<void> {
   await prisma.$transaction(async (tx) => {
     const shipment = await lockShipment(tx, id);
+    if (shipment.shipperId !== actor.id) throw forbidden();
+    if (shipment.load.status !== "YOLDA") throw new DomainError("CODE_RENEWAL_NOT_ALLOWED", "Teslim kodu yalnızca sevkiyat yoldayken yenilenebilir.");
+    const renewal = renewCode({ code: shipment.deliveryCode, failedAttempts: shipment.failedCodeAttempts, renewals: shipment.codeRenewals });
+    if (!renewal.allowed) throw new DomainError("CODE_RENEWAL_NOT_ALLOWED", renewal.reason);
+    await tx.shipment.update({ where: { id }, data: { deliveryCode: renewal.code, failedCodeAttempts: 0, codeRenewals: { increment: 1 } } });
+    await notify(tx, {
+      userId: shipment.carrierId,
+      type: "DELIVERY_CODE_RENEWED",
+      message: `#${shipment.load.listingNo} numaralı yükün teslim kodu yenilendi. Yeni kodu yük sahibinden isteyin.`,
+      link: link(shipment),
+    });
+  }, TX_OPTIONS);
+}
+
+/** BR-04: eşleşmiş veya yoldaki sevkiyatın iptali. */
+export async function cancelShipment(actor: Actor, id: string, reason: string | undefined, now?: Date): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const shipment = await lockShipment(tx, id);
+    const at = now ?? new Date(); // BR-04: eşik, kilit beklemesinden sonraki saate göre değerlendirilir
     const isAdmin = actor.role === "ADMIN";
     if (!isAdmin && !isParty(shipment, actor.id)) throw forbidden();
-    const decision = canCancel(shipment.load.status, minutesUntil(shipment.load.loadingAt, now), isAdmin ? "ADMIN" : "PARTY");
+    const decision = canCancel(shipment.load.status, minutesUntil(shipment.load.loadingAt, at), isAdmin ? "ADMIN" : "PARTY");
     if (!decision.allowed) throw new DomainError("CANCEL_NOT_ALLOWED", decision.reason);
     await tx.loadListing.update({ where: { id: shipment.loadId }, data: { status: transition(shipment.load.status, "CANCEL") } });
-    await tx.shipment.update({ where: { id }, data: { cancelledAt: now, cancelReason: reason ?? null } });
+    await tx.shipment.update({ where: { id }, data: { cancelledAt: at, cancelReason: reason ?? null } });
     await notify(tx, [shipment.shipperId, shipment.carrierId].filter((userId) => userId !== actor.id).map((userId) => ({
       userId,
       type: "SHIPMENT_CANCELLED" as const,

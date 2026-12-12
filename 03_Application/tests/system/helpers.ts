@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import path from "node:path";
 import { expect, type Browser, type Page } from "./test";
 
@@ -22,9 +23,9 @@ export async function signIn(browser: Browser, account: keyof typeof ACCOUNTS): 
   return page;
 }
 
-/** Kanıt: gerçek koşudan alınan ekran görüntüsü (EVIDENCE=1 ile yazılır). */
+/** Kanıt: gerçek koşudan alınan ekran görüntüsü (EVIDENCE=<sürüm> ile o sürümün klasörüne yazılır). */
 export async function evidence(page: Page, name: string) {
-  if (process.env.EVIDENCE) await page.screenshot({ path: path.resolve("../05_Dynamic_Testing/evidence", `${name}.png`) });
+  if (process.env.EVIDENCE) await page.screenshot({ path: path.resolve("../05_Dynamic_Testing/evidence", process.env.EVIDENCE, `${name}.png`) });
 }
 
 export const statusBadge = (page: Page) => page.getByTestId("status").first();
@@ -48,10 +49,24 @@ export const createLoad = (shipper: Page, over: object = {}) =>
     requiredBodyType: "FRIGORIFIK", requiresColdChain: true, requiredTempC: -18, ...over,
   });
 
-/** Eşleşmiş sevkiyat; `departed` ise yola çıkmış olur. */
+/** Kaydedilmiş ve (istenirse) yönetici tarafından doğrulanmış yeni frigorifik araç. */
+export async function createVehicle(carrier: Page, { verified = true } = {}) {
+  const plate = `32 SYS ${randomInt(10_000, 100_000)}`;
+  const vehicle = await post(carrier, "/api/vehicles", {
+    plate, bodyType: "FRIGORIFIK", maxTonnage: 24, documentNo: "SRC432199", coolingMinC: -25, coolingMaxC: 5,
+  });
+  if (verified) {
+    const admin = await signIn(carrier.context().browser()!, "admin");
+    expect((await admin.request.patch(`/api/admin/vehicles/${vehicle.id}`, { data: { status: "VERIFIED" } })).ok()).toBe(true);
+    await admin.context().close();
+  }
+  return { id: vehicle.id, plate };
+}
+
+/** Eşleşmiş sevkiyat; `departed` ise yola çıkmış olur. Her sevkiyat kendi aracını kullanır (CR-02: meşgul araç eşleşemez). */
 export async function createShipment(shipper: Page, carrier: Page, { departed = false } = {}) {
   const load = await createLoad(shipper);
-  const [vehicle] = await (await carrier.request.get("/api/vehicles")).json();
+  const vehicle = await createVehicle(carrier);
   const offer = await post(carrier, "/api/offers", { direction: "CARRIER_OFFER", loadId: load.id, vehicleId: vehicle.id });
   const { shipmentId } = await post<{ shipmentId: string }>(shipper, `/api/offers/${offer.id}/accept`);
   if (departed) await post(carrier, `/api/shipments/${shipmentId}/start`);

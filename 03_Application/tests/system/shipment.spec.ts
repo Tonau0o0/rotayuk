@@ -42,6 +42,29 @@ test("TC-S-08 US-07/AC-07-1, AC-07-2: canlı takip ve kodla teslim", async ({ br
   expect((await shipper.request.get(`/api/shipments/${shipment.id}/location`)).status()).toBe(403);
 });
 
+test("TC-S-11 CR-01: kilitlenen kodu yük sahibi yeniler ve teslim tamamlanır", async ({ browser }) => {
+  const [shipper, carrier] = [await signIn(browser, "shipper"), await signIn(browser, "carrier")];
+  const shipment = await createShipment(shipper, carrier, { departed: true });
+  await carrier.goto(shipment.url);
+  for (const remaining of [4, 3, 2, 1, 0]) {
+    await carrier.getByLabel("6 haneli teslim kodu").fill(wrongCode(shipment.deliveryCode));
+    await carrier.getByRole("button", { name: "Teslim et" }).click();
+    await expect(carrier.getByText(remaining ? `Kalan deneme hakkı: ${remaining}.` : /kilitlendi/).first()).toBeVisible();
+  }
+  await evidence(carrier, "TC-S-11-kilitli");
+
+  await shipper.goto(shipment.url);
+  await evidence(shipper, "TC-S-11-yenileme");
+  await shipper.getByRole("button", { name: "Yeni kod oluştur (3 hak)" }).click();
+  await expect(shipper.getByTestId("delivery-code")).not.toHaveText(shipment.deliveryCode);
+  await expect(shipper.getByRole("button", { name: /Yeni kod oluştur/ })).toHaveCount(0);
+  const renewed = ((await shipper.getByTestId("delivery-code").textContent()) ?? "").trim();
+
+  await carrier.getByLabel("6 haneli teslim kodu").fill(renewed);
+  await carrier.getByRole("button", { name: "Teslim et" }).click();
+  await expect(statusBadge(carrier)).toHaveText("Teslim Edildi");
+});
+
 test("TC-N-04 NFR-04: teslimden sonra konum yayını ≤ 60 sn'de durur", async ({ browser }) => {
   test.setTimeout(180_000);
   const [shipper, carrier] = [await signIn(browser, "shipper"), await signIn(browser, "carrier")];
@@ -92,24 +115,37 @@ test("TC-S-09 US-08/AC-08-1, AC-08-2: gecikme bildirimi ve karşılıklı puanla
     await page.getByLabel("Yorum (isteğe bağlı)").fill(comment);
     await page.getByRole("button", { name: "Puanla" }).click();
   };
-  await rate(shipper, "5");
-  await expect(shipper.getByRole("alert").filter({ hasText: /teslim/i }).first()).toBeVisible();
+  // Yolda: form yok, gerekçe ekranda; doğrudan API isteği de reddedilir (BUG-04, AC-08-2).
+  const ratingForm = (page: typeof shipper) => page.getByLabel(/için puanınız/);
+  const review = (page: typeof shipper) => page.request.post(`/api/shipments/${shipment.id}/reviews`, { data: { rating: 5 } });
+  await expect(shipper.getByTestId("review-blocked")).toContainText("teslim edilmeden");
+  await expect(ratingForm(shipper)).toHaveCount(0);
+  expect((await review(shipper)).status()).toBe(409);
   await evidence(shipper, "TC-S-09-erken");
 
   await carrier.request.post(`/api/shipments/${shipment.id}/deliver`, { data: { code: shipment.deliveryCode } });
   await shipper.reload();
   const ratingText = () => shipper.getByTestId("carrier").textContent();
   const before = await ratingText();
+  const staleTab = await shipper.context().newPage(); // puanlamadan önce açılmış ikinci sekme
+  await staleTab.goto(shipment.url);
   await rate(shipper, "5", "Zamanında ve özenli.");
   await expect(shipper.getByTestId("reviews")).toContainText("Zamanında ve özenli.");
   expect(await ratingText()).not.toBe(before);
   await expect(statusBadge(shipper)).toHaveText("Teslim Edildi");
-  await rate(shipper, "1");
-  await expect(shipper.getByRole("alert").filter({ hasText: /zaten|daha önce/i }).first()).toBeVisible();
-  await evidence(shipper, "TC-S-09-mukerrer");
+  // Puanladıktan sonra form görünmez; sayfa yenilense de geri gelmez.
+  await expect(ratingForm(shipper)).toHaveCount(0);
+  await shipper.reload();
+  await expect(shipper.getByTestId("review-blocked")).toContainText("daha önce");
+  await expect(ratingForm(shipper)).toHaveCount(0);
+  // Eski sekmede kalan formdan ikinci gönderim sunucuda reddedilir ve gerekçesi ekranda görünür.
+  await rate(staleTab, "1");
+  await expect(staleTab.getByRole("alert").filter({ hasText: /zaten|daha önce/i }).first()).toBeVisible();
+  await evidence(staleTab, "TC-S-09-mukerrer");
 
   await carrier.reload();
   await rate(carrier, "4");
   await expect(statusBadge(carrier)).toHaveText("Tamamlandı");
+  await expect(ratingForm(carrier)).toHaveCount(0);
   await evidence(carrier, "TC-S-09-tamamlandi");
 });

@@ -18,7 +18,7 @@ const STATUS_COLOR = { Pass: 'FFC6EFCE', Fail: 'FFFFC7CE', Blocked: 'FFFFEB9C', 
 /** v1.0 planı: kaydı olmayan her test "Not Run" satırıyla görünür. */
 const executions = [
   ...testCases
-    .filter((t) => !recorded.some((e) => e.id === t.id && e.version === 'v1.0'))
+    .filter((t) => !t.since && !recorded.some((e) => e.id === t.id && e.version === 'v1.0'))
     .map((t) => ({ id: t.id, version: 'v1.0', status: 'Not Run' })),
   ...recorded,
 ].sort((a, b) => a.version.localeCompare(b.version)
@@ -84,7 +84,7 @@ const f = (formula, result) => ({ formula, result });
   ], risks.map((r, i) => {
     const n = i + 2;
     return [r.id, r.risk, r.category, r.req, r.p, r.i, f(`E${n}*F${n}`, r.p * r.i),
-      f(`IF(G${n}>=15,"Yüksek",IF(G${n}>=8,"Orta","Düşük"))`, level(r.p * r.i)), r.mitigation, r.tests, r.owner, 'Açık'];
+      f(`IF(G${n}>=15,"Yüksek",IF(G${n}>=8,"Orta","Düşük"))`, level(r.p * r.i)), r.mitigation, r.tests, r.owner, r.status];
   }));
   const last = risks.length + 1;
   ws.addConditionalFormatting({ ref: `H2:H${last}`, rules: [['Yüksek', 'FFFFC7CE'], ['Orta', 'FFFFEB9C'], ['Düşük', 'FFC6EFCE']].map(([v, c], i) => ({
@@ -153,6 +153,7 @@ const f = (formula, result) => ({ formula, result });
 
 // ----------------------------------------------------------------- RTM
 {
+  const { bugs: known } = await import('./data/bugs.mjs'); // elle bulunan hatalar yürütme kaydında yer almaz
   const wb = newBook();
   const latest = (id) => executions.filter((e) => e.id === id).at(-1);
   const rows = requirements.map((r) => {
@@ -161,7 +162,7 @@ const f = (formula, result) => ({ formula, result });
     const c = Object.fromEntries(STATUSES.map((s) => [s, runs.filter((x) => x.status === s).length]));
     const result = c.Fail ? 'Fail' : c.Pass === runs.length ? 'Pass' : c.Pass ? 'Kısmi' : c.Blocked ? 'Blocked' : 'Not Run';
     const uniq = (xs) => [...new Set(xs.filter(Boolean))];
-    const bugs = uniq(executions.filter((e) => tests.some((t) => t.id === e.id)).map((e) => e.bug));
+    const bugs = uniq([...executions.filter((e) => tests.some((t) => t.id === e.id)).map((e) => e.bug), ...known.filter((x) => x.req.split(', ').includes(r.id)).map((x) => x.id)]).sort();
     const retests = executions.filter((e) => e.version !== 'v1.0' && tests.some((t) => t.id === e.id));
     return [r.id, r.type, r.priority, r.desc, r.story, r.uc, tests.map((t) => t.id).join(', '),
       uniq(tests.map((t) => t.level.split(' ')[0])).join(', '), uniq(runs.map((x) => x.version)).join(', '), result,
@@ -190,7 +191,7 @@ const f = (formula, result) => ({ formula, result });
       f('SUM(G2:G4)', rows.filter((x) => !['Pass', 'Fail'].includes(x[9])).length)],
   ]);
   s.getColumn(4).numFmt = '0%';
-  table(wb, 'Varsayımlar', [['ID', 8], ['Konu', 50], ['Varsayım', 70]], assumptions);
+  table(wb, 'Varsayımlar', [['ID', 8], ['Konu', 50], ['Varsayım', 70], ['İşveren kararı (12.12.2026)', 34]], assumptions);
   await wb.xlsx.writeFile(path.join(planDir, 'Traceability_Matrix.xlsx'));
 }
 console.log('XLSX üretildi:', { test: testCases.length, yürütme: executions.length, sürümler: versions });
@@ -211,12 +212,12 @@ console.log('XLSX üretildi:', { test: testCases.length, yürütme: executions.l
     ws.getCell(`N${r}`).dataValidation = { type: 'list', formulae: ['"New,Assigned,In Progress,Resolved,Retest,Closed,Reopened"'] };
   }
   statusColumn(ws, 'S', 2, last);
-  const open = (b) => b.status !== 'Closed';
-  table(wb, 'Özet', [['Severity', 14], ['Toplam', 10], ['Açık', 10], ['Kapalı', 10]], [
+  const open = (b) => !['Resolved', 'Closed'].includes(b.status);
+  table(wb, 'Özet', [['Severity', 14], ['Toplam', 10], ['Düzeltilmemiş', 14], ['Düzeltilmiş (Resolved + Closed)', 18]], [
     ...['Critical', 'High', 'Medium', 'Low'].map((s, i) => {
       const r = i + 2, of = bugs.filter((b) => b.severity === s);
       return [s, f(`COUNTIF(Bug_Report!$K$2:$K$${last},A${r})`, of.length), f(`B${r}-D${r}`, of.filter(open).length),
-        f(`COUNTIFS(Bug_Report!$K$2:$K$${last},A${r},Bug_Report!$N$2:$N$${last},"Closed")`, of.length - of.filter(open).length)];
+        f(`COUNTIFS(Bug_Report!$K$2:$K$${last},A${r},Bug_Report!$N$2:$N$${last},"Closed")+COUNTIFS(Bug_Report!$K$2:$K$${last},A${r},Bug_Report!$N$2:$N$${last},"Resolved")`, of.length - of.filter(open).length)];
     }),
     ['Toplam', f('SUM(B2:B5)', bugs.length), f('SUM(C2:C5)', bugs.filter(open).length), f('SUM(D2:D5)', bugs.filter((b) => !open(b)).length)],
   ]);

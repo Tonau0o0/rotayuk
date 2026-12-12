@@ -41,7 +41,8 @@ function FilterForm({ action, raw }: Readonly<{ action: string; raw: RawFilter }
   return (
     <Card>
       <CardContent>
-        <form action={action} method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        {/* BUG-03: key, adres değişince alanların yeni filtre değerleriyle baştan kurulmasını sağlar. */}
+        <form key={JSON.stringify(raw)} action={action} method="get" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <FilterField id="from" label="Çıkış ili">
             <CitySelect id="from" name="from" defaultValue={raw.from ?? ""} placeholder="Tümü" />
           </FilterField>

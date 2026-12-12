@@ -145,7 +145,6 @@ test("TC-S-04 US-03/AC-03-1, AC-03-2: çoklu filtre ve boş sonuç", async ({ br
 });
 
 test("TC-S-04 BUG-03: filtreleri temizle form alanlarını da sıfırlar", async ({ browser }) => {
-  test.fail(true, "Bilinen hata BUG-03: seçim alanları eski değerde kalıyor");
   const page = await signIn(browser, "carrier");
   await page.goto("/loads");
   await page.getByLabel("Çıkış ili").selectOption("Isparta");

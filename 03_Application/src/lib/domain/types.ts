@@ -59,5 +59,6 @@ export const LIMITS = {
   rating: { min: 1, max: 5 },
   commentLength: 500,
   deliveryCodeAttempts: 5,
+  deliveryCodeRenewals: 3,
   completionDays: 7,
 } as const;

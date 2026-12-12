@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { call, createShipment, createUser, DELIVERY_CODE, fromNow, HOUR, resetDatabase, statusOf } from "./helpers";
 import { POST as cancel } from "@/app/api/shipments/[id]/cancel/route";
 import { POST as postDelay } from "@/app/api/shipments/[id]/delays/route";
+import { POST as renewCode } from "@/app/api/shipments/[id]/code/route";
 import { POST as deliver } from "@/app/api/shipments/[id]/deliver/route";
 import { GET as getLocation, POST as postLocation } from "@/app/api/shipments/[id]/location/route";
 import { POST as postReview } from "@/app/api/shipments/[id]/reviews/route";
@@ -9,7 +10,8 @@ import { GET as getShipment } from "@/app/api/shipments/[id]/route";
 import { POST as start } from "@/app/api/shipments/[id]/start/route";
 import { POST as cancelLoad } from "@/app/api/loads/[id]/cancel/route";
 import { prisma } from "@/lib/db";
-import { listShipments } from "@/server/services/shipment-service";
+import { lockLoad } from "@/server/services/db-types";
+import { completeIfDue, listShipments } from "@/server/services/shipment-service";
 
 beforeEach(resetDatabase);
 
@@ -59,6 +61,50 @@ describe("TC-I-05 FR-10/BR-03 teslim kodu akışı", () => {
     expect((await call(start, carrier, { params })).status).toBe(200);
     expect(await statusOf(load.id)).toBe("YOLDA");
     expect((await call(start, carrier, { params })).status).toBe(409);
+  });
+});
+
+describe("TC-I-16 CR-01 kilitlenen teslim kodunu yenileme", () => {
+  const lock = async (shipment: { id: string }) => prisma.shipment.update({ where: { id: shipment.id }, data: { failedCodeAttempts: 5 } });
+  const codeOf = async (id: string) => (await prisma.shipment.findUniqueOrThrow({ where: { id } })).deliveryCode;
+
+  it("yük sahibi yeniler: eski kod geçersiz, yeni kod teslim eder; kod yanıtta ve bildirimde yer almaz", async () => {
+    const { carrier, shipper, shipment, load, params } = await createShipment("YOLDA");
+    await lock(shipment);
+    const renewed = await call(renewCode, shipper, { params });
+    const code = await codeOf(shipment.id);
+    expect(renewed.status).toBe(200);
+    expect(renewed.raw).not.toContain(code);
+    expect(code).not.toBe(DELIVERY_CODE);
+    const [notice] = await notificationsOf(carrier.id);
+    expect(notice.type).toBe("DELIVERY_CODE_RENEWED");
+    expect(notice.message).not.toContain(code);
+    expect((await call(getShipment, carrier, { params })).raw).not.toContain(code);
+    expect((await call(deliver, carrier, { params, body: { code: DELIVERY_CODE } })).status).toBe(422);
+    expect((await call(deliver, carrier, { params, body: { code } })).status).toBe(200);
+    expect(await statusOf(load.id)).toBe("TESLIM_EDILDI");
+  });
+  it("taşıyıcı, başka yük sahibi ve anonim yenileyemez; kilitli değilken 409", async () => {
+    const { carrier, shipper, shipment, params } = await createShipment("YOLDA");
+    expect((await call(renewCode, shipper, { params })).status).toBe(409);
+    await lock(shipment);
+    expect((await call(renewCode, carrier, { params })).status).toBe(403);
+    expect((await call(renewCode, await createUser("SHIPPER"), { params })).status).toBe(403);
+    expect((await call(renewCode, null, { params })).status).toBe(401);
+    expect(await codeOf(shipment.id)).toBe(DELIVERY_CODE);
+  });
+  it("en çok 3 yenileme; eşzamanlı isteklerden yalnız biri geçer; teslimden sonra yenilenemez", async () => {
+    const { shipper, shipment, params } = await createShipment("YOLDA");
+    await lock(shipment);
+    const race = await Promise.all([1, 2, 3].map(() => call(renewCode, shipper, { params })));
+    expect(race.map((r) => r.status).sort()).toEqual([200, 409, 409]);
+    for (const expected of [200, 200, 409]) {
+      await lock(shipment);
+      expect((await call(renewCode, shipper, { params })).status).toBe(expected);
+    }
+    const delivered = await createShipment("TESLIM_EDILDI");
+    await lock(delivered.shipment);
+    expect((await call(renewCode, delivered.shipper, { params: delivered.params })).status).toBe(409);
   });
 });
 
@@ -138,6 +184,15 @@ describe("TC-I-07 FR-11/BR-05 puanlama", () => {
     expect((await call(postReview, carrier, { params, body: { rating: 5 } })).status).toBe(201);
     expect(await statusOf(load.id)).toBe("TAMAMLANDI");
   });
+  it("tamamlama tek kez yazılır: eski veriyle gelen ikinci çağrı completedAt'i ezmez", async () => {
+    const { shipment, load } = await createShipment("TESLIM_EDILDI", { deliveredAt: fromNow(-8 * 24 * HOUR) });
+    const stale = await prisma.shipment.findUniqueOrThrow({ where: { id: shipment.id }, include: { load: true } });
+    const first = new Date();
+    expect(await completeIfDue(prisma, stale, 0, first)).toBe(true);
+    expect(await completeIfDue(prisma, stale, 0, fromNow(HOUR))).toBe(true);
+    expect((await prisma.shipment.findUniqueOrThrow({ where: { id: shipment.id } })).completedAt).toEqual(first);
+    expect(await statusOf(load.id)).toBe("TAMAMLANDI");
+  });
   it("sevkiyat listesi süresi dolanları tamamlar; yönetici tümünü görür", async () => {
     const { shipper } = await createShipment("TESLIM_EDILDI", { deliveredAt: fromNow(-8 * 24 * HOUR) });
     await createShipment("ESLESTI");
@@ -168,6 +223,17 @@ describe("TC-I-08 BR-04 iptal zaman kısıtı", () => {
     expect((await notificationsOf(moving.carrier.id)).map((n) => n.type)).toEqual(["SHIPMENT_CANCELLED"]);
     const delivered = await createShipment("TESLIM_EDILDI");
     expect((await call(cancel, admin, { params: delivered.params })).status).toBe(409);
+  });
+  it("kilit beklerken 2 saat eşiği geçilirse taraf iptali reddedilir", async () => {
+    const s = await createShipment("ESLESTI", { loadingAt: fromNow(2 * HOUR + 1500) });
+    let pending!: ReturnType<typeof call>;
+    await prisma.$transaction(async (tx) => {
+      await lockLoad(tx, s.load.id);
+      pending = call(cancel, s.shipper, { params: s.params, body: {} });
+      await new Promise((resolve) => setTimeout(resolve, 3000));
+    }, { timeout: 10_000 });
+    expect((await pending).status).toBe(409);
+    expect(await statusOf(s.load.id)).toBe("ESLESTI");
   });
   it("ilgisiz kullanıcı 403; eşleşmiş yük ilan iptaliyle aşılamaz", async () => {
     const s = await createShipment("ESLESTI", { loadingAt: fromNow(HOUR) });

@@ -1,14 +1,15 @@
 import type { LoadListing, Offer, Vehicle } from "@/generated/prisma/client";
-import { checkCompatibility } from "@/lib/domain/compatibility";
 import { generateDeliveryCode } from "@/lib/domain/delivery-code";
 import { DomainError } from "@/lib/domain/errors";
 import { transition } from "@/lib/domain/shipment-state";
+import { ACTIVE_SHIPMENT_STATUSES, checkVehicleEligibility } from "@/lib/domain/vehicle-eligibility";
 import { prisma } from "@/lib/db";
 import type { OfferInput } from "@/lib/validation/schemas";
 import type { Actor } from "../actor";
 import { toOfferDto, userSummarySelect, type OfferDto } from "../dto";
 import { forbidden, notFound } from "../errors";
-import { lockLoad, lockVehicleListing, TX_OPTIONS, type Tx } from "./db-types";
+import { incompatibilities } from "./compatibility";
+import { lockLoad, lockVehicle, lockVehicleListing, TX_OPTIONS, type Tx } from "./db-types";
 import { notify } from "./notification-service";
 
 const include = {
@@ -21,11 +22,15 @@ const include = {
 
 /** BR-02: teklif oluşturulurken ve kabul edilirken çalışır; tüm gerekçeleri istemciye bildirir. */
 function assertCompatible(load: LoadListing, vehicle: Vehicle): void {
-  const reasons = checkCompatibility(
-    { ...load, weightTons: Number(load.weightTons) },
-    { ...vehicle, maxTonnage: Number(vehicle.maxTonnage) },
-  );
+  const reasons = incompatibilities(load, vehicle);
   if (reasons.length > 0) throw new DomainError("INCOMPATIBLE", reasons.map((i) => i.message).join(" "), { reasons });
+}
+
+/** CR-02: doğrulanmamış araç hiçbir aşamada, meşgul araç kabulde kullanılamaz. Kabulde araç satırı kilitli olmalıdır. */
+async function assertEligible(tx: Tx, vehicle: Vehicle, stage: "OFFER" | "ACCEPT"): Promise<void> {
+  const active = await tx.shipment.count({ where: { vehicleId: vehicle.id, load: { status: { in: [...ACTIVE_SHIPMENT_STATUSES] } } } });
+  const decision = checkVehicleEligibility({ stage, verification: vehicle.verificationStatus, hasActiveShipment: active > 0 });
+  if (!decision.allowed) throw new DomainError(decision.code, decision.reason);
 }
 
 function assertNotExpired(load: LoadListing, now: Date): void {
@@ -65,6 +70,7 @@ export async function createOffer(actor: Actor, input: OfferInput, now = new Dat
     const status = transition(load.status, "OFFER_RECEIVED");
     assertNotExpired(load, now);
     const { vehicle, vehicleListingId } = await resolveTarget(tx, actor, input);
+    await assertEligible(tx, vehicle, "OFFER");
     assertCompatible(load, vehicle);
     const duplicate = await tx.offer.findFirst({ where: { loadId: load.id, vehicleId: vehicle.id, status: "PENDING" }, select: { id: true } });
     if (duplicate) throw new DomainError("OFFER_DUPLICATE", "Bu ilan ve araç için bekleyen bir teklif zaten var.");
@@ -126,7 +132,10 @@ export async function acceptOffer(actor: Actor, offerId: string, now = new Date(
     assertPending(offer);
     const status = transition(offer.load.status, "OFFER_ACCEPTED");
     assertNotExpired(offer.load, now);
-    assertCompatible(offer.load, offer.vehicle);
+    await lockVehicle(tx, offer.vehicleId); // BUG-02: araç bu sırada değiştirilemez
+    const vehicle = await tx.vehicle.findUniqueOrThrow({ where: { id: offer.vehicleId } }); // kilit altındaki güncel araç
+    await assertEligible(tx, vehicle, "ACCEPT");
+    assertCompatible(offer.load, vehicle);
     await claimVehicleListing(tx, offer.vehicleListingId);
     await rejectCompetingOffers(tx, offer);
 
@@ -150,7 +159,7 @@ export async function acceptOffer(actor: Actor, offerId: string, now = new Date(
       message: `#${offer.load.listingNo} numaralı yük için teklifiniz kabul edildi.`,
       link: `/shipments/${shipment.id}`,
     });
-    return { ...offer, status: "ACCEPTED" as const, shipment };
+    return { ...offer, vehicle, status: "ACCEPTED" as const, shipment };
   }, TX_OPTIONS);
 
   if (accepted.vehicleListingId) await rejectListingRequests(accepted.vehicleListingId);

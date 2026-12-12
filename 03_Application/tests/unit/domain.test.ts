@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { canCancel, minutesUntil, type CancelActor } from "@/lib/domain/cancellation";
 import { checkCompatibility, type LoadRequirements, type VehicleCapability } from "@/lib/domain/compatibility";
-import { DELIVERY_CODE_PATTERN, generateDeliveryCode, verifyDeliveryCode } from "@/lib/domain/delivery-code";
+import { DELIVERY_CODE_PATTERN, generateDeliveryCode, renewCode, verifyDeliveryCode } from "@/lib/domain/delivery-code";
 import { DomainError } from "@/lib/domain/errors";
 import { locationAccess } from "@/lib/domain/location-access";
 import { canReview, nextAverage } from "@/lib/domain/review";
 import { SHIPMENT_EVENTS, shouldComplete, transition, type ShipmentEvent } from "@/lib/domain/shipment-state";
 import { SHIPMENT_STATUSES, type ShipmentStatus } from "@/lib/domain/types";
+import { ACTIVE_SHIPMENT_STATUSES, checkVehicleEligibility } from "@/lib/domain/vehicle-eligibility";
 
 const load = (over: Partial<LoadRequirements> = {}): LoadRequirements => ({
   weightTons: 15, requiredBodyType: null, requiresColdChain: false, requiredTempC: null, requiresAdr: false, ...over,
@@ -37,6 +38,27 @@ describe("TC-U-08 BR-02 uyumluluk karar tablosu (DT-1)", () => {
     expect(codes(load({ ...cold, requiredTempC: 5 }), vehicle(frigo))).toEqual([]);
     expect(codes(load({ ...cold, requiredTempC: 6 }), vehicle(frigo))).toEqual(["TEMPERATURE_OUT_OF_RANGE"]);
     expect(checkCompatibility(load({ weightTons: 23 }), vehicle())[0].message).toBe("Yük ağırlığı (23 ton) aracın azami tonajını (22 ton) aşıyor.");
+  });
+});
+
+describe("TC-U-25 CR-02 araç kullanılabilirliği karar tablosu (DT-5)", () => {
+  const ok = "izin";
+  it.each([
+    ["K1", "OFFER", "VERIFIED", false, ok],
+    ["K2", "OFFER", "VERIFIED", true, ok],
+    ["K3", "OFFER", "PENDING", false, "VEHICLE_NOT_VERIFIED"],
+    ["K4", "OFFER", "REJECTED", false, "VEHICLE_NOT_VERIFIED"],
+    ["K5", "ACCEPT", "VERIFIED", false, ok],
+    ["K6", "ACCEPT", "VERIFIED", true, "VEHICLE_IN_USE"],
+    ["K7", "ACCEPT", "PENDING", false, "VEHICLE_NOT_VERIFIED"],
+    ["K8", "ACCEPT", "REJECTED", true, "VEHICLE_NOT_VERIFIED"],
+  ] as const)("%s %s, belge %s, aktif sevkiyat %s → %s", (_, stage, verification, hasActiveShipment, expected) => {
+    const decision = checkVehicleEligibility({ stage, verification, hasActiveShipment });
+    expect(decision.allowed ? ok : decision.code).toBe(expected);
+    if (!decision.allowed) expect(decision.reason).toMatch(expected === "VEHICLE_IN_USE" ? /başka bir sevkiyatta/ : /doğrulanmadığı/);
+  });
+  it("aracı yalnız ESLESTI ve YOLDA meşgul eder", () => {
+    expect(SHIPMENT_STATUSES.filter((s) => (ACTIVE_SHIPMENT_STATUSES as readonly string[]).includes(s))).toEqual(["ESLESTI", "YOLDA"]);
   });
 });
 
@@ -116,6 +138,22 @@ describe("TC-U-15 FR-10 teslim kodu", () => {
   });
 });
 
+describe("TC-U-24 CR-01 teslim kodu yenileme kuralı", () => {
+  it.each([
+    [0, 0, false], [4, 0, false], [5, 0, true], [5, 2, true], [5, 3, false], [4, 3, false],
+  ])("%i hatalı deneme, %i yenileme → izin %s", (failedAttempts, renewals, allowed) => {
+    expect(renewCode({ code: "123456", failedAttempts, renewals }).allowed).toBe(allowed);
+  });
+  it("yeni kod 6 hanelidir ve eskisinden farklıdır", () => {
+    for (let i = 0; i < 1000; i++) {
+      const renewal = renewCode({ code: "123456", failedAttempts: 5, renewals: 0 });
+      if (!renewal.allowed) throw new Error("Yenileme beklenirdi");
+      expect(renewal.code).toMatch(DELIVERY_CODE_PATTERN);
+      expect(renewal.code).not.toBe("123456");
+    }
+  });
+});
+
 describe("TC-U-16 BR-04 iptal karar tablosu (DT-2)", () => {
   it.each<[string, ShipmentStatus, number, CancelActor, boolean]>([
     ["R1 ilan açık, sahibi", "ILAN_ACIK", 30, "PARTY", true],
@@ -136,6 +174,12 @@ describe("TC-U-16 BR-04 iptal karar tablosu (DT-2)", () => {
   });
   it("kalan süre dakika cinsinden hesaplanır", () => {
     expect(minutesUntil(new Date("2026-12-12T12:00:00Z"), new Date("2026-12-12T10:00:00Z"))).toBe(120);
+  });
+    it("ms hassasiyeti: yüklemeye 119 dakika 59 saniye 999 ms kaldığında taraf iptal edemez", () => {
+    const loadingAt = new Date("2026-12-12T12:00:00.000Z");
+    const now = new Date("2026-12-12T10:00:00.001Z");
+
+    expect(canCancel("ESLESTI", minutesUntil(loadingAt, now), "PARTY").allowed).toBe(false);
   });
 });
 

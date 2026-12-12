@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
+import { ApiActionButton } from "@/components/api-action-button";
 import { Rating, StatusBadge } from "@/components/badges";
 import { VehicleSummary } from "@/components/listing-cards";
 import { PageHeader } from "@/components/page-header";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cityLocation, type TurkishCity } from "@/lib/constants/cities";
-import type { Role } from "@/lib/domain/types";
+import { canReview } from "@/lib/domain/review";
+import { LIMITS, type Role } from "@/lib/domain/types";
 import { formatDateTime, formatTons } from "@/lib/format";
 import { CARGO_TYPE_LABELS, DELAY_REASON_LABELS } from "@/lib/labels";
 import type { ShipmentDto } from "@/server/dto";
@@ -91,6 +94,22 @@ function ReviewList({ reviews }: Readonly<{ reviews: ShipmentDto["reviews"] }>) 
   );
 }
 
+/** FR-11 / BR-05: form yalnız sunucunun puanlamaya izin verdiği durumda açılır; aksi halde gerekçe gösterilir (AC-08-2). */
+function ReviewSection({ shipment, userId }: Readonly<{ shipment: ShipmentDto; userId: string }>) {
+  const { id, status, load, carrier, reviews } = shipment;
+  const decision = canReview({ status, isParty: true, alreadyReviewed: reviews.some((r) => r.authorId === userId) });
+  return (
+    <Section title="Değerlendirme">
+      <ReviewList reviews={reviews} />
+      {decision.allowed ? (
+        <ReviewForm shipmentId={id} targetName={userId === carrier.id ? load.shipper.name : carrier.name} />
+      ) : (
+        <p className="mt-3 text-sm text-muted-foreground" data-testid="review-blocked">{decision.reason}</p>
+      )}
+    </Section>
+  );
+}
+
 /** Yoldaki sevkiyatta taşıyıcının işlemleri (FR-09, FR-10, FR-12). */
 function CarrierActions({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
   const { id, load } = shipment;
@@ -109,6 +128,25 @@ function CarrierActions({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
   );
 }
 
+/** CR-01: kod kilitlendiyse yenileme düğmesi, hak dolduysa yönetici yönlendirmesi */
+function LockedCodeNotice({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
+  const { id, status, failedCodeAttempts = 0, codeRenewals = 0 } = shipment;
+  if (status !== "YOLDA" || failedCodeAttempts < LIMITS.deliveryCodeAttempts) return null;
+  const remaining = LIMITS.deliveryCodeRenewals - codeRenewals;
+  return (
+    <Alert variant="destructive" className="mt-3">
+      <AlertDescription>
+        <p>Kod, {LIMITS.deliveryCodeAttempts} hatalı deneme nedeniyle kilitlendi. {remaining === 0 && "Yenileme hakkı doldu; yöneticiyle iletişime geçin."}</p>
+        {remaining > 0 && (
+          <ApiActionButton url={`/api/shipments/${id}/code`} size="sm" successText="Yeni teslim kodu oluşturuldu.">
+            Yeni kod oluştur ({remaining} hak)
+          </ApiActionButton>
+        )}
+      </AlertDescription>
+    </Alert>
+  );
+}
+
 /** Teslim kodu ve canlı takip yalnız yük sahibinin ekranındadır. */
 function ShipperPanel({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
   const { id, load, status } = shipment;
@@ -121,6 +159,7 @@ function ShipperPanel({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
         <p className="mt-1 text-sm text-muted-foreground">
           Yükü teslim aldığınızda bu kodu sürücüye söyleyin. Kod taşıyıcıya gösterilmez.
         </p>
+        <LockedCodeNotice shipment={shipment} />
       </Section>
       {status === "YOLDA" && (
         <Section title="Canlı takip">
@@ -138,7 +177,6 @@ function visibleSections({ status, load, carrier }: ShipmentDto, user: { id: str
   const isActive = status === "ESLESTI" || status === "YOLDA";
   return {
     isAdmin,
-    isCarrier,
     shipperPanel: user.id === load.shipper.id && isActive,
     start: isCarrier && status === "ESLESTI",
     carrierActions: isCarrier && status === "YOLDA",
@@ -151,7 +189,7 @@ export default async function ShipmentPage({ params }: Readonly<PageProps<"/ship
   const { id } = await params;
   const user = await requirePageUser(undefined, `/shipments/${id}`);
   const shipment = await orNotFound(getShipment(user, id));
-  const { status, load, carrier } = shipment;
+  const { status, load } = shipment;
   const show = visibleSections(shipment, user);
 
   return (
@@ -166,12 +204,7 @@ export default async function ShipmentPage({ params }: Readonly<PageProps<"/ship
       {show.start && <StartButton shipmentId={id} />}
       {show.carrierActions && <CarrierActions shipment={shipment} />}
       <DelayList delays={shipment.delays} />
-      {show.review && (
-        <Section title="Değerlendirme">
-          <ReviewList reviews={shipment.reviews} />
-          <ReviewForm shipmentId={id} targetName={show.isCarrier ? load.shipper.name : carrier.name} />
-        </Section>
-      )}
+      {show.review && <ReviewSection shipment={shipment} userId={user.id} />}
       {show.cancel && (
         <Section title={show.isAdmin ? "Acil iptal" : "Sevkiyatı iptal et"}>
           <CancelForm shipmentId={id} />

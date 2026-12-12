@@ -54,7 +54,7 @@ let plateCounter = 1000;
 export const createVehicle = (carrierId: string, over: Partial<Prisma.VehicleUncheckedCreateInput> = {}) =>
   prisma.vehicle.create({
     data: {
-      carrierId, plate: `32 TST ${plateCounter++}`, bodyType: "FRIGORIFIK", maxTonnage: 22, coolingMinC: -25, coolingMaxC: 5, documentNo: "SRC12345", ...over,
+      carrierId, plate: `32 TST ${plateCounter++}`, bodyType: "FRIGORIFIK", maxTonnage: 22, coolingMinC: -25, coolingMaxC: 5, documentNo: "SRC12345", verificationStatus: "VERIFIED", ...over,
     },
   });
 

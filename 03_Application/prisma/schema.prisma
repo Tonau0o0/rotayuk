@@ -94,6 +94,7 @@ enum NotificationType {
   SHIPMENT_DELIVERED
   SHIPMENT_CANCELLED
   DELIVERY_CODE_LOCKED
+  DELIVERY_CODE_RENEWED
   DELAY_REPORTED
   REVIEW_RECEIVED
   VEHICLE_VERIFICATION
@@ -235,6 +236,8 @@ model Shipment {
   /// 6 haneli tek kullanımlık kod; yalnız yük sahibi DTO'sunda yer alır.
   deliveryCode       String
   failedCodeAttempts Int       @default(0)
+  /// CR-01: yük sahibinin kilitli kodu yenileme sayısı (en çok LIMITS.deliveryCodeRenewals)
+  codeRenewals       Int       @default(0)
   matchedAt          DateTime  @default(now())
   departedAt         DateTime?
   deliveredAt        DateTime?

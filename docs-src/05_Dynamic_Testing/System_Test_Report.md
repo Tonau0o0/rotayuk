@@ -2,10 +2,10 @@
 
 | | |
 |---|---|
-| **Sürüm** | v1.0 |
+| **Sürüm** | v1.0 (Bölüm 1–5) ve v1.1 (Bölüm 6) |
 | **Ortam** | Windows 11, Node 24.15, üretim derlemesi (`next build` + `next start`), gömülü PostgreSQL, Chrome |
 | **Araçlar** | Playwright 1.66 (fonksiyonel, güvenlik, gizlilik), k6 2.4.0 (performans), `scripts/persistence-run.mjs` (kalıcılık) |
-| **Ham sonuçlar** | `05_Dynamic_Testing/results/v1.0/` |
+| **Ham sonuçlar** | `05_Dynamic_Testing/results/v1.0/`, `results/v1.1/` |
 | **Ekran görüntüleri** | `05_Dynamic_Testing/evidence/` (koşu sırasında otomatik alınır) |
 
 ## 1. Fonksiyonel sistem testleri
@@ -24,11 +24,11 @@
 
 ### Güvenlik (NFR-03)
 
-Denenenler: tokensız ve değiştirilmiş token ile tüm uç noktalar, yetkisiz roller, başkasının kaynak ID'si (IDOR), filtrelerde SQL enjeksiyonu, yorum ve ilan metninde XSS. Bunların hepsi engellendi. **Kalan sorun BUG-01'dir:** çıkış işlemi, sayfa hâlâ yüklenirken yapılırsa oturum geri geliyor. Ortak kullanılan bir bilgisayarda sonraki kişi hesaba erişebilir.
+Denenenler: tokensız ve değiştirilmiş token ile tüm uç noktalar, yetkisiz roller, başkasının kaynak ID'si (IDOR), filtrelerde SQL enjeksiyonu, yorum ve ilan metninde XSS. Bunların hepsi engellendi. **v1.0'da kalan sorun BUG-01'dir:** çıkış, sayfa hâlâ yüklenirken yapılırsa oturum geri geliyordu. Ortak kullanılan bir bilgisayarda sonraki kişi hesaba erişebilirdi.
 
-## 3. Başarısız testler
+## 3. Başarısız testler (v1.0)
 
-<!-- @table bugs -->
+TC-S-04 (BUG-03) ve TC-N-03 (BUG-01). Entegrasyon seviyesindeki TC-I-15 (BUG-02) ile birlikte ayrıntılar `Bug_Report.xlsx` içindedir. Üçü de v1.1'de düzeltildi (Bölüm 6).
 
 ## 4. Koşu geçmişi ve kararsız sonuçlar
 
@@ -42,4 +42,18 @@ BUG-01, "kararsız test" olarak geçiştirilmek yerine araştırıldığı için
 
 ## 5. Yürütülmeyen testler
 
-**TC-N-05 (kullanılabilirlik, NFR-06)** gerçek katılımcı gerektirir; UAT oturumunda yapılacaktır. Form: `06_Validation/Usability_Form.pdf`.
+**TC-N-05 (kullanılabilirlik, NFR-06):** 5 katılımcıdan 1'i tamamlandı (K1: 18, 23, 11 sn; 0 hata). Ölçüt en az 4/5 katılımcı istediği için sonuç verilemez; `Blocked` olarak kayıtlıdır. Form: `06_Validation/Usability_Form_Isveren.pdf`.
+
+## 6. v1.1 sonuçları
+
+Tüm Playwright testleri `107235b` üzerinde yeniden yürütüldü; CR-01 için TC-S-11, CR-02 için TC-S-12 eklendi, TC-S-07 BUG-05 için genişletildi. TC-N-01, N-02 ve N-06 `f9ff487` ölçümüdür.
+
+<!-- @table results TC-S- v1.1 -->
+
+<!-- @table results TC-N- v1.1 -->
+
+**v1.0 ile performans karşılaştırması:** v1.1 koşusu sırasında bilgisayarda başka uygulamalar (oyun, tarayıcı, müzik) açıktı ve işlemci %99 yükteydi; sistem testleri de yaklaşık iki kat uzun sürdü. Bu yüzden p95 artışı (arama 45 → 122 ms, rota 118 → 177 ms) koda bağlanamaz ve iki sürüm doğrudan karşılaştırılamaz. Sonuç yalnız eşiklerin yük altında da karşılandığını gösterir. v1.1'de gerçek OSRM ölçümü tekrarlanmadı; rota sağlayıcısı değişmedi.
+
+**BUG-04 (Low / P3), çözüldü:** puan formu puanlamadan sonra ve Yolda iken de görünüyordu; `0e5e4e3` ile düzeltildi, TC-S-09 artık denetliyor.
+
+**BUG-05 (Medium / P2), çözüldü:** işveren UAT'ında bulundu; `6cb5f4a` ile düzeltildi. TC-S-07 aynı adımları ve 2 km uyarısını arayüzden doğruluyor.

@@ -11,6 +11,7 @@ export interface RadarMarker extends LatLng {
 }
 
 export const FALLBACK_RADAR_WARNING = "Canlı trafik verisi geçici olarak alınamadı, yerel veriler gösteriliyor";
+export const COMMUNITY_RADAR_WARNING = "Topluluk radar bildirimleri geçici olarak alınamadı, yalnız harici radar verisi gösteriliyor";
 
 /** Rotaya en fazla 1 km uzaklıktaki noktalar. */
 export function radarsOnRoute<R extends LatLng>(path: readonly LatLng[], radars: readonly R[]): R[] {

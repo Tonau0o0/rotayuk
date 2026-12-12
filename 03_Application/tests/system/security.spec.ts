@@ -143,7 +143,6 @@ test("TC-N-03 XSS: yorum ve ilan açıklamasındaki betik metin olarak görünü
 });
 
 test("TC-N-03 BUG-01: sayfa yüklenirken çıkış yapılınca oturum kapanır (5 tekrar)", async ({ browser }) => {
-  test.fail(true, "Bilinen hata BUG-01: yoldaki ön-yükleme yanıtları oturum çerezini geri yazar");
   const alive: number[] = [];
   for (let round = 1; round <= 5; round++) {
     const page = await signIn(browser, "carrier");

@@ -24,14 +24,14 @@ const executions = existsSync(execFile) ? JSON.parse(readFileSync(execFile, 'utf
 
 /** Belgelerdeki <!-- @table ad arg --> yer tutucuları ortak veriden doldurulur. */
 const tables = {
-  assumptions: () => md(['ID', 'Konu', 'Varsayım'], assumptions),
+  assumptions: () => md(['ID', 'Konu', 'Varsayım', 'İşveren kararı (12.12.2026)'], assumptions),
   risks: () => md(['ID', 'Risk', 'O', 'E', 'Skor', 'Seviye', 'Azaltma'], [...risks].sort((a, b) => b.p * b.i - a.p * a.i)
     .map((r) => [r.id, r.risk, r.p, r.i, r.p * r.i, level(r.p * r.i), r.mitigation])),
   coverage: () => md(['Req ID', 'Gereksinim', 'Öncelik', 'Testler'], requirements.map((r) => [r.id, r.desc, r.priority,
     testCases.filter((t) => t.req.includes(r.id)).map((t) => t.id.replace('TC-', '')).join(', ')])),
   catalog: (prefix) => md(['Test ID', 'Gereksinim', 'Amaç', 'Teknik', 'Öncelik'], testCases.filter((t) => t.id.startsWith(prefix))
     .map((t) => [t.id, t.req.join(', '), t.purpose, t.technique, t.prio])),
-  results: (prefix, version) => md(['Test ID', 'Gereksinim', 'Amaç', 'Gerçek sonuç', 'Durum'], testCases.filter((t) => t.id.startsWith(prefix)).map((t) => {
+  results: (prefix, version) => md(['Test ID', 'Gereksinim', 'Amaç', 'Gerçek sonuç', 'Durum'], testCases.filter((t) => t.id.startsWith(prefix) && (!t.since || t.since <= version)).map((t) => {
     const e = executions.find((x) => x.id === t.id && x.version === version);
     return [t.id, t.req.join(', '), t.purpose, e?.actual ?? '–', e?.status ?? 'Not Run'];
   })),

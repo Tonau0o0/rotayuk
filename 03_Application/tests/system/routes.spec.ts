@@ -74,3 +74,41 @@ test("TC-S-07 topluluk radar bildirimi yönetici onayına düşer", async ({ bro
   await row.getByRole("button", { name: "Doğrula" }).click();
   await expect(row).toHaveCount(0);
 });
+
+test("TC-S-07 BUG-05: onaylanan radar bildirimi rotada işaretlenir ve 2 km kala uyarı verir", async ({ browser }) => {
+  const [carrier, admin] = [await signIn(browser, "carrier"), await signIn(browser, "admin")];
+  const description = "UAT-04 radar bildirimi";
+  await carrier.goto("/routes");
+  await planRoute(carrier, "İstanbul", "Kayseri", "4");
+  // UAT-04 adımları: simülasyon konumundan, enlem/boylam boş bırakılarak bildirim
+  await carrier.getByRole("button", { name: "Sürüş simülasyonu" }).click();
+  await carrier.waitForTimeout(3_000);
+  await carrier.getByRole("button", { name: "Simülasyonu durdur" }).click();
+  await carrier.getByLabel("Açıklama").fill(description);
+  await carrier.getByRole("button", { name: "Bildir", exact: true }).click();
+  await expect(carrier.getByText("Bildiriminiz yönetici onayına gönderildi.")).toBeVisible();
+
+  const replan = async () => {
+    await carrier.goto("/routes");
+    await planRoute(carrier, "İstanbul", "Kayseri", "4");
+    await expect(carrier.getByTestId("route-result")).toBeVisible();
+  };
+  const reported = carrier.getByTestId("radars").getByRole("listitem").filter({ hasText: description });
+  await replan();
+  await expect(reported).toHaveCount(0); // onaydan önce görünmez
+  await admin.goto("/admin");
+  const row = admin.getByRole("row").filter({ hasText: description });
+  await row.getByRole("button", { name: "Doğrula" }).click();
+  await expect(row).toHaveCount(0);
+
+  await replan();
+  await expect(reported).toHaveCount(1);
+  await expect(carrier.locator(`.leaflet-marker-icon[title*="${description}"]`)).toHaveCount(1);
+  await carrier.getByRole("button", { name: "Sürüş simülasyonu" }).click();
+  const alert = carrier.getByTestId("radar-alerts").getByRole("listitem").filter({ hasText: description });
+  await expect(alert).toBeVisible({ timeout: 30_000 });
+  const distance = Number(/([\d,]+) km içinde/.exec((await alert.textContent())!)![1].replace(",", "."));
+  expect(distance).toBeLessThanOrEqual(2);
+  test.info().annotations.push({ type: "ölçüm", description: `uyarı mesafesi ${distance} km` });
+  await evidence(carrier, "TC-S-07-BUG-05");
+});
