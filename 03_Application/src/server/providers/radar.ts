@@ -46,14 +46,17 @@ export interface ResolvedRadars {
   notice: string | null;
 }
 
+/** Harici veri, yönetici onaylı topluluk noktalarıyla birleşir (BUG-05); harici servis çökerse yalnız topluluk katmanı kalır. */
 export async function resolveRadars(
-  primary: RadarProvider = new ExternalRadarProvider(process.env.RADAR_API_URL),
-  fallback: RadarProvider = new CommunityRadarProvider(),
+  external: RadarProvider = new ExternalRadarProvider(process.env.RADAR_API_URL),
+  community: RadarProvider = new CommunityRadarProvider(),
 ): Promise<ResolvedRadars> {
+  let radars: RadarMarker[];
   try {
-    return { radars: await primary.list(), source: "EXTERNAL", notice: null };
+    radars = await external.list();
   } catch (error) {
     console.warn("[radar] Harici servis kullanılamadı:", error instanceof Error ? error.message : error);
-    return { radars: await fallback.list(), source: "COMMUNITY", notice: FALLBACK_RADAR_WARNING };
+    return { radars: await community.list(), source: "COMMUNITY", notice: FALLBACK_RADAR_WARNING };
   }
+  return { radars: [...radars, ...(await community.list())], source: "EXTERNAL", notice: null };
 }

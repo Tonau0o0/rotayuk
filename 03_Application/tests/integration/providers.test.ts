@@ -54,6 +54,23 @@ describe("TC-I-09 NFR-05/FR-08 radar servisi hata toleransı", () => {
     vi.stubEnv("RADAR_API_URL", await fakeService({ body: external }));
     expect(await resolveRadars()).toMatchObject({ source: "EXTERNAL", notice: null, radars: [{ id: "x1", speedLimit: null }] });
   });
+  it("BUG-05: harici servis çalışırken de yönetici onaylı topluluk bildirimi rotada görünür", async () => {
+    // UAT-04 verisi: simülasyon konumundan yapılan bildirim, rota üzerinde
+    const point = { lat: 39.88545, lng: 32.61191 };
+    const coordinates = [[32.5, 39.9], [point.lng, point.lat], [32.8, 39.8]];
+    vi.stubEnv("ROUTING_PROVIDER", "osrm");
+    const fake = await fakeService({ body: { ...external, routes: [{ distance: 30_000, duration: 1_800, geometry: { coordinates } }] } });
+    vi.stubEnv("OSRM_BASE_URL", fake);
+    vi.stubEnv("RADAR_API_URL", fake);
+    const [carrier, admin] = [await createUser("CARRIER"), await createUser("ADMIN")];
+    const plan = async () => (await call(postRoute, carrier, { body: { origin: "İstanbul", destination: "Kayseri", breakIntervalH: 4 } })).body;
+    const report = await call(postRadarReport, carrier, { body: { type: "FIXED_RADAR", ...point } });
+    expect(await plan()).toMatchObject({ source: "OSRM", radarSource: "EXTERNAL", radars: [] });
+    await call(reviewRadar, admin, { params: { id: report.body.id }, body: { status: "VERIFIED" } });
+    expect(await plan()).toMatchObject({ radarSource: "EXTERNAL", radarNotice: null, radars: [{ id: report.body.id }] });
+    await call(reviewRadar, admin, { params: { id: report.body.id }, body: { status: "REJECTED" } });
+    expect((await plan()).radars).toEqual([]);
+  });
   it("6 sn gecikmede ≈ 5 sn'de yedek katmana geçer", async () => {
     await seedCommunity();
     vi.stubEnv("RADAR_API_URL", await fakeService({ delayMs: 6_000, body: external }));
