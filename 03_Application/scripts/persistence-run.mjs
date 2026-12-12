@@ -1,6 +1,7 @@
 /**
  * TC-N-06 yürütücüsü: anlık görüntü → uygulama ve PostgreSQL durdurulur → yeniden başlatılır → anlık görüntü → karşılaştır.
- * Kullanım: node scripts/persistence-run.mjs <çıktı.json>   (yerel Windows ortamı; 5433 ve 3300 portları)
+ * Kullanım: node scripts/persistence-run.mjs <çıktı.json>   (yerel Windows ortamı; 3300 portu)
+ * PostgreSQL portu DB_PORT ile değişir (varsayılan 5433); betik o porttaki .pgdata kümesini yeniden başlatır.
  */
 import { execFileSync, spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -8,7 +9,8 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 const PORT = "3300";
-const DB = "postgresql://postgres:postgres@localhost:5433/rotayuk_e2e";
+const DB_PORT = process.env.DB_PORT ?? "5433";
+const DB = `postgresql://postgres:postgres@localhost:${DB_PORT}/rotayuk_e2e`;
 const APP = `http://localhost:${PORT}`;
 const PG_CTL = path.resolve("node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe");
 const work = mkdtempSync(path.join(tmpdir(), "rotayuk-n06-"));
@@ -34,7 +36,7 @@ let app = await startApp();
 const before = snapshot("once.json");
 await stopApp(app);
 pg("stop", "-m", "fast");
-pg("start", "-l", path.join(work, "pg.log"), "-o", "-p 5433");
+pg("start", "-l", path.join(work, "pg.log"), "-o", `-p ${DB_PORT}`);
 app = await startApp();
 const after = snapshot("sonra.json");
 await stopApp(app);
