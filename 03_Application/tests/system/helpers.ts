@@ -22,9 +22,9 @@ export async function signIn(browser: Browser, account: keyof typeof ACCOUNTS): 
   return page;
 }
 
-/** Kanıt: gerçek koşudan alınan ekran görüntüsü (EVIDENCE=1 ile yazılır). */
+/** Kanıt: gerçek koşudan alınan ekran görüntüsü (EVIDENCE=<sürüm> ile o sürümün klasörüne yazılır). */
 export async function evidence(page: Page, name: string) {
-  if (process.env.EVIDENCE) await page.screenshot({ path: path.resolve("../05_Dynamic_Testing/evidence", `${name}.png`) });
+  if (process.env.EVIDENCE) await page.screenshot({ path: path.resolve("../05_Dynamic_Testing/evidence", process.env.EVIDENCE, `${name}.png`) });
 }
 
 export const statusBadge = (page: Page) => page.getByTestId("status").first();

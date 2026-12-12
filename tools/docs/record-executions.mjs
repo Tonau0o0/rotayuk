@@ -12,6 +12,7 @@ import { testCases } from './data/testcases.mjs';
 
 const [version, commit] = process.argv.slice(2);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const shotDir = `05_Dynamic_Testing/evidence/${version}`;
 const rel = `05_Dynamic_Testing/results/${version}`;
 const read = (name) => { const f = path.join(root, rel, name); return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8')) : null; };
 const when = (ms) => new Date(new Date(ms).getTime() + 3 * 36e5).toISOString().slice(0, 16).replace('T', ' ');
@@ -46,7 +47,7 @@ for (const { id } of testCases) {
   const own = checks.filter((c) => c.id === id);
   if (!own.length) continue;
   const failed = own.filter((c) => !c.ok);
-  const shots = readdirSync(path.join(root, '05_Dynamic_Testing/evidence')).filter((f) => f.startsWith(id)).map((f) => `05_Dynamic_Testing/evidence/${f}`);
+  const shots = readdirSync(path.join(root, shotDir)).filter((f) => f.startsWith(id)).map((f) => `${shotDir}/${f}`);
   const actual = [`${own.length - failed.length}/${own.length} kontrol geçti`, ...own.flatMap((c) => c.measured ?? []), ...failed.map((c) => `KALDI: ${c.title} – ${c.note}`)].join('; ');
   entries.push({ id, version, commit, date: when(own[0].date), actual, status: failed.length ? 'Fail' : 'Pass', evidence: [own[0].file, ...shots].join('; '),
     bug: [...new Set(failed.flatMap((c) => c.title.match(/BUG-\d+/) ?? []))].join(', '), by: 'Otomatik koşu (Claude Code)' });

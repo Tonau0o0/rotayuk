@@ -1,0 +1,118 @@
+{
+  "label": "v1.1",
+  "commit": "2b11b38",
+  "measuredAt": "2026-12-12T09:45:25.934Z",
+  "loc": {
+    "files": 120,
+    "total": 5866,
+    "blank": 671,
+    "comment": 184,
+    "code": 5011
+  },
+  "cyclomatic": {
+    "functions": 480,
+    "average": 2.12,
+    "max": 10,
+    "above10": 0,
+    "top": [
+      {
+        "location": "src/app/carrier/vehicles/vehicle-form.tsx:35",
+        "name": "Function 'VehicleForm'",
+        "value": 10
+      },
+      {
+        "location": "src/lib/domain/compatibility.ts:50",
+        "name": "Function 'checkCompatibility'",
+        "value": 10
+      },
+      {
+        "location": "src/lib/validation/schemas.ts:132",
+        "name": "Arrow function",
+        "value": 10
+      },
+      {
+        "location": "src/server/services/load-service.ts:82",
+        "name": "Async function 'getLoad'",
+        "value": 10
+      },
+      {
+        "location": "src/app/shipments/[id]/page.tsx:157",
+        "name": "Function 'visibleSections'",
+        "value": 9
+      },
+      {
+        "location": "src/lib/domain/cancellation.ts:15",
+        "name": "Function 'canCancel'",
+        "value": 9
+      },
+      {
+        "location": "src/app/login/login-form.tsx:17",
+        "name": "Async function 'onSubmit'",
+        "value": 8
+      },
+      {
+        "location": "src/app/shipments/[id]/location-sharing.tsx:57",
+        "name": "Async function 'send'",
+        "value": 8
+      },
+      {
+        "location": "src/app/shipments/[id]/page.tsx:172",
+        "name": "Async function 'ShipmentPage'",
+        "value": 8
+      },
+      {
+        "location": "src/lib/api-client.ts:16",
+        "name": "Async function 'apiFetch'",
+        "value": 8
+      }
+    ]
+  },
+  "smells": {
+    "total": 1,
+    "byRule": {
+      "sonarjs/function-return-type": 1
+    },
+    "items": [
+      {
+        "rule": "sonarjs/function-return-type",
+        "location": "src/auth.config.ts:37",
+        "message": "Refactor this function to always return the same type."
+      }
+    ]
+  },
+  "duplication": {
+    "clones": 2,
+    "duplicatedLines": 17,
+    "percentage": 0.29627047751829905,
+    "items": [
+      {
+        "first": "app\\loads\\[id]\\offer-form.tsx:1",
+        "second": "app\\vehicle-listings\\[id]\\request-form.tsx:1",
+        "lines": 10
+      },
+      {
+        "first": "app\\login\\page.tsx:1",
+        "second": "app\\register\\page.tsx:1",
+        "lines": 7
+      }
+    ]
+  },
+  "audit": {
+    "all": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    }
+  }
+}
