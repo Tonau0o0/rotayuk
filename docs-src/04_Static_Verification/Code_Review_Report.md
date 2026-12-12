@@ -7,7 +7,7 @@
 | PR | Konu | Yazar | İnceleyen | Tarih | Karar |
 |---|---|---|---|---|---|
 | [PR-1](https://github.com/Tonau0o0/rotayuk/pull/1) | v1.0 çekirdek uygulama (FR-01…12) | Tunahan Karabulut | [EKİP ÜYESİ 2] | | |
-| PR-2 | v1.1: hata düzeltmeleri ve CR-01 | Tunahan Karabulut | [EKİP ÜYESİ 2] | | |
+| [PR-2](https://github.com/Tonau0o0/rotayuk/pull/6) | v1.1: hata düzeltmeleri ve CR-01 | Tunahan Karabulut | [EKİP ÜYESİ 2] | | |
 
 ## 2. Önerilen inceleme sırası (risk öncelikli)
 
