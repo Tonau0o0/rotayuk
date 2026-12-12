@@ -8,7 +8,7 @@ import { RegisterForm } from "./register-form";
 
 export const metadata: Metadata = { title: "Kayıt ol" };
 
-export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
+export default async function RegisterPage({ searchParams }: Readonly<PageProps<"/register">>) {
   const user = await getCurrentUser();
   if (user) redirect(homePathForRole(user.role));
   const { role } = await searchParams;
@@ -21,7 +21,7 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
           <CardDescription>Platformu nasıl kullanacağınızı seçin.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <RegisterForm defaultRole={role === "CARRIER" ? "CARRIER" : role === "SHIPPER" ? "SHIPPER" : undefined} />
+          <RegisterForm defaultRole={role === "CARRIER" || role === "SHIPPER" ? role : undefined} />
           <p className="text-center text-sm text-muted-foreground">
             Zaten hesabınız var mı?{" "}
             <Link href="/login" className="font-medium text-primary underline-offset-4 hover:underline">

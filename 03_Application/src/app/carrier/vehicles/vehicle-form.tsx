@@ -1,94 +1,72 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
-import { Alert, AlertDescription } from "@/components/ui/alert";
+import { EnumSelect } from "@/components/enum-select";
+import { Field, FormError, useApiForm } from "@/components/form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { apiFetch, errorMessage } from "@/lib/api-client";
-import { VEHICLE_TYPES } from "@/lib/domain/types";
-import { VEHICLE_TYPE_LABELS } from "@/lib/labels";
+import type { BodyType } from "@/lib/domain/types";
+import { BODY_TYPE_LABELS } from "@/lib/labels";
+import { vehicleSchema } from "@/lib/validation/schemas";
+import type { VehicleDto } from "@/server/dto";
 
-const optionalInt = (v: FormDataEntryValue | null) => (v && String(v).trim() ? Number(v) : undefined);
+interface CoolingFieldsProps {
+  vehicle?: VehicleDto;
+  errors: Record<string, string[]>;
+}
 
-export function VehicleForm() {
+/** Soğutma aralığı yalnız frigorifik araçta sorulur. */
+function CoolingFields({ vehicle, errors }: Readonly<CoolingFieldsProps>) {
+  return (
+    <>
+      <Field id="coolingMinC" label="En düşük sıcaklık (°C)" errors={errors.coolingMinC} hint="−25 ile +15 °C arası">
+        <Input id="coolingMinC" name="coolingMinC" type="number" defaultValue={vehicle?.coolingMinC ?? ""} />
+      </Field>
+      <Field id="coolingMaxC" label="En yüksek sıcaklık (°C)" errors={errors.coolingMaxC}>
+        <Input id="coolingMaxC" name="coolingMaxC" type="number" defaultValue={vehicle?.coolingMaxC ?? ""} />
+      </Field>
+    </>
+  );
+}
+
+/** FR-02: araç ekleme; `vehicle` verilirse düzenleme. */
+export function VehicleForm({ vehicle }: Readonly<{ vehicle?: VehicleDto }>) {
   const router = useRouter();
-  const formRef = useRef<HTMLFormElement>(null);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError(null);
-    const form = new FormData(event.currentTarget);
-    setPending(true);
-    try {
-      await apiFetch("/api/vehicles", {
-        method: "POST",
-        body: {
-          plate: form.get("plate"),
-          type: form.get("type"),
-          totalVolumeM3: Number(form.get("totalVolumeM3")),
-          maxWeightKg: Number(form.get("maxWeightKg")),
-          lengthCm: optionalInt(form.get("lengthCm")),
-          widthCm: optionalInt(form.get("widthCm")),
-          heightCm: optionalInt(form.get("heightCm")),
-        },
-      });
-      toast.success("Araç eklendi.");
-      formRef.current?.reset();
+  const [bodyType, setBodyType] = useState<BodyType>(vehicle?.bodyType ?? "TENTELI");
+  const { errors, formError, pending, onSubmit } = useApiForm<VehicleDto>({
+    schema: vehicleSchema,
+    url: vehicle ? `/api/vehicles/${vehicle.id}` : "/api/vehicles",
+    method: vehicle ? "PATCH" : "POST",
+    toBody: (form) => Object.fromEntries(form),
+    onSuccess: (saved) => {
+      toast.success(`${saved.plate} kaydedildi. Belgeler yönetici doğrulaması bekliyor.`);
+      router.push("/carrier/vehicles");
       router.refresh();
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setPending(false);
-    }
-  }
+    },
+  });
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} className="grid gap-3">
-      {error && (
-        <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
-      )}
-      <div className="grid gap-1.5">
-        <Label htmlFor="plate">Plaka</Label>
-        <Input id="plate" name="plate" placeholder="34 ABC 123" required autoCapitalize="characters" />
+    <form onSubmit={onSubmit} noValidate className="grid gap-4">
+      <FormError message={formError} />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field id="plate" label="Plaka" errors={errors.plate}>
+          <Input id="plate" name="plate" placeholder="32 ABC 123" defaultValue={vehicle?.plate} />
+        </Field>
+        <Field id="bodyType" label="Kasa tipi" errors={errors.bodyType}>
+          <EnumSelect id="bodyType" name="bodyType" labels={BODY_TYPE_LABELS} value={bodyType} onChange={(e) => setBodyType(e.target.value as BodyType)} />
+        </Field>
+        <Field id="maxTonnage" label="Azami tonaj (ton)" errors={errors.maxTonnage} hint="1–40 ton">
+          <Input id="maxTonnage" name="maxTonnage" type="number" step={0.1} inputMode="decimal" defaultValue={vehicle?.maxTonnage} />
+        </Field>
+        <Field id="documentNo" label="SRC / K1 belge no" errors={errors.documentNo}>
+          <Input id="documentNo" name="documentNo" defaultValue={vehicle?.documentNo} />
+        </Field>
+        {bodyType === "FRIGORIFIK" && <CoolingFields vehicle={vehicle} errors={errors} />}
       </div>
-      <div className="grid gap-1.5">
-        <Label htmlFor="type">Araç tipi</Label>
-        <NativeSelect id="type" name="type" required className="w-full" defaultValue="TRUCK">
-          {VEHICLE_TYPES.map((t) => (
-            <NativeSelectOption key={t} value={t}>
-              {VEHICLE_TYPE_LABELS[t]}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <div className="grid gap-1.5">
-          <Label htmlFor="totalVolumeM3">Toplam hacim (m³)</Label>
-          <Input id="totalVolumeM3" name="totalVolumeM3" type="number" step="0.01" min="0.01" required inputMode="decimal" />
-        </div>
-        <div className="grid gap-1.5">
-          <Label htmlFor="maxWeightKg">Maks. ağırlık (kg)</Label>
-          <Input id="maxWeightKg" name="maxWeightKg" type="number" step="1" min="1" required inputMode="numeric" />
-        </div>
-      </div>
-      <div className="grid gap-1.5">
-        <Label>Kasa ölçüleri (cm, opsiyonel)</Label>
-        <div className="grid grid-cols-3 gap-2">
-          <Input name="lengthCm" type="number" min="1" step="1" placeholder="Uzunluk" aria-label="Uzunluk (cm)" />
-          <Input name="widthCm" type="number" min="1" step="1" placeholder="Genişlik" aria-label="Genişlik (cm)" />
-          <Input name="heightCm" type="number" min="1" step="1" placeholder="Yükseklik" aria-label="Yükseklik (cm)" />
-        </div>
-      </div>
-      <Button type="submit" disabled={pending}>
-        {pending ? "Kaydediliyor..." : "Aracı ekle"}
+      <Button type="submit" className="w-fit" disabled={pending}>
+        {vehicle ? "Değişiklikleri kaydet" : "Aracı kaydet"}
       </Button>
     </form>
   );

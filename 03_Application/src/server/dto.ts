@@ -1,316 +1,144 @@
 import type {
-  Booking,
-  CapacityListing,
+  DelayReport,
+  LoadListing,
+  LocationPing,
   Notification,
-  Prisma,
+  Offer,
+  Review,
+  Shipment,
   User,
   Vehicle,
-  VehicleBlock,
-  VehiclePhoto,
+  VehicleListing,
 } from "@/generated/prisma/client";
-import type {
-  BookingStatus,
-  CargoType,
-  ListingStatus,
-  PriceType,
-  Role,
-  VehicleBlockReason,
-  VehicleType,
-} from "@/lib/domain/types";
-import type { VehicleStatus } from "@/lib/domain/vehicle-availability";
-import { uploadUrl } from "@/lib/uploads";
 
 /**
- * Plain, JSON-safe DTOs (Decimal → number, Date → ISO string) returned by
- * services to API routes and server components.
+ * API ve sayfalara çıkan veri. Teslim kodu yalnızca `toShipmentDto` içinde ve yalnızca
+ * sevkiyatın yük sahibine eklenir (FR-10).
  */
 
-export function num(value: Prisma.Decimal | number): number;
-export function num(value: Prisma.Decimal | number | null): number | null;
-export function num(value: Prisma.Decimal | number | null): number | null {
-  if (value === null) return null;
-  return typeof value === "number" ? value : value.toNumber();
-}
+type UserSummary = Pick<User, "id" | "name" | "ratingAvg" | "ratingCount">;
+export const userSummarySelect = { id: true, name: true, ratingAvg: true, ratingCount: true } as const;
 
-export interface ShipperContactDto {
-  id: string;
-  name: string;
-  phone: string | null;
-  email: string;
-}
+const toUserSummary = (u: UserSummary) => ({ id: u.id, name: u.name, ratingAvg: u.ratingAvg, ratingCount: u.ratingCount });
 
-/** Carrier as shown on cards: `name` is the public display name (company name, else person name). */
-export interface UserSummaryDto {
-  id: string;
-  name: string;
-  ratingAvg: number;
-  ratingCount: number;
-}
+/** Karşı tarafa gösterilen araç bilgisi; plaka ve belge numarası içermez. */
+export const toPublicVehicleDto = (v: Vehicle) => ({
+  id: v.id,
+  bodyType: v.bodyType,
+  maxTonnage: Number(v.maxTonnage),
+  coolingMinC: v.coolingMinC,
+  coolingMaxC: v.coolingMaxC,
+  verificationStatus: v.verificationStatus,
+});
+export type PublicVehicleDto = ReturnType<typeof toPublicVehicleDto>;
 
-/** Prisma select for UserSummaryDto (use with toUserSummary). */
-export const carrierSummarySelect = {
-  id: true,
-  name: true,
-  companyName: true,
-  ratingAvg: true,
-  ratingCount: true,
-} as const satisfies Prisma.UserSelect;
+export const toVehicleDto = (v: Vehicle) => ({ ...toPublicVehicleDto(v), plate: v.plate, documentNo: v.documentNo });
+export type VehicleDto = ReturnType<typeof toVehicleDto>;
 
-export function displayName(u: { name: string; companyName?: string | null }): string {
-  return u.companyName?.trim() || u.name;
-}
+export const toLoadDto = (l: LoadListing & { shipper: UserSummary }) => ({
+  id: l.id,
+  listingNo: l.listingNo,
+  originCity: l.originCity,
+  destinationCity: l.destinationCity,
+  cargoType: l.cargoType,
+  weightTons: Number(l.weightTons),
+  loadingAt: l.loadingAt.toISOString(),
+  requiredBodyType: l.requiredBodyType,
+  requiresColdChain: l.requiresColdChain,
+  requiredTempC: l.requiredTempC,
+  requiresAdr: l.requiresAdr,
+  notes: l.notes,
+  status: l.status,
+  shipper: toUserSummary(l.shipper),
+});
+export type LoadDto = ReturnType<typeof toLoadDto>;
 
-export interface VehiclePhotoDto {
-  id: string;
-  url: string;
-  isCover: boolean;
-}
+export const toVehicleListingDto = (l: VehicleListing & { vehicle: Vehicle; carrier: UserSummary }) => ({
+  id: l.id,
+  listingNo: l.listingNo,
+  originCity: l.originCity,
+  destinationCity: l.destinationCity,
+  availableFrom: l.availableFrom.toISOString(),
+  availableTo: l.availableTo.toISOString(),
+  status: l.status,
+  vehicle: toPublicVehicleDto(l.vehicle),
+  carrier: toUserSummary(l.carrier),
+});
+export type VehicleListingDto = ReturnType<typeof toVehicleListingDto>;
 
-export interface VehicleBlockDto {
-  id: string;
-  vehicleId: string;
-  startAt: string;
-  endAt: string;
-  reason: VehicleBlockReason;
-  note: string | null;
-  createdAt: string;
-}
-
-export type VehicleStatusDto =
-  | { kind: "AVAILABLE" }
-  | { kind: "ON_TRIP"; until: string }
-  | { kind: "UNAVAILABLE"; until: string; reason: VehicleBlockReason };
-
-export interface VehicleDto {
-  id: string;
-  plate: string;
-  type: VehicleType;
-  totalVolumeM3: number;
-  maxWeightKg: number;
-  lengthCm: number | null;
-  widthCm: number | null;
-  heightCm: number | null;
-  createdAt: string;
-  /** Ordered by sortOrder; the cover first */
-  photos?: VehiclePhotoDto[];
-}
-
-export interface ListingDto {
-  id: string;
-  vehicleId: string;
-  carrierId: string;
-  originCity: string;
-  destinationCity: string;
-  stops: string[];
-  departureAt: string;
-  arrivalAt: string;
-  emptyVolumeM3: number;
-  emptyWeightKg: number;
-  remainingVolumeM3: number;
-  remainingWeightKg: number;
-  priceType: PriceType;
-  price: number;
-  acceptedCargoTypes: CargoType[];
-  status: ListingStatus;
-  /** Set while INACTIVE */
-  inactiveUntil: string | null;
-  inactiveReason: VehicleBlockReason | null;
-  notes: string | null;
-  createdAt: string;
-  carrier?: UserSummaryDto;
-  vehicle?: Pick<VehicleDto, "id" | "plate" | "type" | "lengthCm" | "widthCm" | "heightCm">;
-}
-
-export interface BookingDto {
-  id: string;
-  listingId: string;
-  shipperId: string;
-  volumeM3: number;
-  weightKg: number;
-  cargoType: CargoType;
-  isFragile: boolean;
-  lengthCm: number | null;
-  widthCm: number | null;
-  heightCm: number | null;
-  description: string | null;
-  offeredPrice: number | null;
-  status: BookingStatus;
-  rejectionReason: string | null;
-  createdAt: string;
-  updatedAt: string;
-  listing?: ListingDto;
-  /** Shippers are customers and are never rated, so no rating fields here. */
-  shipper?: ShipperContactDto;
-  /** Whether the current viewer already reviewed this booking */
-  reviewedByViewer?: boolean;
-}
-
-export interface NotificationDto {
-  id: string;
-  type: string;
-  message: string;
-  link: string | null;
-  isRead: boolean;
-  createdAt: string;
-}
-
-export interface AdminUserDto {
-  id: string;
-  name: string;
-  email: string;
-  phone: string | null;
-  role: Role;
-  isActive: boolean;
-  ratingAvg: number;
-  ratingCount: number;
-  createdAt: string;
-}
-
-export function toUserSummary(
-  u: Pick<User, "id" | "name" | "ratingAvg" | "ratingCount"> & { companyName?: string | null },
-): UserSummaryDto {
-  return { id: u.id, name: displayName(u), ratingAvg: u.ratingAvg, ratingCount: u.ratingCount };
-}
-
-/** Cover first, then by sortOrder. */
-export function toVehiclePhotoDtos(photos: VehiclePhoto[]): VehiclePhotoDto[] {
-  return [...photos]
-    .sort((a, b) => Number(b.isCover) - Number(a.isCover) || a.sortOrder - b.sortOrder)
-    .map((p) => ({ id: p.id, url: uploadUrl(p.storageKey), isCover: p.isCover }));
-}
-
-export function toVehicleBlockDto(b: VehicleBlock): VehicleBlockDto {
-  return {
-    id: b.id,
-    vehicleId: b.vehicleId,
-    startAt: b.startAt.toISOString(),
-    endAt: b.endAt.toISOString(),
-    reason: b.reason,
-    note: b.note,
-    createdAt: b.createdAt.toISOString(),
-  };
-}
-
-export function toVehicleStatusDto(s: VehicleStatus): VehicleStatusDto {
-  switch (s.kind) {
-    case "AVAILABLE":
-      return { kind: "AVAILABLE" };
-    case "ON_TRIP":
-      return { kind: "ON_TRIP", until: s.until.toISOString() };
-    case "UNAVAILABLE":
-      return { kind: "UNAVAILABLE", until: s.until.toISOString(), reason: s.reason };
-  }
-}
-
-export function toVehicleDto(v: Vehicle & { photos?: VehiclePhoto[] }): VehicleDto {
-  return {
-    id: v.id,
-    plate: v.plate,
-    type: v.type,
-    totalVolumeM3: num(v.totalVolumeM3),
-    maxWeightKg: v.maxWeightKg,
-    lengthCm: v.lengthCm,
-    widthCm: v.widthCm,
-    heightCm: v.heightCm,
-    createdAt: v.createdAt.toISOString(),
-    photos: v.photos ? toVehiclePhotoDtos(v.photos) : undefined,
-  };
-}
-
-type ListingWithRelations = CapacityListing & {
-  carrier?: Pick<User, "id" | "name" | "ratingAvg" | "ratingCount"> & { companyName?: string | null };
-  vehicle?: Pick<Vehicle, "id" | "plate" | "type" | "lengthCm" | "widthCm" | "heightCm">;
+export type OfferRow = Offer & {
+  load: LoadListing;
+  vehicle: Vehicle;
+  carrier: UserSummary;
+  shipper: UserSummary;
+  shipment: { id: string } | null;
 };
 
-export function toListingDto(l: ListingWithRelations): ListingDto {
-  return {
-    id: l.id,
-    vehicleId: l.vehicleId,
-    carrierId: l.carrierId,
-    originCity: l.originCity,
-    destinationCity: l.destinationCity,
-    stops: l.stops,
-    departureAt: l.departureAt.toISOString(),
-    arrivalAt: l.arrivalAt.toISOString(),
-    emptyVolumeM3: num(l.emptyVolumeM3),
-    emptyWeightKg: l.emptyWeightKg,
-    remainingVolumeM3: num(l.remainingVolumeM3),
-    remainingWeightKg: l.remainingWeightKg,
-    priceType: l.priceType,
-    price: num(l.price),
-    acceptedCargoTypes: l.acceptedCargoTypes,
-    status: l.status,
-    inactiveUntil: l.inactiveUntil?.toISOString() ?? null,
-    inactiveReason: l.inactiveReason,
-    notes: l.notes,
-    createdAt: l.createdAt.toISOString(),
-    carrier: l.carrier ? toUserSummary(l.carrier) : undefined,
-    vehicle: l.vehicle
-      ? {
-          id: l.vehicle.id,
-          plate: l.vehicle.plate,
-          type: l.vehicle.type,
-          lengthCm: l.vehicle.lengthCm,
-          widthCm: l.vehicle.widthCm,
-          heightCm: l.vehicle.heightCm,
-        }
-      : undefined,
-  };
-}
+export const toOfferDto = (o: OfferRow) => ({
+  id: o.id,
+  direction: o.direction,
+  status: o.status,
+  createdAt: o.createdAt.toISOString(),
+  load: {
+    id: o.load.id,
+    listingNo: o.load.listingNo,
+    originCity: o.load.originCity,
+    destinationCity: o.load.destinationCity,
+    weightTons: Number(o.load.weightTons),
+    loadingAt: o.load.loadingAt.toISOString(),
+  },
+  vehicle: toPublicVehicleDto(o.vehicle),
+  carrier: toUserSummary(o.carrier),
+  shipper: toUserSummary(o.shipper),
+  shipmentId: o.shipment?.id ?? null,
+});
+export type OfferDto = ReturnType<typeof toOfferDto>;
 
-type BookingWithRelations = Booking & {
-  listing?: ListingWithRelations;
-  shipper?: Pick<User, "id" | "name" | "phone" | "email">;
-  reviews?: { authorId: string }[];
+export type ShipmentRow = Shipment & {
+  load: LoadListing & { shipper: UserSummary };
+  vehicle: Vehicle;
+  carrier: UserSummary;
+  delays: DelayReport[];
+  reviews: (Review & { author: { name: string } })[];
 };
 
-export function toBookingDto(b: BookingWithRelations, viewerId?: string): BookingDto {
-  return {
-    id: b.id,
-    listingId: b.listingId,
-    shipperId: b.shipperId,
-    volumeM3: num(b.volumeM3),
-    weightKg: b.weightKg,
-    cargoType: b.cargoType,
-    isFragile: b.isFragile,
-    lengthCm: b.lengthCm,
-    widthCm: b.widthCm,
-    heightCm: b.heightCm,
-    description: b.description,
-    offeredPrice: num(b.offeredPrice),
-    status: b.status,
-    rejectionReason: b.rejectionReason,
-    createdAt: b.createdAt.toISOString(),
-    updatedAt: b.updatedAt.toISOString(),
-    listing: b.listing ? toListingDto(b.listing) : undefined,
-    shipper: b.shipper
-      ? { id: b.shipper.id, name: b.shipper.name, phone: b.shipper.phone, email: b.shipper.email }
-      : undefined,
-    reviewedByViewer: viewerId && b.reviews ? b.reviews.some((r) => r.authorId === viewerId) : undefined,
-  };
-}
+const iso = (d: Date | null) => d?.toISOString() ?? null;
 
-export function toNotificationDto(n: Notification): NotificationDto {
+export function toShipmentDto(s: ShipmentRow, viewerId: string) {
   return {
-    id: n.id,
-    type: n.type,
-    message: n.message,
-    link: n.link,
-    isRead: n.isRead,
-    createdAt: n.createdAt.toISOString(),
+    id: s.id,
+    status: s.load.status,
+    load: toLoadDto(s.load),
+    carrier: toUserSummary(s.carrier),
+    vehicle: { ...toPublicVehicleDto(s.vehicle), plate: s.vehicle.plate },
+    matchedAt: s.matchedAt.toISOString(),
+    departedAt: iso(s.departedAt),
+    deliveredAt: iso(s.deliveredAt),
+    cancelledAt: iso(s.cancelledAt),
+    cancelReason: s.cancelReason,
+    delays: s.delays.map((d) => ({ id: d.id, reason: d.reason, minutes: d.minutes, createdAt: d.createdAt.toISOString() })),
+    reviews: s.reviews.map((r) => ({
+      id: r.id,
+      authorId: r.authorId,
+      authorName: r.author.name,
+      rating: r.rating,
+      comment: r.comment,
+      createdAt: r.createdAt.toISOString(),
+    })),
+    ...(viewerId === s.shipperId ? { deliveryCode: s.deliveryCode, failedCodeAttempts: s.failedCodeAttempts } : {}),
   };
 }
+export type ShipmentDto = ReturnType<typeof toShipmentDto>;
 
-export function toAdminUserDto(u: User): AdminUserDto {
-  return {
-    id: u.id,
-    name: u.name,
-    email: u.email,
-    phone: u.phone,
-    role: u.role,
-    isActive: u.isActive,
-    ratingAvg: u.ratingAvg,
-    ratingCount: u.ratingCount,
-    createdAt: u.createdAt.toISOString(),
-  };
-}
+export const toLocationDto = (p: LocationPing) => ({ lat: p.lat, lng: p.lng, recordedAt: p.recordedAt.toISOString() });
+export type LocationDto = ReturnType<typeof toLocationDto>;
+
+export const toNotificationDto = (n: Notification) => ({
+  id: n.id,
+  type: n.type,
+  message: n.message,
+  link: n.link,
+  isRead: n.isRead,
+  createdAt: n.createdAt.toISOString(),
+});
+export type NotificationDto = ReturnType<typeof toNotificationDto>;

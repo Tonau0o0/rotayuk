@@ -9,12 +9,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
+export function LoginForm({ callbackUrl }: Readonly<{ callbackUrl?: string }>) {
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
+  async function onSubmit(event: React.SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     setError(null);
     setPending(true);
@@ -28,7 +28,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
 
     if (!result || result.error) {
       setPending(false);
-      setError("E-posta ya da şifre hatalı.");
+      setError("E-posta ya da parola hatalı.");
       return;
     }
 
@@ -49,7 +49,7 @@ export function LoginForm({ callbackUrl }: { callbackUrl?: string }) {
         <Input id="email" name="email" type="email" autoComplete="email" required />
       </div>
       <div className="grid gap-1.5">
-        <Label htmlFor="password">Şifre</Label>
+        <Label htmlFor="password">Parola</Label>
         <Input id="password" name="password" type="password" autoComplete="current-password" required />
       </div>
       <Button type="submit" size="lg" disabled={pending}>

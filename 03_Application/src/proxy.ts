@@ -11,5 +11,15 @@ const { auth } = NextAuth(authConfig);
 export default auth;
 
 export const config = {
-  matcher: ["/carrier/:path*", "/shipper/:path*", "/admin/:path*", "/notifications/:path*"],
+  matcher: [
+    "/carrier/:path*",
+    "/routes/:path*",
+    "/shipper/:path*",
+    "/admin/:path*",
+    "/loads/:path*",
+    "/vehicle-listings/:path*",
+    "/offers/:path*",
+    "/shipments/:path*",
+    "/notifications/:path*",
+  ],
 };

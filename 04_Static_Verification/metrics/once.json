@@ -1,0 +1,438 @@
+{
+  "label": "once",
+  "commit": "1c23aee",
+  "measuredAt": "2026-12-12T07:22:06.764Z",
+  "loc": {
+    "files": 117,
+    "total": 5672,
+    "blank": 648,
+    "comment": 167,
+    "code": 4857
+  },
+  "cyclomatic": {
+    "functions": 461,
+    "average": 2.17,
+    "max": 19,
+    "above10": 5,
+    "top": [
+      {
+        "location": "src/app/loads/load-form.tsx:21",
+        "name": "Function 'LoadForm'",
+        "value": 19
+      },
+      {
+        "location": "src/app/shipments/[id]/page.tsx:133",
+        "name": "Async function 'ShipmentPage'",
+        "value": 16
+      },
+      {
+        "location": "src/app/carrier/vehicles/vehicle-form.tsx:16",
+        "name": "Function 'VehicleForm'",
+        "value": 14
+      },
+      {
+        "location": "src/app/loads/[id]/page.tsx:19",
+        "name": "Async function 'LoadPage'",
+        "value": 14
+      },
+      {
+        "location": "src/lib/validation/schemas.ts:126",
+        "name": "Arrow function",
+        "value": 12
+      },
+      {
+        "location": "src/lib/domain/compatibility.ts:50",
+        "name": "Function 'checkCompatibility'",
+        "value": 10
+      },
+      {
+        "location": "src/server/services/load-service.ts:82",
+        "name": "Async function 'getLoad'",
+        "value": 10
+      },
+      {
+        "location": "src/lib/domain/cancellation.ts:15",
+        "name": "Function 'canCancel'",
+        "value": 9
+      },
+      {
+        "location": "src/app/login/login-form.tsx:17",
+        "name": "Async function 'onSubmit'",
+        "value": 8
+      },
+      {
+        "location": "src/app/shipments/[id]/location-sharing.tsx:57",
+        "name": "Async function 'send'",
+        "value": 8
+      }
+    ]
+  },
+  "smells": {
+    "total": 64,
+    "byRule": {
+      "sonarjs/prefer-read-only-props": 56,
+      "sonarjs/deprecation": 2,
+      "sonarjs/no-clear-text-protocols": 1,
+      "sonarjs/no-nested-conditional": 2,
+      "sonarjs/function-return-type": 1,
+      "sonarjs/no-nested-assignment": 2
+    },
+    "items": [
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/admin/page.tsx:18",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/admin/page.tsx:35",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/admin/page.tsx:57",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/admin/page.tsx:76",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/carrier/listings/listing-form.tsx:16",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/carrier/vehicles/page.tsx:13",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/carrier/vehicles/vehicle-form.tsx:16",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/loads/load-form.tsx:21",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/loads/page.tsx:10",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/loads/[id]/edit/page.tsx:12",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/loads/[id]/offer-form.tsx:14",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/loads/[id]/page.tsx:19",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/login/login-form.tsx:12",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/deprecation",
+        "location": "src/app/login/login-form.tsx:17",
+        "message": "'FormEvent' is deprecated."
+      },
+      {
+        "rule": "sonarjs/no-clear-text-protocols",
+        "location": "src/app/login/page.tsx:18",
+        "message": "Using http protocol is insecure. Use https instead."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/login/page.tsx:26",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/offers/page.tsx:19",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/offers/page.tsx:48",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/register/page.tsx:11",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/no-nested-conditional",
+        "location": "src/app/register/page.tsx:24",
+        "message": "Extract this nested ternary operation into an independent statement."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/register/register-form.tsx:16",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/routes/radar-report-form.tsx:13",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/routes/route-result.tsx:30",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/routes/route-result.tsx:41",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/routes/route-result.tsx:56",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/routes/route-result.tsx:89",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/live-tracking.tsx:19",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/location-sharing.tsx:48",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/page.tsx:19",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/page.tsx:30",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/page.tsx:65",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/page.tsx:80",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/page.tsx:94",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/page.tsx:112",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/page.tsx:133",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/shipment-forms.tsx:26",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/shipment-forms.tsx:40",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/shipment-forms.tsx:62",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/shipments/[id]/shipment-forms.tsx:116",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/vehicle-listings/page.tsx:10",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/vehicle-listings/[id]/page.tsx:16",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/app/vehicle-listings/[id]/request-form.tsx:14",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/function-return-type",
+        "location": "src/auth.config.ts:37",
+        "message": "Refactor this function to always return the same type."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/badges.tsx:18",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/badges.tsx:33",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/badges.tsx:37",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/no-nested-assignment",
+        "location": "src/components/form.tsx:31",
+        "message": "Extract the assignment of \"next[issue.path.join(\".\") || \"_\"]\" from this expression."
+      },
+      {
+        "rule": "sonarjs/deprecation",
+        "location": "src/components/form.tsx:49",
+        "message": "'FormEvent' is deprecated."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/form.tsx:58",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/form.tsx:76",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/listing-cards.tsx:11",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/listing-cards.tsx:26",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/listing-cards.tsx:36",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/listing-cards.tsx:51",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/listing-cards.tsx:76",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/listing-search.tsx:31",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/listing-search.tsx:40",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/listing-search.tsx:91",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/listing-search.tsx:112",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/map-view.tsx:36",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/page-header.tsx:3",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/prefer-read-only-props",
+        "location": "src/components/page-header.tsx:19",
+        "message": "Mark the props of the component as read-only."
+      },
+      {
+        "rule": "sonarjs/no-nested-conditional",
+        "location": "src/lib/validation/schemas.ts:140",
+        "message": "Extract this nested ternary operation into an independent statement."
+      },
+      {
+        "rule": "sonarjs/no-nested-assignment",
+        "location": "src/server/http.ts:23",
+        "message": "Extract the assignment of \"fields[issue.path.join(\".\") || \"_\"]\" from this expression."
+      }
+    ]
+  },
+  "duplication": {
+    "clones": 2,
+    "duplicatedLines": 17,
+    "percentage": 0.30647196682891653,
+    "items": [
+      {
+        "first": "app\\loads\\[id]\\offer-form.tsx:1",
+        "second": "app\\vehicle-listings\\[id]\\request-form.tsx:1",
+        "lines": 10
+      },
+      {
+        "first": "app\\login\\page.tsx:1",
+        "second": "app\\register\\page.tsx:1",
+        "lines": 7
+      }
+    ]
+  },
+  "audit": {
+    "all": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 3,
+      "critical": 0,
+      "total": 3
+    },
+    "production": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 3,
+      "critical": 0,
+      "total": 3
+    }
+  }
+}

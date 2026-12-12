@@ -1,208 +1,142 @@
-import { CarrierLink } from "@/components/carrier-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ApiActionButton } from "@/components/api-action-button";
+import { VerificationBadge } from "@/components/badges";
 import { PageHeader } from "@/components/page-header";
-import { BookingStatusBadge, ListingStatusBadge } from "@/components/status-badge";
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { formatDate, formatDateTime, formatNumber, formatVolume, formatWeight } from "@/lib/format";
-import { ROLE_LABELS } from "@/lib/labels";
-import { getAdminStats, listAllListings, listRecentBookings, listUsers } from "@/server/services/admin-service";
+import { formatTons } from "@/lib/format";
+import { BODY_TYPE_LABELS, RADAR_TYPE_LABELS, ROLE_LABELS } from "@/lib/labels";
+import { getAdminOverview } from "@/server/services/admin-service";
 import { requirePageUser } from "@/server/session";
 
-export const metadata: Metadata = { title: "Yönetim paneli" };
+export const metadata: Metadata = { title: "Yönetim" };
 
-function Stat({ label, value, hint }: { label: string; value: number; hint?: string }) {
+type Overview = Awaited<ReturnType<typeof getAdminOverview>>;
+
+function DecisionButtons({ url, current }: Readonly<{ url: string; current?: string }>) {
   return (
-    <Card size="sm">
+    <div className="flex gap-1">
+      {current !== "VERIFIED" && (
+        <ApiActionButton size="sm" method="PATCH" url={url} body={{ status: "VERIFIED" }} successText="Doğrulandı.">
+          Doğrula
+        </ApiActionButton>
+      )}
+      {current !== "REJECTED" && (
+        <ApiActionButton size="sm" variant="outline" method="PATCH" url={url} body={{ status: "REJECTED" }} successText="Reddedildi.">
+          Reddet
+        </ApiActionButton>
+      )}
+    </div>
+  );
+}
+
+function AdminTable({ title, columns, children }: Readonly<{ title: string; columns: string[]; children: React.ReactNode }>) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
       <CardContent>
-        <div className="text-xs text-muted-foreground">{label}</div>
-        <div className="text-2xl font-semibold tabular-nums">{value}</div>
-        {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {columns.map((c) => (
+                <TableHead key={c}>{c}</TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>{children}</TableBody>
+        </Table>
       </CardContent>
     </Card>
   );
 }
 
+function VehicleRow({ vehicle: v }: Readonly<{ vehicle: Overview["vehicles"][number] }>) {
+  return (
+    <TableRow data-testid="admin-vehicle">
+      <TableCell className="font-medium">{v.plate}</TableCell>
+      <TableCell>{v.carrierName}</TableCell>
+      <TableCell>
+        {BODY_TYPE_LABELS[v.bodyType]} · {formatTons(v.maxTonnage)}
+      </TableCell>
+      <TableCell>{v.documentNo}</TableCell>
+      <TableCell>
+        <VerificationBadge status={v.verificationStatus} />
+      </TableCell>
+      <TableCell>
+        <DecisionButtons url={`/api/admin/vehicles/${v.id}`} current={v.verificationStatus} />
+      </TableCell>
+    </TableRow>
+  );
+}
+
+function UserRow({ user: u, isSelf }: Readonly<{ user: Overview["users"][number]; isSelf: boolean }>) {
+  return (
+    <TableRow>
+      <TableCell className="font-medium">{u.name}</TableCell>
+      <TableCell>{u.email}</TableCell>
+      <TableCell>{ROLE_LABELS[u.role]}</TableCell>
+      <TableCell>{u.isActive ? "Aktif" : "Pasif"}</TableCell>
+      <TableCell>
+        {!isSelf && (
+          <ApiActionButton
+            size="sm"
+            variant="outline"
+            method="PATCH"
+            url={`/api/admin/users/${u.id}`}
+            body={{ isActive: !u.isActive }}
+            successText="Kullanıcı güncellendi."
+          >
+            {u.isActive ? "Pasifleştir" : "Etkinleştir"}
+          </ApiActionButton>
+        )}
+      </TableCell>
+    </TableRow>
+  );
+}
+
 export default async function AdminPage() {
   const admin = await requirePageUser(["ADMIN"], "/admin");
-  const [stats, users, listings, bookings] = await Promise.all([
-    getAdminStats(),
-    listUsers(),
-    listAllListings(),
-    listRecentBookings(),
-  ]);
-
+  const { vehicles, users, radarReports } = await getAdminOverview();
   return (
-    <div className="space-y-8">
-      <PageHeader title="Yönetim paneli" description="Kullanıcıları, ilanları ve rezervasyonları yönetin." />
-
-      <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Taşıyıcı" value={stats.users.carriers} />
-        <Stat label="Yük sahibi" value={stats.users.shippers} hint={`${stats.users.inactive} pasif hesap`} />
-        <Stat label="Aktif ilan" value={stats.listings.active} hint={`${stats.listings.full} dolu · ${stats.listings.total} toplam`} />
-        <Stat
-          label="Bekleyen talep"
-          value={stats.bookings.pending}
-          hint={`${stats.bookings.inProgress} aktif · ${stats.bookings.delivered} teslim`}
-        />
-      </section>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Kullanıcılar</CardTitle>
-        </CardHeader>
-        <CardContent className="overflow-x-auto px-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-4">Ad</TableHead>
-                <TableHead>E-posta</TableHead>
-                <TableHead>Rol</TableHead>
-                <TableHead>Puan</TableHead>
-                <TableHead>Kayıt</TableHead>
-                <TableHead className="pr-4 text-right">Durum</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {users.map((u) => (
-                <TableRow key={u.id}>
-                  <TableCell className="pl-4 font-medium">{u.name}</TableCell>
-                  <TableCell className="text-muted-foreground">{u.email}</TableCell>
-                  <TableCell>{ROLE_LABELS[u.role]}</TableCell>
-                  <TableCell className="tabular-nums">
-                    {u.role === "CARRIER" && u.ratingCount > 0 ? `${formatNumber(u.ratingAvg)} (${u.ratingCount})` : "—"}
-                  </TableCell>
-                  <TableCell>{formatDate(u.createdAt)}</TableCell>
-                  <TableCell className="pr-4 text-right">
-                    {u.role === "ADMIN" || u.id === admin.id ? (
-                      <Badge variant="secondary">Yönetici</Badge>
-                    ) : (
-                      <ApiActionButton
-                        size="xs"
-                        variant={u.isActive ? "outline" : "default"}
-                        url={`/api/admin/users/${u.id}`}
-                        method="PATCH"
-                        body={{ isActive: !u.isActive }}
-                        confirmText={u.isActive ? `${u.name} hesabı pasifleştirilsin mi?` : undefined}
-                        successText={u.isActive ? "Hesap pasifleştirildi." : "Hesap etkinleştirildi."}
-                      >
-                        {u.isActive ? "Pasifleştir" : "Etkinleştir"}
-                      </ApiActionButton>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>İlanlar</CardTitle>
-        </CardHeader>
-        <CardContent className="overflow-x-auto px-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-4">Rota</TableHead>
-                <TableHead>Taşıyıcı</TableHead>
-                <TableHead>Kalkış</TableHead>
-                <TableHead className="text-right">Kalan</TableHead>
-                <TableHead>Durum</TableHead>
-                <TableHead className="pr-4 text-right">İşlem</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {listings.map((l) => (
-                <TableRow key={l.id}>
-                  <TableCell className="pl-4 font-medium">
-                    <Link href={`/listings/${l.id}`} className="hover:underline">
-                      {l.originCity} → {l.destinationCity}
-                    </Link>
-                  </TableCell>
-                  <TableCell>{l.carrier && <CarrierLink carrier={l.carrier} />}</TableCell>
-                  <TableCell>{formatDateTime(l.departureAt)}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatVolume(l.remainingVolumeM3)} · {formatWeight(l.remainingWeightKg)}
-                  </TableCell>
-                  <TableCell>
-                    <ListingStatusBadge status={l.status} />
-                  </TableCell>
-                  <TableCell className="pr-4 text-right">
-                    {(l.status === "ACTIVE" || l.status === "FULL" || l.status === "INACTIVE") && (
-                      <ApiActionButton
-                        size="xs"
-                        variant="destructive"
-                        url={`/api/listings/${l.id}`}
-                        method="PATCH"
-                        body={{ status: "CANCELLED" }}
-                        confirmText="Bu ilan iptal edilsin mi? Bekleyen talepler reddedilecek."
-                        successText="İlan iptal edildi."
-                      >
-                        İptal et
-                      </ApiActionButton>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Son rezervasyonlar</CardTitle>
-        </CardHeader>
-        <CardContent className="overflow-x-auto px-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead className="pl-4">Rota</TableHead>
-                <TableHead>Yük sahibi</TableHead>
-                <TableHead className="text-right">Yük</TableHead>
-                <TableHead>Tarih</TableHead>
-                <TableHead>Durum</TableHead>
-                <TableHead className="pr-4 text-right">İşlem</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {bookings.map((b) => (
-                <TableRow key={b.id}>
-                  <TableCell className="pl-4">
-                    {b.listing?.originCity} → {b.listing?.destinationCity}
-                  </TableCell>
-                  <TableCell>{b.shipper?.name}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatVolume(b.volumeM3)} · {formatWeight(b.weightKg)}
-                  </TableCell>
-                  <TableCell>{formatDateTime(b.createdAt)}</TableCell>
-                  <TableCell>
-                    <BookingStatusBadge status={b.status} />
-                  </TableCell>
-                  <TableCell className="pr-4 text-right">
-                    {(b.status === "PENDING" || b.status === "APPROVED") && (
-                      <ApiActionButton
-                        size="xs"
-                        variant="outline"
-                        url={`/api/bookings/${b.id}/cancel`}
-                        confirmText="Bu rezervasyon iptal edilsin mi?"
-                        successText="Rezervasyon iptal edildi."
-                      >
-                        İptal et
-                      </ApiActionButton>
-                    )}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+    <div className="space-y-6">
+      <PageHeader
+        title="Yönetim"
+        description="Araç belgeleri, topluluk radar bildirimleri ve kullanıcılar."
+        actions={
+          <Button asChild variant="outline">
+            <Link href="/shipments">Sevkiyatlar ve acil iptal</Link>
+          </Button>
+        }
+      />
+      <AdminTable title="Araç doğrulama" columns={["Plaka", "Taşıyıcı", "Araç", "SRC/K1", "Durum", "İşlem"]}>
+        {vehicles.map((v) => (
+          <VehicleRow key={v.id} vehicle={v} />
+        ))}
+      </AdminTable>
+      <AdminTable title={`Bekleyen radar bildirimleri (${radarReports.length})`} columns={["Tür", "Konum", "Açıklama", "Bildiren", "İşlem"]}>
+        {radarReports.map((r) => (
+          <TableRow key={r.id}>
+            <TableCell>{RADAR_TYPE_LABELS[r.type]}</TableCell>
+            <TableCell>
+              {r.lat.toFixed(4)}, {r.lng.toFixed(4)}
+            </TableCell>
+            <TableCell>{r.description ?? "–"}</TableCell>
+            <TableCell>{r.reportedBy}</TableCell>
+            <TableCell>
+              <DecisionButtons url={`/api/admin/radar-points/${r.id}`} />
+            </TableCell>
+          </TableRow>
+        ))}
+      </AdminTable>
+      <AdminTable title="Kullanıcılar" columns={["Ad", "E-posta", "Rol", "Durum", "İşlem"]}>
+        {users.map((u) => (
+          <UserRow key={u.id} user={u} isSelf={u.id === admin.id} />
+        ))}
+      </AdminTable>
     </div>
   );
 }

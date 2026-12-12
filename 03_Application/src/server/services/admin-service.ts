@@ -1,70 +1,52 @@
 import { prisma } from "@/lib/db";
+import type { RadarReportInput } from "@/lib/validation/schemas";
 import type { Actor } from "../actor";
-import { carrierSummarySelect, toAdminUserDto, toBookingDto, toListingDto, type AdminUserDto, type BookingDto, type ListingDto } from "../dto";
-import { badRequest, notFound } from "../errors";
+import { toVehicleDto } from "../dto";
+import { badRequest } from "../errors";
+import { notify } from "./notification-service";
 
-export interface AdminStats {
-  users: { carriers: number; shippers: number; inactive: number };
-  listings: { active: number; full: number; total: number };
-  bookings: { pending: number; inProgress: number; delivered: number; total: number };
+type Decision = "VERIFIED" | "REJECTED";
+
+export async function verifyVehicle(id: string, status: Decision) {
+  const vehicle = await prisma.vehicle.update({ where: { id }, data: { verificationStatus: status } });
+  await notify(prisma, {
+    userId: vehicle.carrierId,
+    type: "VEHICLE_VERIFICATION",
+    message: `${vehicle.plate} plakalı aracınızın belgeleri ${status === "VERIFIED" ? "doğrulandı" : "reddedildi"}.`,
+    link: "/carrier/vehicles",
+  });
+  return toVehicleDto(vehicle);
 }
 
-export async function getAdminStats(): Promise<AdminStats> {
-  const [carriers, shippers, inactive, active, full, totalListings, pending, inProgress, delivered, totalBookings] =
-    await Promise.all([
-      prisma.user.count({ where: { role: "CARRIER" } }),
-      prisma.user.count({ where: { role: "SHIPPER" } }),
-      prisma.user.count({ where: { isActive: false } }),
-      prisma.capacityListing.count({ where: { status: "ACTIVE" } }),
-      prisma.capacityListing.count({ where: { status: "FULL" } }),
-      prisma.capacityListing.count(),
-      prisma.booking.count({ where: { status: "PENDING" } }),
-      prisma.booking.count({ where: { status: { in: ["APPROVED", "LOADED", "IN_TRANSIT"] } } }),
-      prisma.booking.count({ where: { status: "DELIVERED" } }),
-      prisma.booking.count(),
-    ]);
+export async function setUserActive(admin: Actor, id: string, isActive: boolean) {
+  if (admin.id === id) throw badRequest("Kendi hesabınızı pasifleştiremezsiniz.");
+  return prisma.user.update({ where: { id }, data: { isActive }, select: { id: true, isActive: true } });
+}
+
+/** Topluluk bildirimi doğrulanana kadar rotalarda gösterilmez. */
+export function reportRadar(actor: Actor, input: RadarReportInput) {
+  return prisma.radarPoint.create({ data: { ...input, reportedById: actor.id }, select: { id: true, status: true } });
+}
+
+export function reviewRadar(id: string, status: Decision) {
+  return prisma.radarPoint.update({ where: { id }, data: { status }, select: { id: true, status: true } });
+}
+
+export async function getAdminOverview() {
+  const [users, vehicles, radarReports] = await Promise.all([
+    prisma.user.findMany({
+      select: { id: true, name: true, email: true, role: true, isActive: true, ratingAvg: true, ratingCount: true },
+      orderBy: { createdAt: "asc" },
+      take: 200,
+    }),
+    prisma.vehicle.findMany({ include: { carrier: { select: { name: true } } }, orderBy: [{ verificationStatus: "asc" }, { createdAt: "desc" }], take: 100 }),
+    prisma.radarPoint.findMany({ where: { status: "PENDING" }, include: { reportedBy: { select: { name: true } } }, orderBy: { createdAt: "desc" }, take: 100 }),
+  ]);
   return {
-    users: { carriers, shippers, inactive },
-    listings: { active, full, total: totalListings },
-    bookings: { pending, inProgress, delivered, total: totalBookings },
+    users,
+    vehicles: vehicles.map((v) => ({ ...toVehicleDto(v), carrierName: v.carrier.name })),
+    radarReports: radarReports.map((r) => ({
+      id: r.id, type: r.type, lat: r.lat, lng: r.lng, description: r.description, reportedBy: r.reportedBy?.name ?? "Sentetik veri",
+    })),
   };
-}
-
-export async function listUsers(): Promise<AdminUserDto[]> {
-  const rows = await prisma.user.findMany({ orderBy: { createdAt: "desc" }, take: 500 });
-  return rows.map(toAdminUserDto);
-}
-
-export async function listAllListings(): Promise<ListingDto[]> {
-  const rows = await prisma.capacityListing.findMany({
-    include: {
-      carrier: { select: carrierSummarySelect },
-      vehicle: { select: { id: true, plate: true, type: true, lengthCm: true, widthCm: true, heightCm: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 500,
-  });
-  return rows.map(toListingDto);
-}
-
-export async function listRecentBookings(): Promise<BookingDto[]> {
-  const rows = await prisma.booking.findMany({
-    include: {
-      listing: true,
-      shipper: { select: { id: true, name: true, phone: true, email: true } },
-    },
-    orderBy: { createdAt: "desc" },
-    take: 100,
-  });
-  return rows.map((b) => toBookingDto(b));
-}
-
-/** Activates / deactivates an account. Deactivated users cannot log in or call APIs. */
-export async function setUserActive(actor: Actor, userId: string, isActive: boolean): Promise<AdminUserDto> {
-  if (actor.id === userId) throw badRequest("Kendi hesabınızın durumunu değiştiremezsiniz.");
-  const user = await prisma.user.findUnique({ where: { id: userId } });
-  if (!user) throw notFound("Kullanıcı bulunamadı.");
-  if (user.role === "ADMIN") throw badRequest("Yönetici hesapları buradan değiştirilemez.");
-  const updated = await prisma.user.update({ where: { id: userId }, data: { isActive } });
-  return toAdminUserDto(updated);
 }

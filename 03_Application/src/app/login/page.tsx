@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Giriş yap" };
 function safeCallbackUrl(value: unknown): string | undefined {
   if (typeof value !== "string" || value.length === 0) return undefined;
   try {
-    const url = new URL(value, "http://placeholder.local");
+    const url = new URL(value, "https://placeholder.local");
     const path = `${url.pathname}${url.search}`;
     return path.startsWith("/") && !path.startsWith("//") && !path.startsWith("/login") ? path : undefined;
   } catch {
@@ -23,7 +23,7 @@ function safeCallbackUrl(value: unknown): string | undefined {
   }
 }
 
-export default async function LoginPage({ searchParams }: PageProps<"/login">) {
+export default async function LoginPage({ searchParams }: Readonly<PageProps<"/login">>) {
   const user = await getCurrentUser();
   const { callbackUrl } = await searchParams;
   const safeUrl = safeCallbackUrl(callbackUrl);
@@ -34,7 +34,7 @@ export default async function LoginPage({ searchParams }: PageProps<"/login">) {
       <Card>
         <CardHeader>
           <CardTitle className="text-xl">Giriş yap</CardTitle>
-          <CardDescription>E-posta adresiniz ve şifrenizle giriş yapın.</CardDescription>
+          <CardDescription>E-posta adresiniz ve parolanızla giriş yapın.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <LoginForm callbackUrl={safeUrl} />

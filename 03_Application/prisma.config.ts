@@ -9,6 +9,6 @@ export default defineConfig({
   },
   datasource: {
     // Fallback keeps `prisma generate` working on a fresh clone without .env
-    url: process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5433/rotayuk",
+    url: process.env.DATABASE_URL ?? "postgresql://postgres:postgres@localhost:5433/rotayuk_dev",
   },
 });

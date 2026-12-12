@@ -1,11 +1,25 @@
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { notFound } from "../errors";
 
-/** Either the root client or an interactive-transaction client. */
 export type Db = PrismaClient | Prisma.TransactionClient;
 export type Tx = Prisma.TransactionClient;
 
-/** Interactive transaction options used for every capacity-mutating operation. */
-export const TX_OPTIONS = {
-  maxWait: 10_000,
-  timeout: 15_000,
-} as const;
+export const TX_OPTIONS = { maxWait: 10_000, timeout: 15_000 } as const;
+
+/**
+ * Satır kilitleri (SELECT … FOR UPDATE).
+ * KİLİT SIRASI: yük ilanı → boş araç ilanı → kullanıcı. Bir işlem en çok bir yük ilanı kilitler.
+ */
+export async function lockLoad(tx: Tx, loadId: string): Promise<void> {
+  const rows = await tx.$queryRaw<unknown[]>`SELECT id FROM "LoadListing" WHERE id = ${loadId} FOR UPDATE`;
+  if (rows.length === 0) throw notFound("Yük ilanı bulunamadı.");
+}
+
+export async function lockVehicleListing(tx: Tx, id: string): Promise<void> {
+  const rows = await tx.$queryRaw<unknown[]>`SELECT id FROM "VehicleListing" WHERE id = ${id} FOR UPDATE`;
+  if (rows.length === 0) throw notFound("Boş araç ilanı bulunamadı.");
+}
+
+export async function lockUser(tx: Tx, userId: string): Promise<void> {
+  await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+}

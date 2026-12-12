@@ -9,7 +9,7 @@ import EmbeddedPostgres from "embedded-postgres";
 import { existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 
-const DATABASE_NAME = "rotayuk";
+const DATABASE_NAME = "rotayuk_dev";
 const databaseDir = resolve(process.cwd(), ".pgdata");
 
 const pg = new EmbeddedPostgres({

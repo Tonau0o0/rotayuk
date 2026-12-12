@@ -7,7 +7,7 @@ export default function NotFound() {
       <h1 className="text-2xl font-semibold">Sayfa bulunamadı</h1>
       <p className="mt-2 text-sm text-muted-foreground">Aradığınız sayfa ya da ilan mevcut değil.</p>
       <Button asChild className="mt-6">
-        <Link href="/listings">İlanlara dön</Link>
+        <Link href="/">Ana sayfaya dön</Link>
       </Button>
     </div>
   );

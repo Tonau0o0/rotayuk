@@ -1,53 +1,35 @@
-/** Thin browser-side fetch wrapper for our JSON API. */
+import type { ApiErrorBody } from "@/server/http";
 
+/** Tarayıcı tarafı JSON API sarmalayıcısı. */
 export class ApiClientError extends Error {
-  readonly status: number;
-  readonly code?: string;
-  readonly fieldErrors?: Record<string, string[]>;
-
-  constructor(message: string, status: number, code?: string, fieldErrors?: Record<string, string[]>) {
-    super(message);
+  constructor(
+    readonly status: number,
+    readonly body: ApiErrorBody["error"],
+  ) {
+    super(body.message);
     this.name = "ApiClientError";
-    this.status = status;
-    this.code = code;
-    this.fieldErrors = fieldErrors;
   }
 }
+
+const UNREADABLE: ApiErrorBody["error"] = { code: "UNREADABLE", message: "İşlem başarısız oldu." };
 
 export async function apiFetch<T = unknown>(
   url: string,
-  options: { method?: "GET" | "POST" | "PATCH" | "DELETE"; body?: unknown } = {},
+  options: { method?: "GET" | "POST" | "PATCH"; body?: unknown } = {},
 ): Promise<T> {
+  const hasBody = options.body !== undefined;
   const response = await fetch(url, {
     method: options.method ?? "GET",
-    headers: options.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+    headers: hasBody ? { "Content-Type": "application/json" } : undefined,
+    body: hasBody ? JSON.stringify(options.body) : undefined,
   });
-
   const data = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new ApiClientError(
-      data?.error ?? "İşlem başarısız oldu.",
-      response.status,
-      data?.code,
-      data?.fieldErrors,
-    );
-  }
+  if (!response.ok) throw new ApiClientError(response.status, data?.error ?? UNREADABLE);
   return data as T;
 }
 
-/** Uploads one file as multipart/form-data (field `file`). */
-export async function apiUpload<T = unknown>(url: string, file: File): Promise<T> {
-  const body = new FormData();
-  body.append("file", file);
-  const response = await fetch(url, { method: "POST", body });
-  const data = await response.json().catch(() => null);
-  if (!response.ok) {
-    throw new ApiClientError(data?.error ?? "Yükleme başarısız oldu.", response.status, data?.code);
-  }
-  return data as T;
-}
+export const errorMessage = (error: unknown): string =>
+  error instanceof Error ? error.message : "Beklenmeyen bir hata oluştu.";
 
-export function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : "Beklenmeyen bir hata oluştu.";
-}
+export const errorFields = (error: unknown): Record<string, string[]> =>
+  error instanceof ApiClientError ? (error.body.fields ?? {}) : {};
