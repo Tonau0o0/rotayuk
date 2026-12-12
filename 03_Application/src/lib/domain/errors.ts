@@ -1,34 +1,27 @@
-/**
- * Business rule violations raised by the domain layer.
- * `code` is stable and machine-readable; the API layer maps it to an HTTP
- * status and a Turkish user-facing message.
- */
+/** Alan katmanının iş kuralı ihlalleri. API katmanı `code` değerini HTTP durumuna çevirir. */
 export type DomainErrorCode =
-  | "INSUFFICIENT_CAPACITY"
-  | "INVALID_CAPACITY"
-  | "INVALID_STATUS_TRANSITION"
-  | "TRANSITION_NOT_ALLOWED_FOR_ACTOR"
-  | "LISTING_NOT_BOOKABLE"
-  | "LISTING_DEPARTED"
-  | "CARGO_TYPE_NOT_ACCEPTED"
-  | "LISTING_HAS_ACTIVE_BOOKINGS"
-  | "BOOKING_NOT_REVIEWABLE"
-  | "SELF_REVIEW_NOT_ALLOWED"
-  | "REVIEW_NOT_ALLOWED"
-  | "CARGO_DIMENSIONS_EXCEED"
-  | "INVALID_TIME_RANGE"
-  | "VEHICLE_BLOCK_CONFLICT"
-  | "VEHICLE_SCHEDULE_CONFLICT"
-  | "BLOCK_ALREADY_ENDED";
+  | "INVALID_TRANSITION"
+  | "ACTOR_NOT_ALLOWED"
+  | "INCOMPATIBLE"
+  | "CANCEL_NOT_ALLOWED"
+  | "INVALID_DELIVERY_CODE"
+  | "DELIVERY_CODE_LOCKED"
+  | "REVIEW_TOO_EARLY"
+  | "REVIEW_DUPLICATE"
+  | "REVIEW_FORBIDDEN"
+  | "LISTING_NOT_AVAILABLE"
+  | "OFFER_NOT_PENDING"
+  | "OFFER_DUPLICATE"
+  | "DELAY_NOT_ALLOWED";
 
 export class DomainError extends Error {
-  readonly code: DomainErrorCode;
-  readonly details?: Record<string, unknown>;
-
-  constructor(code: DomainErrorCode, message: string, details?: Record<string, unknown>) {
+  constructor(
+    readonly code: DomainErrorCode,
+    message: string,
+    /** İstemciye güvenle dönebilecek ek bilgi (ör. uyumsuzluk gerekçeleri). */
+    readonly details?: Readonly<Record<string, unknown>>,
+  ) {
     super(message);
     this.name = "DomainError";
-    this.code = code;
-    this.details = details;
   }
 }

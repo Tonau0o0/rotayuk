@@ -1,44 +1,24 @@
-import { isReviewable } from "./booking-status";
-import { DomainError } from "./errors";
-import type { BookingStatus } from "./types";
+import type { DomainErrorCode } from "./errors";
+import type { ShipmentStatus } from "./types";
 
-export interface ReviewContext {
-  bookingStatus: BookingStatus;
-  shipperId: string;
-  carrierId: string;
-  authorId: string;
+/** BR-05: puanlama kuralları (STP DT-4). */
+
+export type ReviewDecision = { allowed: true } | { allowed: false; code: DomainErrorCode; reason: string };
+
+export function canReview(input: { status: ShipmentStatus; isParty: boolean; alreadyReviewed: boolean }): ReviewDecision {
+  if (!input.isParty) {
+    return { allowed: false, code: "REVIEW_FORBIDDEN", reason: "Yalnızca sevkiyatın tarafları değerlendirme yapabilir." };
+  }
+  if (input.status !== "TESLIM_EDILDI" && input.status !== "TAMAMLANDI") {
+    return { allowed: false, code: "REVIEW_TOO_EARLY", reason: "Sevkiyat teslim edilmeden değerlendirme yapılamaz." };
+  }
+  if (input.alreadyReviewed) {
+    return { allowed: false, code: "REVIEW_DUPLICATE", reason: "Bu sevkiyatı daha önce değerlendirdiniz." };
+  }
+  return { allowed: true };
 }
 
-/**
- * Resolves who is being reviewed. Reviews are ONE-WAY: only the shipper of a
- * delivered booking rates the carrier. The shipper is the customer and is
- * never rated.
- */
-export function resolveReviewTarget(ctx: ReviewContext): string {
-  if (!isReviewable(ctx.bookingStatus)) {
-    throw new DomainError("BOOKING_NOT_REVIEWABLE", "Sadece teslim edilmiş rezervasyonlar puanlanabilir.");
-  }
-  if (ctx.authorId !== ctx.shipperId) {
-    throw new DomainError(
-      "REVIEW_NOT_ALLOWED",
-      ctx.authorId === ctx.carrierId
-        ? "Taşıyıcılar yük sahiplerini puanlayamaz."
-        : "Bu rezervasyonu puanlama yetkiniz yok.",
-    );
-  }
-  // Kimse kendini puanlayamaz (taşıyıcı ile yük sahibi aynı kişi olsa bile).
-  if (ctx.carrierId === ctx.authorId) {
-    throw new DomainError("SELF_REVIEW_NOT_ALLOWED", "Kendinizi değerlendiremezsiniz.");
-  }
-  return ctx.carrierId;
-}
-
-/** Incremental average; result rounded to 2 decimals. */
-export function addRatingToAverage(currentAvg: number, currentCount: number, rating: number): {
-  ratingAvg: number;
-  ratingCount: number;
-} {
-  const ratingCount = currentCount + 1;
-  const ratingAvg = Math.round(((currentAvg * currentCount + rating) / ratingCount) * 100) / 100;
-  return { ratingAvg, ratingCount };
+/** Yeni puan eklendikten sonraki ortalama. */
+export function nextAverage(average: number, count: number, rating: number): { average: number; count: number } {
+  return { average: (average * count + rating) / (count + 1), count: count + 1 };
 }

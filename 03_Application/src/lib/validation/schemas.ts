@@ -1,243 +1,277 @@
 import { z } from "zod";
 import { TURKISH_CITIES } from "@/lib/constants/cities";
-import { TRIP_PROGRESS_STATUSES } from "@/lib/domain/booking-status";
-import { CARGO_TYPES, PRICE_TYPES, VEHICLE_BLOCK_REASONS, VEHICLE_TYPES } from "@/lib/domain/types";
+import { BODY_TYPES, CARGO_TYPES, DELAY_REASONS, LIMITS, RADAR_TYPES } from "@/lib/domain/types";
 
 /**
- * Zod schemas for every external input (API bodies, query strings, forms).
- * Error messages are Turkish because they are surfaced to end users.
+ * Tüm dış girdilerin (API gövdesi, sorgu parametresi, form) Zod şemaları.
+ * İstemci ve sunucu aynı şemaları kullanır; mesajlar son kullanıcıya gösterilir.
  */
 
 const city = z.enum(TURKISH_CITIES, { error: "Geçerli bir il seçin." });
 const id = z.string().trim().min(1, "Geçersiz kimlik.").max(64);
-/** Optional free text; blank strings become undefined. */
+const bodyType = z.enum(BODY_TYPES, { error: "Geçerli bir kasa tipi seçin." });
+
 const optionalText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max, `En fazla ${max} karakter olabilir.`)
-    .transform((v) => (v ? v : undefined))
-    .optional();
+  z.string().trim().max(max, `En fazla ${max} karakter olabilir.`).transform((v) => v || undefined).optional();
 
-/** Free text that may be cleared: blank strings become null. */
-const nullableText = (max: number) =>
-  z
-    .string()
-    .trim()
-    .max(max, `En fazla ${max} karakter olabilir.`)
-    .transform((v) => (v ? v : null));
+/** Boş metin "değer yok" demektir; sayıya (0'a) dönüştürülmesi engellenir. */
+const blankToUndefined = (v: unknown) => (v === "" || v === null ? undefined : v);
 
-const volumeM3 = z.coerce
-  .number({ error: "Hacim sayı olmalıdır." })
-  .positive("Hacim sıfırdan büyük olmalıdır.")
-  .max(200, "Hacim en fazla 200 m³ olabilir.")
-  .multipleOf(0.01, "Hacim en fazla 2 ondalık basamak içerebilir.");
+const isTenth = (n: number) => Math.abs(n * 10 - Math.round(n * 10)) < 1e-9;
 
-const weightKg = z.coerce
-  .number({ error: "Ağırlık sayı olmalıdır." })
-  .int("Ağırlık tam sayı (kg) olmalıdır.")
-  .positive("Ağırlık sıfırdan büyük olmalıdır.")
-  .max(60000, "Ağırlık en fazla 60.000 kg olabilir.");
+const tonnage = (label: string) =>
+  z.preprocess(
+    blankToUndefined,
+    z.coerce
+      .number({ error: `${label} sayı olarak girilmelidir.` })
+      .min(LIMITS.tonnage.min, `${label} en az 1 ton olmalıdır.`)
+      .max(LIMITS.tonnage.max, `${label} en fazla 40 ton olabilir.`)
+      .refine(isTenth, `${label} en fazla 1 ondalık basamak içerebilir.`),
+  );
 
-const dimensionCm = z.coerce.number().int().positive().max(2000).optional();
+const temperature = z.preprocess(
+  blankToUndefined,
+  z.coerce
+    .number({ error: "Sıcaklık sayı olmalıdır." })
+    .int("Sıcaklık tam sayı (°C) olmalıdır.")
+    .min(LIMITS.temperatureC.min, "Sıcaklık en az −25 °C olabilir.")
+    .max(LIMITS.temperatureC.max, "Sıcaklık en fazla +15 °C olabilir.")
+    .optional(),
+);
 
-const money = z.coerce
-  .number({ error: "Fiyat sayı olmalıdır." })
-  .nonnegative("Fiyat negatif olamaz.")
-  .max(10_000_000)
-  .multipleOf(0.01, "Fiyat en fazla 2 ondalık basamak içerebilir.");
+const dateTime = z.preprocess(blankToUndefined, z.coerce.date({ error: "Geçerli bir tarih girin." }));
+const futureDate = dateTime.refine((d) => d.getTime() > Date.now(), "Tarih gelecekte olmalıdır.");
 
-const dateTime = z.coerce.date({ error: "Geçerli bir tarih girin." });
-
-// ---------------------------------------------------------------------------
-// Auth
-// ---------------------------------------------------------------------------
+// --- Kimlik (FR-01) -------------------------------------------------------
 
 export const loginSchema = z.object({
   email: z.email("Geçerli bir e-posta girin.").trim().toLowerCase(),
-  password: z.string().min(1, "Şifre gerekli.").max(128),
+  password: z.string().min(1, "Parola gerekli.").max(LIMITS.password.max),
 });
+
+export const passwordSchema = z
+  .string({ error: "Parola gerekli." })
+  .min(LIMITS.password.min, "Parola en az 8 karakter olmalıdır.")
+  .max(LIMITS.password.max, "Parola en fazla 128 karakter olabilir.")
+  .regex(/\p{L}/u, "Parola en az 1 harf içermelidir.")
+  .regex(/\d/, "Parola en az 1 rakam içermelidir.");
 
 export const registerSchema = z.object({
   name: z.string().trim().min(2, "Ad en az 2 karakter olmalıdır.").max(100),
   email: z.email("Geçerli bir e-posta girin.").trim().toLowerCase(),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^\+?[0-9\s]{10,16}$/, "Geçerli bir telefon numarası girin.")
-    .optional()
-    .or(z.literal("").transform(() => undefined)),
-  password: z.string().min(8, "Şifre en az 8 karakter olmalıdır.").max(128),
-  role: z.enum(["CARRIER", "SHIPPER"], { error: "Rol seçin: Taşıyıcı ya da Yük Sahibi." }),
+  password: passwordSchema,
+  // A-07: yönetici kendini kaydedemez.
+  role: z.enum(["CARRIER", "SHIPPER"], { error: "Rol seçin: Yük Sahibi veya Taşıyıcı." }),
 });
+export type RegisterInput = z.infer<typeof registerSchema>;
 
-// ---------------------------------------------------------------------------
-// Vehicles
-// ---------------------------------------------------------------------------
+// --- Araç (FR-02) ---------------------------------------------------------
 
-export const createVehicleSchema = z
+const PLATE_PATTERN = /^(0[1-9]|[1-7]\d|8[01]) ?([A-Z]{1,3}) ?(\d{2,5})$/;
+
+export const plateSchema = z
+  .string({ error: "Plaka gerekli." })
+  .trim()
+  .transform((v) => v.toUpperCase().replace(/\s+/g, " "))
+  .pipe(z.string().regex(PLATE_PATTERN, "Geçerli bir plaka girin (ör. 32 ABC 123)."))
+  .transform((v) => v.replace(PLATE_PATTERN, "$1 $2 $3"));
+
+export const vehicleSchema = z
   .object({
-  plate: z
-    .string()
-    .trim()
-    .toUpperCase()
-    .transform((v) => v.replace(/\s+/g, " "))
-    .pipe(z.string().regex(/^\d{2} ?[A-Z]{1,3} ?\d{2,5}$/, "Geçerli bir plaka girin (örn. 34 ABC 123).")),
-  type: z.enum(VEHICLE_TYPES, { error: "Araç tipi seçin." }),
-  totalVolumeM3: volumeM3,
-  maxWeightKg: weightKg,
-  lengthCm: dimensionCm,
-  widthCm: dimensionCm,
-  heightCm: dimensionCm,
+    plate: plateSchema,
+    bodyType,
+    maxTonnage: tonnage("Azami tonaj"),
+    coolingMinC: temperature,
+    coolingMaxC: temperature,
+    documentNo: z
+      .string({ error: "SRC/K1 belge numarası gerekli." })
+      .trim()
+      .regex(/^[A-Za-z0-9]{5,20}$/, "SRC/K1 belge numarası 5–20 harf/rakam olmalıdır."),
   })
-  .refine(
-    (v) => {
-      if (!v.lengthCm || !v.widthCm || !v.heightCm) return true;
-      const boxM3 = (v.lengthCm * v.widthCm * v.heightCm) / 1_000_000;
-      return v.totalVolumeM3 <= boxM3 + 0.01;
-    },
-    { message: "Toplam hacim, kasa ölçülerinden hesaplanan hacmi aşamaz.", path: ["totalVolumeM3"] },
-  );
-
-/** "Kullanım dışı işaretle": [startAt, endAt) */
-export const createVehicleBlockSchema = z
-  .object({
-    startAt: dateTime,
-    endAt: dateTime,
-    reason: z.enum(VEHICLE_BLOCK_REASONS, { error: "Sebep seçin." }),
-    note: optionalText(300),
+  .superRefine((v, ctx) => {
+    if (v.bodyType !== "FRIGORIFIK") return;
+    for (const key of ["coolingMinC", "coolingMaxC"] as const) {
+      if (v[key] === undefined) {
+        ctx.addIssue({ code: "custom", path: [key], message: "Frigorifik araçta soğutma aralığı zorunludur." });
+      }
+    }
+    if (v.coolingMinC !== undefined && v.coolingMaxC !== undefined && v.coolingMinC > v.coolingMaxC) {
+      ctx.addIssue({ code: "custom", path: ["coolingMinC"], message: "En düşük sıcaklık en yüksekten büyük olamaz." });
+    }
   })
-  .refine((v) => v.endAt > v.startAt, {
-    message: "Bitiş tarihi başlangıçtan sonra olmalıdır.",
-    path: ["endAt"],
-  });
+  // Soğutma aralığı yalnız frigorifik araçta anlamlıdır.
+  .transform((v) => ({
+    ...v,
+    coolingMinC: v.bodyType === "FRIGORIFIK" ? (v.coolingMinC ?? null) : null,
+    coolingMaxC: v.bodyType === "FRIGORIFIK" ? (v.coolingMaxC ?? null) : null,
+  }));
+export type VehicleInput = z.infer<typeof vehicleSchema>;
 
-/** Only supported change: "Erken bitir" (end is pulled back to now). */
-export const updateVehicleBlockSchema = z.object({
-  action: z.literal("END_NOW", { error: "Geçersiz işlem." }),
-});
+// --- Yük ilanı (FR-03) ----------------------------------------------------
 
-// ---------------------------------------------------------------------------
-// Carrier profile
-// ---------------------------------------------------------------------------
-
-/** Full replacement of the editable public profile fields; blank clears a field. */
-export const updateCarrierProfileSchema = z.object({
-  name: z.string().trim().min(2, "Ad en az 2 karakter olmalıdır.").max(100),
-  companyName: nullableText(100),
-  city: z.union([city, z.literal("")]).transform((v) => (v ? v : null)),
-  bio: nullableText(500),
-});
-
-// ---------------------------------------------------------------------------
-// Listings
-// ---------------------------------------------------------------------------
-
-export const createListingSchema = z
+export const loadSchema = z
   .object({
-    vehicleId: id,
     originCity: city,
     destinationCity: city,
-    stops: z.array(city).max(5, "En fazla 5 ara durak eklenebilir.").default([]),
-    departureAt: dateTime,
-    arrivalAt: dateTime,
-    emptyVolumeM3: volumeM3,
-    emptyWeightKg: weightKg,
-    priceType: z.enum(PRICE_TYPES, { error: "Fiyat tipi seçin." }),
-    price: money,
-    acceptedCargoTypes: z.array(z.enum(CARGO_TYPES)).default([]),
+    cargoType: z.enum(CARGO_TYPES, { error: "Yük türü seçin." }),
+    weightTons: tonnage("Yük ağırlığı"),
+    loadingAt: futureDate,
+    requiredBodyType: z.preprocess(blankToUndefined, bodyType.optional()),
+    requiresColdChain: z.boolean().default(false),
+    requiredTempC: temperature,
+    requiresAdr: z.boolean().default(false),
     notes: optionalText(500),
+    draft: z.boolean().default(false),
   })
-  .refine((v) => v.originCity !== v.destinationCity, {
-    message: "Çıkış ve varış şehri aynı olamaz.",
-    path: ["destinationCity"],
+  .superRefine((v, ctx) => {
+    const issue = (path: string, message: string) => ctx.addIssue({ code: "custom", path: [path], message });
+    if (v.originCity === v.destinationCity) issue("destinationCity", "Varış ili çıkış ilinden farklı olmalıdır.");
+    // A-05: tek kasa tipi iki şartı birden sağlayamaz.
+    if (v.requiresColdChain && v.requiresAdr) issue("requiresAdr", "Soğuk zincir ve ADR şartı birlikte istenemez.");
+    if (v.requiresColdChain && v.requiredTempC === undefined) issue("requiredTempC", "Soğuk zincir için sıcaklık girin.");
+    if (v.requiresColdChain && v.requiredBodyType && v.requiredBodyType !== "FRIGORIFIK") {
+      issue("requiredBodyType", "Soğuk zincir yalnızca Frigorifik kasa ile istenebilir.");
+    }
+    if (v.requiresAdr && v.requiredBodyType && v.requiredBodyType !== "ADR") {
+      issue("requiredBodyType", "ADR şartı yalnızca ADR kasa ile istenebilir.");
+    }
   })
-  .refine((v) => v.arrivalAt >= v.departureAt, {
-    message: "Varış tarihi kalkış tarihinden önce olamaz.",
-    path: ["arrivalAt"],
-  })
-  .refine((v) => !v.stops.includes(v.originCity) && !v.stops.includes(v.destinationCity), {
-    message: "Ara duraklar çıkış ya da varış şehri olamaz.",
-    path: ["stops"],
+  .transform((v) => {
+    const implied = v.requiresColdChain ? "FRIGORIFIK" : v.requiresAdr ? "ADR" : null;
+    return {
+      ...v,
+      requiredBodyType: v.requiredBodyType ?? implied,
+      requiredTempC: v.requiresColdChain ? (v.requiredTempC ?? null) : null,
+      notes: v.notes ?? null,
+    };
   });
+export type LoadInput = z.infer<typeof loadSchema>;
 
-export const updateListingSchema = z
+// --- Boş araç ilanı (FR-04) -----------------------------------------------
+
+export const vehicleListingSchema = z
   .object({
-    status: z.enum(["CANCELLED", "COMPLETED"]).optional(),
-    price: money.optional(),
-    notes: optionalText(500),
+    vehicleId: z.string({ error: "Araç seçin." }).trim().min(1, "Araç seçin.").max(64),
+    originCity: city,
+    destinationCity: city,
+    availableFrom: futureDate,
+    availableTo: dateTime,
   })
-  .refine((v) => v.status !== undefined || v.price !== undefined || v.notes !== undefined, {
-    message: "Güncellenecek bir alan gönderin.",
+  .superRefine((v, ctx) => {
+    if (v.originCity === v.destinationCity) {
+      ctx.addIssue({ code: "custom", path: ["destinationCity"], message: "Varış ili çıkış ilinden farklı olmalıdır." });
+    }
+    if (v.availableTo < v.availableFrom) {
+      ctx.addIssue({ code: "custom", path: ["availableTo"], message: "Bitiş tarihi başlangıçtan önce olamaz." });
+    }
   });
+export type VehicleListingInput = z.infer<typeof vehicleListingSchema>;
 
-/** Lenient: invalid filters are dropped instead of failing the search page. */
-export const listingSearchSchema = z.object({
-  from: city.optional().catch(undefined),
-  to: city.optional().catch(undefined),
-  date: z
-    .string()
-    .regex(/^\d{4}-\d{2}-\d{2}$/)
-    .optional()
-    .catch(undefined),
-  minVolume: z.coerce.number().positive().max(200).optional().catch(undefined),
-  minWeight: z.coerce.number().int().positive().max(60000).optional().catch(undefined),
-  cargoType: z.enum(CARGO_TYPES).optional().catch(undefined),
-});
-export type ListingSearchInput = z.infer<typeof listingSearchSchema>;
+// --- Filtreleme (FR-05) ---------------------------------------------------
 
-// ---------------------------------------------------------------------------
-// Bookings
-// ---------------------------------------------------------------------------
+const optionalFilter = <T extends z.ZodType>(schema: T) => z.preprocess(blankToUndefined, schema.optional());
+const flag = z.preprocess(blankToUndefined, z.enum(["true", "on", "1"]).optional()).transform((v) => v !== undefined);
+const calendarDay = optionalFilter(z.iso.date("Tarih YYYY-AA-GG biçiminde olmalıdır."));
 
-export const createBookingSchema = z.object({
-  listingId: id,
-  volumeM3,
-  weightKg,
-  cargoType: z.enum(CARGO_TYPES, { error: "Yük tipi seçin." }),
-  isFragile: z.boolean().default(false),
-  lengthCm: dimensionCm,
-  widthCm: dimensionCm,
-  heightCm: dimensionCm,
-  description: optionalText(1000),
-  offeredPrice: money.optional(),
-});
+export const listingFilterSchema = z
+  .object({
+    from: optionalFilter(city),
+    to: optionalFilter(city),
+    bodyType: optionalFilter(bodyType),
+    coldChain: flag,
+    adr: flag,
+    minTon: optionalFilter(tonnage("En az tonaj")),
+    maxTon: optionalFilter(tonnage("En çok tonaj")),
+    dateFrom: calendarDay,
+    dateTo: calendarDay,
+    minRating: optionalFilter(
+      z.coerce
+        .number({ error: "Puan sayı olmalıdır." })
+        .min(LIMITS.rating.min, "Minimum puan 1–5 arasında olmalıdır.")
+        .max(LIMITS.rating.max, "Minimum puan 1–5 arasında olmalıdır."),
+    ),
+    page: optionalFilter(z.coerce.number().int().min(1).max(10_000)).transform((v) => v ?? 1),
+  })
+  .superRefine((v, ctx) => {
+    if (v.minTon !== undefined && v.maxTon !== undefined && v.minTon > v.maxTon) {
+      ctx.addIssue({ code: "custom", path: ["minTon"], message: "En az tonaj, en çok tonajdan büyük olamaz." });
+    }
+    if (v.dateFrom && v.dateTo && v.dateFrom > v.dateTo) {
+      ctx.addIssue({ code: "custom", path: ["dateFrom"], message: "Başlangıç tarihi bitişten sonra olamaz." });
+    }
+  });
+export type ListingFilter = z.infer<typeof listingFilterSchema>;
 
-export const rejectBookingSchema = z.object({
-  reason: optionalText(300),
-});
+// --- Teklif / talep (FR-06) -----------------------------------------------
 
-export const updateBookingStatusSchema = z.object({
-  status: z.enum(TRIP_PROGRESS_STATUSES, { error: "Geçersiz durum." }),
-});
+export const offerSchema = z.discriminatedUnion("direction", [
+  z.object({ direction: z.literal("CARRIER_OFFER"), loadId: id, vehicleId: id }),
+  z.object({ direction: z.literal("SHIPPER_REQUEST"), loadId: id, vehicleListingId: id }),
+], { error: "Geçersiz teklif türü." });
+export type OfferInput = z.infer<typeof offerSchema>;
 
-export const bookingListQuerySchema = z.object({
-  listingId: id.optional().catch(undefined),
-  status: z
-    .enum(["PENDING", "APPROVED", "REJECTED", "CANCELLED", "LOADED", "IN_TRANSIT", "DELIVERED"])
-    .optional()
-    .catch(undefined),
-});
+export const offerActionSchema = z.enum(["accept", "reject", "withdraw"], { error: "Geçersiz teklif işlemi." });
 
-// ---------------------------------------------------------------------------
-// Reviews / admin
-// ---------------------------------------------------------------------------
+// --- Sevkiyat (FR-09, FR-10, FR-11, FR-12) --------------------------------
 
-export const createReviewSchema = z.object({
-  bookingId: id,
-  rating: z.coerce.number().int().min(1, "Puan 1-5 arası olmalıdır.").max(5, "Puan 1-5 arası olmalıdır."),
-  comment: optionalText(500),
+export const deliverSchema = z.object({
+  code: z.string({ error: "Teslim kodu gerekli." }).trim().regex(/^\d{6}$/, "Teslim kodu 6 rakamdan oluşmalıdır."),
 });
 
-export const adminUpdateUserSchema = z.object({
-  isActive: z.boolean(),
+export const cancelSchema = z.object({ reason: optionalText(300) });
+
+export const locationSchema = z.object({
+  lat: z.number({ error: "Enlem sayı olmalıdır." }).min(-90, "Enlem −90..90 arasında olmalıdır.").max(90, "Enlem −90..90 arasında olmalıdır."),
+  lng: z.number({ error: "Boylam sayı olmalıdır." }).min(-180, "Boylam −180..180 arasında olmalıdır.").max(180, "Boylam −180..180 arasında olmalıdır."),
 });
 
-export type CreateVehicleInput = z.infer<typeof createVehicleSchema>;
-export type CreateVehicleBlockInput = z.infer<typeof createVehicleBlockSchema>;
-export type UpdateCarrierProfileInput = z.infer<typeof updateCarrierProfileSchema>;
-export type CreateListingInput = z.infer<typeof createListingSchema>;
-export type UpdateListingInput = z.infer<typeof updateListingSchema>;
-export type CreateBookingInput = z.infer<typeof createBookingSchema>;
-export type CreateReviewInput = z.infer<typeof createReviewSchema>;
-export type RegisterInput = z.infer<typeof registerSchema>;
+export const reviewSchema = z.object({
+  rating: z
+    .number({ error: "Puan seçin." })
+    .int("Puan tam sayı olmalıdır.")
+    .min(LIMITS.rating.min, "Puan 1–5 arasında olmalıdır.")
+    .max(LIMITS.rating.max, "Puan 1–5 arasında olmalıdır."),
+  comment: optionalText(LIMITS.commentLength),
+});
+export type ReviewInput = z.infer<typeof reviewSchema>;
+
+export const delaySchema = z.object({
+  reason: z.enum(DELAY_REASONS, { error: "Geçerli bir gecikme nedeni seçin." }),
+  minutes: z
+    .number({ error: "Gecikme süresi sayı olmalıdır." })
+    .int("Gecikme süresi tam sayı (dk) olmalıdır.")
+    .min(LIMITS.delayMinutes.min, "Gecikme süresi 15–1440 dk arasında olmalıdır.")
+    .max(LIMITS.delayMinutes.max, "Gecikme süresi 15–1440 dk arasında olmalıdır."),
+});
+export type DelayInput = z.infer<typeof delaySchema>;
+
+// --- Rota ve radar (FR-07, FR-08) -----------------------------------------
+
+const place = z.union([city, locationSchema], { error: "Geçerli bir il veya koordinat girin." });
+const BREAK_RANGE_MESSAGE = "Mola aralığı geçersiz: geçerli aralık 1,0–4,5 saat.";
+
+export const breakIntervalSchema = z
+  .number({ error: BREAK_RANGE_MESSAGE })
+  .min(LIMITS.breakIntervalH.min, BREAK_RANGE_MESSAGE)
+  .max(LIMITS.breakIntervalH.max, BREAK_RANGE_MESSAGE)
+  .refine(isTenth, "Mola aralığı en fazla 1 ondalık basamak içerebilir.");
+
+export const routeSchema = z
+  .object({ origin: place, destination: place, breakIntervalH: breakIntervalSchema })
+  .refine((v) => JSON.stringify(v.origin) !== JSON.stringify(v.destination), {
+    path: ["destination"],
+    message: "Varış noktası başlangıçtan farklı olmalıdır.",
+  });
+export type RouteInput = z.infer<typeof routeSchema>;
+
+export const radarReportSchema = locationSchema.extend({
+  type: z.enum(RADAR_TYPES, { error: "Bildirim türü seçin." }),
+  description: optionalText(200),
+});
+export type RadarReportInput = z.infer<typeof radarReportSchema>;
+
+// --- Yönetim --------------------------------------------------------------
+
+const decision = z.enum(["VERIFIED", "REJECTED"], { error: "Karar VERIFIED veya REJECTED olmalıdır." });
+export const verificationSchema = z.object({ status: decision });
+export const adminUpdateUserSchema = z.object({ isActive: z.boolean() });

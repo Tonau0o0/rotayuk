@@ -1,5 +1,4 @@
-// Boş Kapasite Paylaşım Platformu - data model
-// Code / table / enum names are English; Turkish labels live in src/lib/labels.ts.
+// RotaYük veri modeli. Alan kuralları src/lib/domain içindedir; Türkçe etiketler src/lib/labels.ts.
 
 generator client {
   provider = "prisma-client"
@@ -10,242 +9,318 @@ datasource db {
   provider = "postgresql"
 }
 
-// ---------------------------------------------------------------------------
-// Enums
-// ---------------------------------------------------------------------------
-
 enum Role {
-  CARRIER
   SHIPPER
+  CARRIER
   ADMIN
 }
 
-/// TIR, Kamyon, Kamyonet, Panelvan
-enum VehicleType {
-  TRUCK_TRAILER
-  TRUCK
-  LIGHT_TRUCK
-  PANEL_VAN
-}
-
-/// m³ başına, kg başına, rezervasyon başına sabit
-enum PriceType {
-  PER_M3
-  PER_KG
-  FIXED
+enum BodyType {
+  FRIGORIFIK
+  TENTELI
+  DAMPERLI
+  ADR
+  ACIK
 }
 
 enum CargoType {
-  GENERAL
-  PALLET
-  PARCEL
-  FURNITURE
-  FOOD
-  TEXTILE
-  ELECTRONICS
-  CONSTRUCTION
+  GENEL
+  GIDA
+  DONMUS_GIDA
+  TEKSTIL
+  INSAAT
+  DOKME
+  MAKINE
+  TEHLIKELI_MADDE
 }
 
-/// AKTIF / DOLU / IPTAL / TAMAMLANDI / KULLANILAMIYOR
-/// INACTIVE: the vehicle is blocked (VehicleBlock) during the trip window;
-/// hidden from search and not bookable.
-enum ListingStatus {
-  ACTIVE
-  FULL
-  CANCELLED
-  COMPLETED
-  INACTIVE
-}
-
-/// Kiralandı / Bakımda / Diğer
-enum VehicleBlockReason {
-  RENTED
-  MAINTENANCE
-  OTHER
-}
-
-/// BEKLEMEDE / ONAYLANDI / REDDEDILDI / IPTAL / YUKLENDI / YOLDA / TESLIM_EDILDI
-enum BookingStatus {
+enum VerificationStatus {
   PENDING
-  APPROVED
+  VERIFIED
   REJECTED
+}
+
+/// BR-03 durum makinesi (src/lib/domain/shipment-state.ts)
+enum ShipmentStatus {
+  TASLAK
+  ILAN_ACIK
+  TEKLIF_BEKLIYOR
+  ESLESTI
+  YOLDA
+  TESLIM_EDILDI
+  TAMAMLANDI
+  IPTAL_EDILDI
+}
+
+enum VehicleListingStatus {
+  ACTIVE
+  MATCHED
   CANCELLED
-  LOADED
-  IN_TRANSIT
-  DELIVERED
+}
+
+enum OfferDirection {
+  CARRIER_OFFER
+  SHIPPER_REQUEST
+}
+
+enum OfferStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum DelayReason {
+  ARIZA
+  KAZA
+  HAVA_MUHALEFETI
+}
+
+enum RadarType {
+  FIXED_RADAR
+  CHECKPOINT
+}
+
+enum DataSource {
+  SYNTHETIC
+  COMMUNITY
 }
 
 enum NotificationType {
-  BOOKING_REQUESTED
-  BOOKING_APPROVED
-  BOOKING_REJECTED
-  BOOKING_CANCELLED
-  BOOKING_STATUS_CHANGED
-  LISTING_FULL
-  LISTING_CANCELLED
+  OFFER_RECEIVED
+  OFFER_ACCEPTED
+  OFFER_REJECTED
+  SHIPMENT_DEPARTED
+  SHIPMENT_DELIVERED
+  SHIPMENT_CANCELLED
+  DELIVERY_CODE_LOCKED
+  DELAY_REPORTED
   REVIEW_RECEIVED
+  VEHICLE_VERIFICATION
 }
-
-// ---------------------------------------------------------------------------
-// Models
-// ---------------------------------------------------------------------------
 
 model User {
   id           String   @id @default(cuid())
   name         String
   email        String   @unique
-  phone        String?
   role         Role
   passwordHash String
-  /// Only carriers are rated (reviews are one-way: shipper -> carrier).
   ratingAvg    Float    @default(0)
   ratingCount  Int      @default(0)
   isActive     Boolean  @default(true)
-  /// Public carrier profile fields
-  companyName  String?
-  city         String?
-  bio          String?
-  /// StorageService key of the (re-encoded) logo image
-  logoKey      String?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  vehicles        Vehicle[]
-  listings        CapacityListing[]
-  bookings        Booking[]
-  reviewsWritten  Review[]          @relation("ReviewAuthor")
-  reviewsReceived Review[]          @relation("ReviewTarget")
-  notifications   Notification[]
+  vehicles          Vehicle[]
+  loads             LoadListing[]
+  vehicleListings   VehicleListing[]
+  carrierOffers     Offer[]          @relation("OfferCarrier")
+  shipperOffers     Offer[]          @relation("OfferShipper")
+  carrierShipments  Shipment[]       @relation("ShipmentCarrier")
+  shipperShipments  Shipment[]       @relation("ShipmentShipper")
+  reviewsWritten    Review[]         @relation("ReviewAuthor")
+  reviewsReceived   Review[]         @relation("ReviewTarget")
+  notifications     Notification[]
+  radarReports      RadarPoint[]
+
+  @@index([role, ratingAvg])
 }
 
 model Vehicle {
-  id            String      @id @default(cuid())
-  carrierId     String
-  plate         String      @unique
-  type          VehicleType
-  totalVolumeM3 Decimal     @db.Decimal(10, 2)
-  maxWeightKg   Int
-  lengthCm      Int?
-  widthCm       Int?
-  heightCm      Int?
-  createdAt     DateTime    @default(now())
-  updatedAt     DateTime    @updatedAt
-
-  carrier  User              @relation(fields: [carrierId], references: [id], onDelete: Cascade)
-  listings CapacityListing[]
-  photos   VehiclePhoto[]
-  blocks   VehicleBlock[]
-
-  @@index([carrierId])
-}
-
-/// Up to 5 photos per vehicle, exactly one of them is the cover (enforced in the service under a vehicle lock).
-model VehiclePhoto {
-  id         String   @id @default(cuid())
-  vehicleId  String
-  /// Random, server-generated StorageService key (never the user's file name)
-  storageKey String   @unique
-  isCover    Boolean  @default(false)
-  sortOrder  Int      @default(0)
-  createdAt  DateTime @default(now())
-
-  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
-  @@index([vehicleId, sortOrder])
-}
-
-/// "Müsait değil" period of a vehicle: [startAt, endAt) half-open.
-model VehicleBlock {
-  id        String             @id @default(cuid())
-  vehicleId String
-  startAt   DateTime
-  endAt     DateTime
-  reason    VehicleBlockReason
-  note      String?
-  createdAt DateTime           @default(now())
-
-  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
-
-  @@index([vehicleId, startAt, endAt])
-}
-
-model CapacityListing {
-  id                 String              @id @default(cuid())
-  vehicleId          String
+  id                 String             @id @default(cuid())
   carrierId          String
-  originCity         String
-  destinationCity    String
-  /// Optional intermediate stops (ara duraklar), in travel order
-  stops              String[]            @default([])
-  departureAt        DateTime
-  arrivalAt          DateTime
-  emptyVolumeM3      Decimal             @db.Decimal(10, 2)
-  emptyWeightKg      Int
-  remainingVolumeM3  Decimal             @db.Decimal(10, 2)
-  remainingWeightKg  Int
-  priceType          PriceType
-  price              Decimal             @db.Decimal(12, 2)
-  /// Empty array = every cargo type is accepted
-  acceptedCargoTypes CargoType[]         @default([])
-  status             ListingStatus       @default(ACTIVE)
-  /// Set while status = INACTIVE: end of the blocking period and its reason
-  inactiveUntil      DateTime?
-  inactiveReason     VehicleBlockReason?
-  notes              String?
-  createdAt          DateTime            @default(now())
-  updatedAt          DateTime            @updatedAt
+  plate              String             @unique
+  bodyType           BodyType
+  maxTonnage         Decimal            @db.Decimal(4, 1)
+  coolingMinC        Int?
+  coolingMaxC        Int?
+  /// SRC / K1 belge numarası
+  documentNo         String
+  verificationStatus VerificationStatus @default(PENDING)
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
 
-  vehicle  Vehicle   @relation(fields: [vehicleId], references: [id], onDelete: Restrict)
-  carrier  User      @relation(fields: [carrierId], references: [id], onDelete: Cascade)
-  bookings Booking[]
+  carrier   User             @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+  listings  VehicleListing[]
+  offers    Offer[]
+  shipments Shipment[]
 
-  @@index([originCity, destinationCity, departureAt])
-  @@index([status, departureAt])
   @@index([carrierId])
-  @@index([vehicleId, status])
+  @@index([bodyType, maxTonnage])
 }
 
-model Booking {
-  id              String        @id @default(cuid())
-  listingId       String
-  shipperId       String
-  volumeM3        Decimal       @db.Decimal(10, 2)
-  weightKg        Int
-  cargoType       CargoType
-  isFragile       Boolean       @default(false)
-  lengthCm        Int?
-  widthCm         Int?
-  heightCm        Int?
-  description     String?
-  offeredPrice    Decimal?      @db.Decimal(12, 2)
-  status          BookingStatus @default(PENDING)
-  rejectionReason String?
-  createdAt       DateTime      @default(now())
-  updatedAt       DateTime      @updatedAt
+/// Yük ilanı. `status` sevkiyatın tüm yaşam döngüsünü taşır (tek doğruluk kaynağı).
+model LoadListing {
+  id                String         @id @default(cuid())
+  listingNo         Int            @unique @default(autoincrement())
+  shipperId         String
+  originCity        String
+  destinationCity   String
+  cargoType         CargoType
+  weightTons        Decimal        @db.Decimal(4, 1)
+  loadingAt         DateTime
+  requiredBodyType  BodyType?
+  requiresColdChain Boolean        @default(false)
+  requiredTempC     Int?
+  requiresAdr       Boolean        @default(false)
+  notes             String?
+  status            ShipmentStatus @default(ILAN_ACIK)
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
 
-  listing CapacityListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
-  shipper User            @relation(fields: [shipperId], references: [id], onDelete: Cascade)
-  reviews Review[]
+  shipper  User      @relation(fields: [shipperId], references: [id], onDelete: Cascade)
+  offers   Offer[]
+  shipment Shipment?
 
-  @@index([listingId, status])
+  @@index([status, originCity, destinationCity, loadingAt])
+  @@index([status, loadingAt])
   @@index([shipperId])
 }
 
+model VehicleListing {
+  id              String               @id @default(cuid())
+  listingNo       Int                  @unique @default(autoincrement())
+  carrierId       String
+  vehicleId       String
+  originCity      String
+  destinationCity String
+  availableFrom   DateTime
+  availableTo     DateTime
+  status          VehicleListingStatus @default(ACTIVE)
+  createdAt       DateTime             @default(now())
+  updatedAt       DateTime             @updatedAt
+
+  carrier User    @relation(fields: [carrierId], references: [id], onDelete: Cascade)
+  vehicle Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  offers  Offer[]
+
+  @@index([status, originCity, destinationCity, availableFrom])
+  @@index([status, availableFrom])
+  @@index([carrierId])
+}
+
+model Offer {
+  id               String         @id @default(cuid())
+  direction        OfferDirection
+  loadId           String
+  vehicleId        String
+  vehicleListingId String?
+  carrierId        String
+  shipperId        String
+  status           OfferStatus    @default(PENDING)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  load           LoadListing     @relation(fields: [loadId], references: [id], onDelete: Cascade)
+  vehicle        Vehicle         @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  vehicleListing VehicleListing? @relation(fields: [vehicleListingId], references: [id], onDelete: Cascade)
+  carrier        User            @relation("OfferCarrier", fields: [carrierId], references: [id], onDelete: Cascade)
+  shipper        User            @relation("OfferShipper", fields: [shipperId], references: [id], onDelete: Cascade)
+  shipment       Shipment?
+
+  @@index([loadId, status])
+  @@index([vehicleListingId, status])
+  @@index([carrierId, status])
+  @@index([shipperId, status])
+}
+
+/// Eşleşme kaydı. loadId benzersizdir: bir yük ilanı yalnız bir kez eşleşebilir (R-05).
+model Shipment {
+  id                 String    @id @default(cuid())
+  loadId             String    @unique
+  offerId            String    @unique
+  shipperId          String
+  carrierId          String
+  vehicleId          String
+  /// 6 haneli tek kullanımlık kod; yalnız yük sahibi DTO'sunda yer alır.
+  deliveryCode       String
+  failedCodeAttempts Int       @default(0)
+  matchedAt          DateTime  @default(now())
+  departedAt         DateTime?
+  deliveredAt        DateTime?
+  completedAt        DateTime?
+  cancelledAt        DateTime?
+  cancelReason       String?
+
+  load      LoadListing    @relation(fields: [loadId], references: [id], onDelete: Cascade)
+  offer     Offer          @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  shipper   User           @relation("ShipmentShipper", fields: [shipperId], references: [id], onDelete: Cascade)
+  carrier   User           @relation("ShipmentCarrier", fields: [carrierId], references: [id], onDelete: Cascade)
+  vehicle   Vehicle        @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  locations LocationPing[]
+  delays    DelayReport[]
+  reviews   Review[]
+
+  @@index([shipperId])
+  @@index([carrierId])
+}
+
+model LocationPing {
+  id         String   @id @default(cuid())
+  shipmentId String
+  lat        Float
+  lng        Float
+  recordedAt DateTime @default(now())
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId, recordedAt])
+}
+
+model DelayReport {
+  id         String      @id @default(cuid())
+  shipmentId String
+  reason     DelayReason
+  minutes    Int
+  createdAt  DateTime    @default(now())
+
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([shipmentId, createdAt])
+}
+
 model Review {
-  id        String   @id @default(cuid())
-  bookingId String
-  authorId  String
-  targetId  String
-  rating    Int
-  comment   String?
-  createdAt DateTime @default(now())
+  id         String   @id @default(cuid())
+  shipmentId String
+  authorId   String
+  targetId   String
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
 
-  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade)
-  author  User    @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
-  target  User    @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  shipment Shipment @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  author   User     @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  target   User     @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
 
-  @@unique([bookingId, authorId])
+  @@unique([shipmentId, authorId])
   @@index([targetId])
+}
+
+/// FR-07 konaklama noktaları. v1.0 verisi sentetiktir (A-04).
+model RestStop {
+  id     String     @id @default(cuid())
+  name   String
+  lat    Float
+  lng    Float
+  source DataSource @default(SYNTHETIC)
+}
+
+/// FR-08 topluluk radar/çevirme katmanı (harici API yedeği).
+model RadarPoint {
+  id           String             @id @default(cuid())
+  type         RadarType
+  lat          Float
+  lng          Float
+  speedLimit   Int?
+  description  String?
+  source       DataSource         @default(COMMUNITY)
+  status       VerificationStatus @default(PENDING)
+  reportedById String?
+  createdAt    DateTime           @default(now())
+
+  reportedBy User? @relation(fields: [reportedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
 }
 
 model Notification {
