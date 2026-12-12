@@ -1,0 +1,343 @@
+{
+  "commit": "029e168",
+  "measuredAt": "2026-12-12T07:40:28.423Z",
+  "files": 118,
+  "suites": {
+    "unit-integration": {
+      "İş kuralları (lib/domain, lib/geo, lib/validation)": {
+        "statements": {
+          "covered": 262,
+          "total": 262,
+          "pct": 100
+        },
+        "branches": {
+          "covered": 166,
+          "total": 171,
+          "pct": 97.08
+        },
+        "functions": {
+          "covered": 68,
+          "total": 68,
+          "pct": 100
+        },
+        "lines": {
+          "covered": 218,
+          "total": 218,
+          "pct": 100
+        }
+      },
+      "Sunucu (server, app/api)": {
+        "statements": {
+          "covered": 587,
+          "total": 618,
+          "pct": 94.98
+        },
+        "branches": {
+          "covered": 263,
+          "total": 301,
+          "pct": 87.38
+        },
+        "functions": {
+          "covered": 171,
+          "total": 180,
+          "pct": 95
+        },
+        "lines": {
+          "covered": 484,
+          "total": 507,
+          "pct": 95.46
+        }
+      },
+      "Arayüz (app, components)": {
+        "statements": {
+          "covered": 0,
+          "total": 498,
+          "pct": 0
+        },
+        "branches": {
+          "covered": 0,
+          "total": 371,
+          "pct": 0
+        },
+        "functions": {
+          "covered": 0,
+          "total": 194,
+          "pct": 0
+        },
+        "lines": {
+          "covered": 0,
+          "total": 450,
+          "pct": 0
+        }
+      },
+      "Diğer (lib, auth, proxy)": {
+        "statements": {
+          "covered": 27,
+          "total": 98,
+          "pct": 27.55
+        },
+        "branches": {
+          "covered": 4,
+          "total": 50,
+          "pct": 8
+        },
+        "functions": {
+          "covered": 5,
+          "total": 26,
+          "pct": 19.23
+        },
+        "lines": {
+          "covered": 26,
+          "total": 82,
+          "pct": 31.71
+        }
+      },
+      "Toplam": {
+        "statements": {
+          "covered": 876,
+          "total": 1476,
+          "pct": 59.35
+        },
+        "branches": {
+          "covered": 433,
+          "total": 893,
+          "pct": 48.49
+        },
+        "functions": {
+          "covered": 244,
+          "total": 468,
+          "pct": 52.14
+        },
+        "lines": {
+          "covered": 728,
+          "total": 1257,
+          "pct": 57.92
+        }
+      }
+    },
+    "system": {
+      "İş kuralları (lib/domain, lib/geo, lib/validation)": {
+        "statements": {
+          "covered": 227,
+          "total": 262,
+          "pct": 86.64
+        },
+        "branches": {
+          "covered": 123,
+          "total": 171,
+          "pct": 71.93
+        },
+        "functions": {
+          "covered": 62,
+          "total": 68,
+          "pct": 91.18
+        },
+        "lines": {
+          "covered": 198,
+          "total": 218,
+          "pct": 90.83
+        }
+      },
+      "Sunucu (server, app/api)": {
+        "statements": {
+          "covered": 488,
+          "total": 618,
+          "pct": 78.96
+        },
+        "branches": {
+          "covered": 201,
+          "total": 301,
+          "pct": 66.78
+        },
+        "functions": {
+          "covered": 152,
+          "total": 180,
+          "pct": 84.44
+        },
+        "lines": {
+          "covered": 431,
+          "total": 507,
+          "pct": 85.01
+        }
+      },
+      "Arayüz (app, components)": {
+        "statements": {
+          "covered": 461,
+          "total": 498,
+          "pct": 92.57
+        },
+        "branches": {
+          "covered": 288,
+          "total": 371,
+          "pct": 77.63
+        },
+        "functions": {
+          "covered": 184,
+          "total": 194,
+          "pct": 94.85
+        },
+        "lines": {
+          "covered": 427,
+          "total": 450,
+          "pct": 94.89
+        }
+      },
+      "Diğer (lib, auth, proxy)": {
+        "statements": {
+          "covered": 93,
+          "total": 98,
+          "pct": 94.9
+        },
+        "branches": {
+          "covered": 38,
+          "total": 50,
+          "pct": 76
+        },
+        "functions": {
+          "covered": 25,
+          "total": 26,
+          "pct": 96.15
+        },
+        "lines": {
+          "covered": 82,
+          "total": 82,
+          "pct": 100
+        }
+      },
+      "Toplam": {
+        "statements": {
+          "covered": 1269,
+          "total": 1476,
+          "pct": 85.98
+        },
+        "branches": {
+          "covered": 650,
+          "total": 893,
+          "pct": 72.79
+        },
+        "functions": {
+          "covered": 423,
+          "total": 468,
+          "pct": 90.38
+        },
+        "lines": {
+          "covered": 1138,
+          "total": 1257,
+          "pct": 90.53
+        }
+      }
+    },
+    "birlesik": {
+      "İş kuralları (lib/domain, lib/geo, lib/validation)": {
+        "statements": {
+          "covered": 262,
+          "total": 262,
+          "pct": 100
+        },
+        "branches": {
+          "covered": 166,
+          "total": 171,
+          "pct": 97.08
+        },
+        "functions": {
+          "covered": 68,
+          "total": 68,
+          "pct": 100
+        },
+        "lines": {
+          "covered": 218,
+          "total": 218,
+          "pct": 100
+        }
+      },
+      "Sunucu (server, app/api)": {
+        "statements": {
+          "covered": 608,
+          "total": 618,
+          "pct": 98.38
+        },
+        "branches": {
+          "covered": 279,
+          "total": 301,
+          "pct": 92.69
+        },
+        "functions": {
+          "covered": 180,
+          "total": 180,
+          "pct": 100
+        },
+        "lines": {
+          "covered": 503,
+          "total": 507,
+          "pct": 99.21
+        }
+      },
+      "Arayüz (app, components)": {
+        "statements": {
+          "covered": 461,
+          "total": 498,
+          "pct": 92.57
+        },
+        "branches": {
+          "covered": 288,
+          "total": 371,
+          "pct": 77.63
+        },
+        "functions": {
+          "covered": 184,
+          "total": 194,
+          "pct": 94.85
+        },
+        "lines": {
+          "covered": 427,
+          "total": 450,
+          "pct": 94.89
+        }
+      },
+      "Diğer (lib, auth, proxy)": {
+        "statements": {
+          "covered": 94,
+          "total": 98,
+          "pct": 95.92
+        },
+        "branches": {
+          "covered": 39,
+          "total": 50,
+          "pct": 78
+        },
+        "functions": {
+          "covered": 25,
+          "total": 26,
+          "pct": 96.15
+        },
+        "lines": {
+          "covered": 82,
+          "total": 82,
+          "pct": 100
+        }
+      },
+      "Toplam": {
+        "statements": {
+          "covered": 1425,
+          "total": 1476,
+          "pct": 96.54
+        },
+        "branches": {
+          "covered": 772,
+          "total": 893,
+          "pct": 86.45
+        },
+        "functions": {
+          "covered": 457,
+          "total": 468,
+          "pct": 97.65
+        },
+        "lines": {
+          "covered": 1230,
+          "total": 1257,
+          "pct": 97.85
+        }
+      }
+    }
+  }
+}

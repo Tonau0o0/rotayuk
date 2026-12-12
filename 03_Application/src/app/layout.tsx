@@ -4,7 +4,9 @@ import { SiteHeader } from "@/components/site-header";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
+/* istanbul ignore next -- next/font çağrısı enstrümante edilemez */
 const geistSans = Geist({ variable: "--font-sans", subsets: ["latin", "latin-ext"] });
+/* istanbul ignore next -- next/font çağrısı enstrümante edilemez */
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin", "latin-ext"] });
 
 export const metadata: Metadata = {

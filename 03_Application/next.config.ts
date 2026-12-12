@@ -1,15 +1,17 @@
 import type { NextConfig } from "next";
 
-/**
- * Cache Components is intentionally disabled: every page in this MVP is
- * session-dependent and reads live capacity data, so classic dynamic
- * rendering is the simpler and more predictable model.
- */
+/** Yalnız kapsam ölçümünde (COVERAGE=1) kaynak dosyalar Istanbul ile enstrümante edilir. */
+const coverageRules = process.env.COVERAGE
+  ? Object.fromEntries(["*.ts", "*.tsx"].map((glob) => [glob, { condition: { path: /(^|[\\/])src[\\/]/ }, loaders: [`${process.cwd()}/scripts/coverage/instrument.cjs`] }]))
+  : {};
+
+/** Tüm sayfalar oturuma bağlı ve canlı veri okur; bu yüzden klasik dinamik işleme kullanılır. */
 const nextConfig: NextConfig = {
   turbopack: {
-    // Pin the workspace root (a stray lockfile in a parent folder would otherwise be considered).
+    // Üst klasörlerdeki olası lockfile dikkate alınmasın diye kök sabitlenir.
     root: process.cwd(),
     rules: {
+      ...coverageRules,
       "*.css": {
         loaders: ["@tailwindcss/turbopack"],
         as: "*.css",

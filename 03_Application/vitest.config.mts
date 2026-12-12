@@ -1,5 +1,24 @@
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+
+/** COVERAGE=1: üretim derlemesiyle aynı enstrümantasyon (bkz. scripts/coverage/run.mjs). */
+const { coveredPath, instrument } = createRequire(import.meta.url)("./scripts/coverage/instrument.cjs");
+const instrumented = process.env.COVERAGE
+  ? {
+      plugins: [
+        {
+          name: "shared-istanbul",
+          enforce: "pre" as const,
+          transform(code: string, id: string) {
+            const file = coveredPath(id);
+            return file ? { code: instrument(code, file).code, map: null } : undefined;
+          },
+        },
+      ],
+    }
+  : {};
+const setupFiles = process.env.COVERAGE ? ["scripts/coverage/vitest-setup.mjs"] : [];
 
 const alias = { "@": fileURLToPath(new URL("./src", import.meta.url)) };
 
@@ -11,10 +30,12 @@ export default defineConfig({
   resolve: { alias },
   test: {
     projects: [
-      { resolve: { alias }, test: { name: "unit", environment: "node", include: ["tests/unit/**/*.test.ts"] } },
+      { ...instrumented, resolve: { alias }, test: { name: "unit", setupFiles, environment: "node", include: ["tests/unit/**/*.test.ts"] } },
       {
+        ...instrumented,
         resolve: { alias },
         test: {
+          setupFiles,
           name: "integration",
           environment: "node",
           include: ["tests/integration/**/*.test.ts"],
