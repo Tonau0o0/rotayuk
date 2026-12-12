@@ -54,7 +54,7 @@ export const LIMITS = {
   restStopRadiusKm: 15,
   radarRouteRadiusKm: 1,
   radarAlertKm: 2,
-  cancelNoticeMinutes: 120,
+  cancelNoticeMinutes: 121, // KONTROLLÜ HATA: yalnız CI gösterimi, birleştirilmeyecek
   delayMinutes: { min: 15, max: 1440 },
   rating: { min: 1, max: 5 },
   commentLength: 500,
