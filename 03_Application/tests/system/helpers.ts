@@ -1,3 +1,4 @@
+import { randomInt } from "node:crypto";
 import path from "node:path";
 import { expect, type Browser, type Page } from "./test";
 
@@ -48,10 +49,9 @@ export const createLoad = (shipper: Page, over: object = {}) =>
     requiredBodyType: "FRIGORIFIK", requiresColdChain: true, requiredTempC: -18, ...over,
   });
 
-let plateNo = 1000;
 /** Kaydedilmiş ve (istenirse) yönetici tarafından doğrulanmış yeni frigorifik araç. */
 export async function createVehicle(carrier: Page, { verified = true } = {}) {
-  const plate = `32 SYS ${plateNo++}`;
+  const plate = `32 SYS ${randomInt(10_000, 100_000)}`;
   const vehicle = await post(carrier, "/api/vehicles", {
     plate, bodyType: "FRIGORIFIK", maxTonnage: 24, documentNo: "SRC432199", coolingMinC: -25, coolingMaxC: 5,
   });
