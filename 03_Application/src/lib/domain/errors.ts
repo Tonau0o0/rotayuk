@@ -11,6 +11,7 @@ export type DomainErrorCode =
   | "LISTING_NOT_AVAILABLE"
   | "OFFER_NOT_PENDING"
   | "OFFER_DUPLICATE"
+  | "VEHICLE_IN_USE"
   | "DELAY_NOT_ALLOWED";
 
 export class DomainError extends Error {

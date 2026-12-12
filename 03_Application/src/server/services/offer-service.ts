@@ -1,5 +1,4 @@
 import type { LoadListing, Offer, Vehicle } from "@/generated/prisma/client";
-import { checkCompatibility } from "@/lib/domain/compatibility";
 import { generateDeliveryCode } from "@/lib/domain/delivery-code";
 import { DomainError } from "@/lib/domain/errors";
 import { transition } from "@/lib/domain/shipment-state";
@@ -8,7 +7,8 @@ import type { OfferInput } from "@/lib/validation/schemas";
 import type { Actor } from "../actor";
 import { toOfferDto, userSummarySelect, type OfferDto } from "../dto";
 import { forbidden, notFound } from "../errors";
-import { lockLoad, lockVehicleListing, TX_OPTIONS, type Tx } from "./db-types";
+import { incompatibilities } from "./compatibility";
+import { lockLoad, lockVehicle, lockVehicleListing, TX_OPTIONS, type Tx } from "./db-types";
 import { notify } from "./notification-service";
 
 const include = {
@@ -21,10 +21,7 @@ const include = {
 
 /** BR-02: teklif oluşturulurken ve kabul edilirken çalışır; tüm gerekçeleri istemciye bildirir. */
 function assertCompatible(load: LoadListing, vehicle: Vehicle): void {
-  const reasons = checkCompatibility(
-    { ...load, weightTons: Number(load.weightTons) },
-    { ...vehicle, maxTonnage: Number(vehicle.maxTonnage) },
-  );
+  const reasons = incompatibilities(load, vehicle);
   if (reasons.length > 0) throw new DomainError("INCOMPATIBLE", reasons.map((i) => i.message).join(" "), { reasons });
 }
 
@@ -126,7 +123,8 @@ export async function acceptOffer(actor: Actor, offerId: string, now = new Date(
     assertPending(offer);
     const status = transition(offer.load.status, "OFFER_ACCEPTED");
     assertNotExpired(offer.load, now);
-    assertCompatible(offer.load, offer.vehicle);
+    await lockVehicle(tx, offer.vehicleId); // BUG-02: araç bu sırada değiştirilemez
+    assertCompatible(offer.load, await tx.vehicle.findUniqueOrThrow({ where: { id: offer.vehicleId } }));
     await claimVehicleListing(tx, offer.vehicleListingId);
     await rejectCompetingOffers(tx, offer);
 

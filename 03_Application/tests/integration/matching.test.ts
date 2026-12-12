@@ -8,6 +8,9 @@ import { POST as readNotifications } from "@/app/api/notifications/read/route";
 import { POST as cancelVehicleListing } from "@/app/api/vehicle-listings/[id]/cancel/route";
 import { PATCH as patchVehicle } from "@/app/api/vehicles/[id]/route";
 import { prisma } from "@/lib/db";
+import { vehicleSchema } from "@/lib/validation/schemas";
+import { acceptOffer } from "@/server/services/offer-service";
+import { updateVehicle } from "@/server/services/vehicle-service";
 
 beforeEach(resetDatabase);
 
@@ -52,12 +55,27 @@ describe("TC-I-03 FR-06/BR-02 uyumsuz teklif sunucuda engellenir", () => {
 
 describe("TC-I-15 BR-02 aktif sevkiyattaki araç uyumsuz hale getirilemez", () => {
   const body = { plate: "32 DEG 101", bodyType: "TENTELI", maxTonnage: 5, documentNo: "SRC12345" };
-  // it.fails: bilinen hata. Düzeltilince bu test kırılır ve işaret kaldırılır.
-  it.fails("BUG-02: eşleşmiş sevkiyatta uyumsuz araç değişikliği 409", async () => {
+  it("BUG-02: eşleşmiş sevkiyatta uyumsuz araç değişikliği 409", async () => {
     const { carrier, vehicle } = await createShipment("ESLESTI");
     const response = await call(patchVehicle, carrier, { params: { id: vehicle.id }, body });
     expect(response.status).toBe(409);
     expect((await prisma.vehicle.findUniqueOrThrow({ where: { id: vehicle.id } })).bodyType).toBe("FRIGORIFIK");
+  });
+  it("aktif sevkiyatta yükle uyumlu değişiklik serbesttir", async () => {
+    const { carrier, vehicle } = await createShipment("YOLDA");
+    const compatible = { plate: "32 DEG 102", bodyType: "FRIGORIFIK", maxTonnage: 20, documentNo: "SRC12345", coolingMinC: -20, coolingMaxC: 0 };
+    expect((await call(patchVehicle, carrier, { params: { id: vehicle.id }, body: compatible })).status).toBe(200);
+  });
+  it("kabul ile araç değişikliği yarışında uyumsuz eşleşme oluşmaz (10 tekrar)", async () => {
+    for (let i = 0; i < 10; i++) {
+      const [shipper, carrier] = [await createUser("SHIPPER"), await createUser("CARRIER")];
+      const [load, vehicle] = [await createLoad(shipper.id, { status: "TEKLIF_BEKLIYOR" }), await createVehicle(carrier.id)];
+      const offer = await createOfferRow(load, vehicle);
+      const change = { ...body, plate: `32 DEG 2${i}0` };
+      // Oturum taklidi ortak olduğundan istekler servis düzeyinde yarıştırılır.
+      const [accepted, updated] = await Promise.allSettled([acceptOffer(shipper, offer.id), updateVehicle(carrier.id, vehicle.id, vehicleSchema.parse(change))]);
+      expect([accepted.status, updated.status].sort()).toEqual(["fulfilled", "rejected"]);
+    }
   });
   it("sevkiyat bittikten sonra araç serbestçe değiştirilebilir", async () => {
     const { carrier, vehicle } = await createShipment("TESLIM_EDILDI");
