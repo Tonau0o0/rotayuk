@@ -1,0 +1,15 @@
+{
+  "name": "rotayuk-docs",
+  "private": true,
+  "type": "module",
+  "description": "RotaYük V&V dokümanlarını (PDF/XLSX) kaynaklarından üretir",
+  "scripts": {
+    "pdf": "node build-pdf.mjs",
+    "xlsx": "node build-xlsx.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "marked": "^18.4.1",
+    "puppeteer-core": "^26.1.0"
+  }
+}

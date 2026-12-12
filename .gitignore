@@ -25,3 +25,6 @@ Thumbs.db
 .vscode/
 .idea/
 .serena/
+
+# Doküman araçları ara çıktıları
+*.tmp.html

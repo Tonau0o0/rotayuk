@@ -1,0 +1,22 @@
+digraph G {
+  rankdir=LR; nodesep=0.5; ranksep=0.35; fontname="Segoe UI";
+  node [shape=box style="rounded,filled" fillcolor="#dce9f5" color="#1f4e78" fontname="Segoe UI" fontsize=20];
+  edge [fontname="Segoe UI" fontsize=16 color="#444444"];
+  start [shape=circle label="" width=0.18 fillcolor=black];
+  TASLAK [fillcolor="#eeeeee"];
+  TAMAMLANDI [fillcolor="#c6efce" peripheries=2];
+  IPTAL_EDILDI [fillcolor="#ffc7ce" peripheries=2];
+  start -> TASLAK [label="taslak kaydet"]; start -> ILAN_ACIK [label="yayınla"];
+  TASLAK -> ILAN_ACIK [label="yayınla"];
+  ILAN_ACIK -> TEKLIF_BEKLIYOR [label="teklif / talep"];
+  TEKLIF_BEKLIYOR -> ILAN_ACIK [label="bekleyen teklif kalmadı"];
+  TEKLIF_BEKLIYOR -> ESLESTI [label="kabul [BR-02]\n/ kod üret"];
+  ESLESTI -> YOLDA [label="yola çık"];
+  YOLDA -> YOLDA [label="yanlış kod"];
+  YOLDA -> TESLIM_EDILDI [label="doğru 6 haneli kod"];
+  TESLIM_EDILDI -> TAMAMLANDI [label="iki taraf puanladı\nveya 7 gün (A-01)"];
+  ILAN_ACIK -> IPTAL_EDILDI [label="ilan iptali"];
+  TEKLIF_BEKLIYOR -> IPTAL_EDILDI [label="ilan iptali"];
+  ESLESTI -> IPTAL_EDILDI [label="≥2 sa: taraf\n<2 sa: yönetici"];
+  YOLDA -> IPTAL_EDILDI [label="yalnız yönetici"];
+}
