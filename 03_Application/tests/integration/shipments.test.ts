@@ -11,7 +11,7 @@ import { POST as start } from "@/app/api/shipments/[id]/start/route";
 import { POST as cancelLoad } from "@/app/api/loads/[id]/cancel/route";
 import { prisma } from "@/lib/db";
 import { lockLoad } from "@/server/services/db-types";
-import { listShipments } from "@/server/services/shipment-service";
+import { completeIfDue, listShipments } from "@/server/services/shipment-service";
 
 beforeEach(resetDatabase);
 
@@ -182,6 +182,15 @@ describe("TC-I-07 FR-11/BR-05 puanlama", () => {
     expect((await call(getShipment, shipper, { params })).body.status).toBe("TAMAMLANDI");
     expect((await listShipments(fresh.shipper))[0].status).toBe("TESLIM_EDILDI");
     expect((await call(postReview, carrier, { params, body: { rating: 5 } })).status).toBe(201);
+    expect(await statusOf(load.id)).toBe("TAMAMLANDI");
+  });
+  it("tamamlama tek kez yazılır: eski veriyle gelen ikinci çağrı completedAt'i ezmez", async () => {
+    const { shipment, load } = await createShipment("TESLIM_EDILDI", { deliveredAt: fromNow(-8 * 24 * HOUR) });
+    const stale = await prisma.shipment.findUniqueOrThrow({ where: { id: shipment.id }, include: { load: true } });
+    const first = new Date();
+    expect(await completeIfDue(prisma, stale, 0, first)).toBe(true);
+    expect(await completeIfDue(prisma, stale, 0, fromNow(HOUR))).toBe(true);
+    expect((await prisma.shipment.findUniqueOrThrow({ where: { id: shipment.id } })).completedAt).toEqual(first);
     expect(await statusOf(load.id)).toBe("TAMAMLANDI");
   });
   it("sevkiyat listesi süresi dolanları tamamlar; yönetici tümünü görür", async () => {

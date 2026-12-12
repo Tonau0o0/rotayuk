@@ -46,8 +46,13 @@ export async function completeIfDue(db: Db, shipment: ShipmentWithLoad, reviewCo
   if (shipment.load.status !== "TESLIM_EDILDI" || !shipment.deliveredAt) return false;
   if (!shouldComplete(reviewCount, shipment.deliveredAt, now)) return false;
   const status = transition(shipment.load.status, "COMPLETE");
-  await db.loadListing.updateMany({ where: { id: shipment.loadId, status: "TESLIM_EDILDI" }, data: { status } });
-  await db.shipment.update({ where: { id: shipment.id }, data: { completedAt: now } });
+  const write = async (tx: Tx) => {
+    const { count } = await tx.loadListing.updateMany({ where: { id: shipment.loadId, status: "TESLIM_EDILDI" }, data: { status } });
+    // 0 satır: eşzamanlı bir çağrı tamamlamış; onun zaman damgası korunur.
+    if (count === 1) await tx.shipment.update({ where: { id: shipment.id }, data: { completedAt: now } });
+  };
+  // createReview zaten bir işlem içindedir; okuma yolları kendi işlemini açar.
+  await ("$transaction" in db ? db.$transaction(write, TX_OPTIONS) : write(db));
   return true;
 }
 
