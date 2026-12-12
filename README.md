@@ -28,6 +28,8 @@ npm run build
 npm start                 # http://localhost:3000
 ```
 
+**v1.0'dan v1.1'e geçerken** `npm install`, `npm run db:deploy` ve `npm run build` yeterlidir; veriniz korunur.
+
 Docker tercih ederseniz `npm run db:local` yerine `npm run db:up` kullanın.
 
 ## Demo hesaplar

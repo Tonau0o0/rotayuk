@@ -5,6 +5,7 @@
  * Bir test ID'sinin tüm kontrolleri geçerse Pass; biri bile kalırsa Fail. "Bilinen hata" işaretli
  * (it.fails / test.fail) testler araçta yeşil görünse de burada Fail sayılır.
  */
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -22,7 +23,8 @@ const checks = []; // { id, title, ok, note, date, file }
 
 const vitest = read('vitest.json');
 for (const file of vitest?.testResults ?? []) {
-  const source = readFileSync(path.join(root, '03_Application', file.name.replace(/\\/g, '/').split('/03_Application/')[1]), 'utf8');
+  // Sürümün kendi commit'inden okunur; sonradan kaldırılan işaret eski sonucu değiştirmesin.
+  const source = execFileSync('git', ['show', `${commit}:03_Application/${file.name.replace(/\\/g, '/').split('/03_Application/')[1]}`], { cwd: root, encoding: 'utf8' });
   for (const t of file.assertionResults) {
     const id = t.fullName.match(ID)?.[0];
     if (!id) continue;
@@ -69,7 +71,7 @@ for (const [id, limit] of Object.entries(LIMITS)) {
 const p = read('persistence.json');
 if (p) entries.push({ id: 'TC-N-06', version, commit, date: when(p.recordedAt), actual: p.actual, status: p.ok ? 'Pass' : 'Fail', evidence: `${rel}/persistence.json`, bug: '', by: 'Otomatik koşu (Claude Code)' });
 
-if (version === 'v1.0') for (const t of testCases.filter((x) => x.id === 'TC-N-05' || x.id.startsWith('TC-UAT'))) {
+for (const t of testCases.filter((x) => x.id === 'TC-N-05' || x.id.startsWith('TC-UAT'))) {
   entries.push({ id: t.id, version, commit: '', date: '', actual: 'Yürütülmedi: karşı grubun UAT oturumu bekleniyor', status: 'Not Run', evidence: '', bug: '', by: '' });
 }
 

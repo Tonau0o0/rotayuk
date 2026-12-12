@@ -17,7 +17,7 @@ Uygulama sıfırdan başlamamıştır. İsterler gelmeden önce geliştirilmiş 
 
 - **Sonuçlar araç çıktısıdır.** `Execution_Log` elle yazılmaz; `tools/docs/record-executions.mjs` Vitest, Playwright ve k6 çıktılarından üretir. Ham dosyalar depodadır.
 - **Testin gerçekten hata yakaladığı** kontrollü bir değişiklikle gösterildi: BR-04 sınırı bilerek bozulduğunda CI kırıldı (`ci-fail-demo` dalı).
-- **Başarısızlıklar gizlenmedi:** v1.0'da üç hata bulundu ve Issue açıldı.
+- **Başarısızlıklar gizlenmedi:** v1.0'da üç hata bulundu, Issue açıldı ve v1.0 sonuçları `Fail` olarak korundu; düzeltmeler v1.1'dedir.
 - Yürütülmeyen testler `Not Run` olarak bırakıldı.
 
 ## 4. Sınırlar

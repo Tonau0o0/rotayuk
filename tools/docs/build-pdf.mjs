@@ -31,7 +31,7 @@ const tables = {
     testCases.filter((t) => t.req.includes(r.id)).map((t) => t.id.replace('TC-', '')).join(', ')])),
   catalog: (prefix) => md(['Test ID', 'Gereksinim', 'Amaç', 'Teknik', 'Öncelik'], testCases.filter((t) => t.id.startsWith(prefix))
     .map((t) => [t.id, t.req.join(', '), t.purpose, t.technique, t.prio])),
-  results: (prefix, version) => md(['Test ID', 'Gereksinim', 'Amaç', 'Gerçek sonuç', 'Durum'], testCases.filter((t) => t.id.startsWith(prefix)).map((t) => {
+  results: (prefix, version) => md(['Test ID', 'Gereksinim', 'Amaç', 'Gerçek sonuç', 'Durum'], testCases.filter((t) => t.id.startsWith(prefix) && (!t.since || t.since <= version)).map((t) => {
     const e = executions.find((x) => x.id === t.id && x.version === version);
     return [t.id, t.req.join(', '), t.purpose, e?.actual ?? '–', e?.status ?? 'Not Run'];
   })),

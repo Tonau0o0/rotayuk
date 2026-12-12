@@ -5,7 +5,7 @@
 | **Kapsam** | `03_Application/src`; üretilen Prisma istemcisi, shadcn bileşenleri (`components/ui`) ve tip bildirim dosyaları hariç |
 | **Araçlar** | ESLint 10 + eslint-plugin-sonarjs (karmaşıklık, kod kokusu), jscpd (tekrar), `npm audit` (bağımlılık açığı), TypeScript `tsc --noEmit` |
 | **Ölçüm betiği** | `03_Application/scripts/static-metrics.mjs`, kurallar `eslint.metrics.config.mjs` |
-| **Ham sonuçlar** | `04_Static_Verification/metrics/once.json`, `sonra.json` |
+| **Ham sonuçlar** | `04_Static_Verification/metrics/once.json`, `sonra.json`, `v1.1.json` |
 
 ## 1. Yöntem
 
@@ -13,7 +13,9 @@ Uygulamanın ilk tam hali ölçüldü (`once`), bulgular düzeltildi, aynı beti
 
 ## 2. Önce / sonra
 
-<!-- @table static once sonra -->
+<!-- @table static once sonra v1.1 -->
+
+"Düzeltme sonrası" ölçümü v1.0'ın uygulama koduna karşılık gelir; v1.1 sütunu hata düzeltmeleri ve CR-01 sonrasıdır.
 
 ## 3. Bulgular ve düzeltmeler
 

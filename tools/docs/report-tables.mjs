@@ -11,7 +11,7 @@ export function reportTables({ root, md, executions }) {
   const coverage = (version) => json(`05_Dynamic_Testing/Coverage_Report/summary-${version}.json`);
   const num = (n, d = 2) => Number(n).toLocaleString('tr-TR', { maximumFractionDigits: d });
   const pct = (a, b) => (b ? `%${num((a / b) * 100, 1)}` : 'N/A');
-  const of = (version, prefix = 'TC-') => testCases.filter((t) => t.id.startsWith(prefix)).map((t) => ({ ...t, run: executions.find((e) => e.id === t.id && e.version === version) }));
+  const of = (version, prefix = 'TC-') => testCases.filter((t) => t.id.startsWith(prefix) && (!t.since || t.since <= version)).map((t) => ({ ...t, run: executions.find((e) => e.id === t.id && e.version === version) }));
   const tally = (rows, status) => rows.filter((r) => (r.run?.status ?? 'Not Run') === status).length;
   const LEVELS = [['Unit', 'TC-U-'], ['Integration', 'TC-I-'], ['System (fonksiyonel)', 'TC-S-'], ['System (fonksiyonel olmayan)', 'TC-N-'], ['UAT', 'TC-UAT-']];
   const LABELS = { once: 'Düzeltme öncesi', sonra: 'Düzeltme sonrası', 'v1.1': 'v1.1' };
@@ -52,7 +52,7 @@ export function reportTables({ root, md, executions }) {
     },
     /** Yalnız o sürümde yürütülenler: rerun v1.1 */
     rerun: (version, ids) => md(['Test ID', 'Gereksinim', 'v1.0', version, 'Gerçek sonuç', 'Commit', 'Tarih'], of(version).filter((t) => t.run && (!ids || ids.split(',').includes(t.id.replace('TC-', ''))))
-      .map((t) => [t.id, t.req.join(', '), executions.find((e) => e.id === t.id && e.version === 'v1.0')?.status ?? 'Not Run', t.run.status, t.run.actual, t.run.commit, t.run.date])),
+      .map((t) => [t.id, t.req.join(', '), executions.find((e) => e.id === t.id && e.version === 'v1.0')?.status ?? (t.since ? 'yoktu' : 'Not Run'), t.run.status, t.run.actual, t.run.commit, t.run.date])),
     bugs: () => md(['Bug', 'Başlık', 'Gereksinim', 'Test', 'Severity / Priority', 'Durum', 'Retest', 'Issue'], bugs.map((b) => [b.id, b.title, b.req, b.test, `${b.severity} / ${b.priority}`, b.status, b.retest, b.issue.split('/').at(-1)])),
     /** Gereksinim sonucu: bağlı testlerin en son yürütmesine göre */
     reqs: (version) => md(['Gereksinim', 'Açıklama', 'Pass', 'Fail', 'Not Run', 'Sonuç'], requirements.map((r) => {
@@ -62,8 +62,8 @@ export function reportTables({ root, md, executions }) {
     })),
     density: (version, label) => {
       const loc = metrics(label).loc.code, known = bugs.filter((b) => version === 'v1.1' || b.found === 'v1.0');
-      const open = version === 'v1.0' ? known : known.filter((b) => b.status !== 'Closed');
-      return md(['Ölçüt', 'Değer'], [['Bulunan hata', known.length], ['Açık hata', open.length], ['Açık kritik / yüksek hata', `${open.filter((b) => b.severity === 'Critical').length} / ${open.filter((b) => b.severity === 'High').length}`],
+      const open = version === 'v1.0' ? known : known.filter((b) => !['Resolved', 'Closed'].includes(b.status));
+      return md(['Ölçüt', 'Değer'], [['Bulunan hata', known.length], ['Düzeltilmemiş hata', open.length], ['Düzeltilmemiş kritik / yüksek hata', `${open.filter((b) => b.severity === 'Critical').length} / ${open.filter((b) => b.severity === 'High').length}`],
         ['Kod satırı', num(loc, 0)], ['Hata yoğunluğu (hata / KLOC)', num(known.length / (loc / 1000))]]);
     },
   };

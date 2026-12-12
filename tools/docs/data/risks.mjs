@@ -1,4 +1,7 @@
 // [ID, risk, kategori, ilgili gereksinim, olasılık, etki, azaltma, test/izleme, sorumlu]
+/** v1.1 sonundaki durum. R-03: gerçek API bulunamadı, sahte servis kullanıldı. R-07: BUG-02 olarak gerçekleşti, v1.1'de düzeltildi. */
+const STATUS = { 'R-02': 'Azaltıldı', 'R-03': 'Gerçekleşti', 'R-04': 'Azaltıldı', 'R-05': 'Azaltıldı', 'R-06': 'Azaltıldı', 'R-07': 'Gerçekleşti', 'R-08': 'Azaltıldı', 'R-12': 'Azaltıldı', 'R-13': 'Azaltıldı' };
+
 export const risks = [
   ['R-01', 'Takvim: geliştirme ve testin 1 güne sıkışması', 'Proje', 'Tümü', 5, 5, 'Risk tabanlı önceliklendirme; önce saf alan kuralları ve otomatik testler; prototipten türetme', 'Faz sonlarında DURUM.md kontrolü; P1 testler önce', 'Tunahan Karabulut'],
   ['R-02', 'OSRM demo sunucusunun erişilemezliği / kullanım politikası', 'Teknik', 'FR-07, NFR-02, NFR-05', 3, 4, 'RoutingProvider arayüzü, 5 sn zaman aşımı, yedek sağlayıcı; yük testinde OSRM kullanılmaz', 'TC-I-10, TC-N-02', 'Tunahan Karabulut'],
@@ -13,4 +16,4 @@ export const risks = [
   ['R-11', 'SRS belirsizlikleri', 'Gereksinim', 'FR-07, FR-08, FR-10, FR-11, BR-04', 4, 3, 'Varsayım tablosu (A-01..A-11); işverene açıklama soruları', 'Varsayım gözden geçirme', '[EKİP ÜYESİ 2]'],
   ['R-12', 'GPS/geolocation bulunmayan test ortamı', 'Test', 'FR-09, FR-08', 4, 2, 'Rota üzerinde ilerleyen simülasyon modu', 'TC-S-08, TC-N-04', 'Tunahan Karabulut'],
   ['R-13', 'Gizli bilgi sızıntısı (.env, parola, token)', 'Güvenlik', 'NFR-03', 2, 5, '.gitignore, .env.example, commit öncesi kontrol; yalnız sentetik veri', 'Depo taraması', 'Tunahan Karabulut'],
-].map(([id, risk, category, req, p, i, mitigation, tests, owner]) => ({ id, risk, category, req, p, i, mitigation, tests, owner }));
+].map(([id, risk, category, req, p, i, mitigation, tests, owner]) => ({ id, risk, category, req, p, i, mitigation, tests, owner, status: STATUS[id] ?? 'Açık' }));
