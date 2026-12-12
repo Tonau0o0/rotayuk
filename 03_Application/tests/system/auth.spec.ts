@@ -16,6 +16,8 @@ test("FR-01 kayıt: zayıf parola reddedilir, geçerli kayıt oturum açar, çı
   // Rolüne kapalı sayfa kendi ana sayfasına, oturumsuz istek girişe yönlenir.
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/loads$/);
+  // Ön-yüklemeler bitmeden çıkış yapılması ayrı test edilir (security.spec.ts, BUG-01).
+  await page.waitForLoadState("networkidle");
   await page.getByRole("button", { name: "Çıkış yap" }).click();
   await expect(page.locator("header").getByRole("link", { name: "Giriş" })).toBeVisible();
   await page.goto("/shipments");

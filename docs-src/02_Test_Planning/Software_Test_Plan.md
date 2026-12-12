@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Proje** | RotaYük – Akıllı Lojistik Platformu |
-| **Belge / sürüm** | Software Test Plan v1.0 |
+| **Belge / sürüm** | Software Test Plan v1.1 |
 | **Tarih** | 12.12.2026 |
 | **Ders** | Yazılım Doğrulama ve Geçerleme (2026–2027 Güz) – Doç. Dr. Serap ERGÜN |
 | **Hazırlayan** | Geliştirici + QA ekibi: Tunahan Karabulut, [EKİP ÜYESİ 2 – ad, no, GitHub] |
@@ -56,7 +56,7 @@ SRS'te belirsiz veya çelişkili bulunan noktalar için aşağıdaki varsayımla
 | Seviye | Nesne | Hedef | Tasarlanan | Ortam / araç |
 |---|---|---|---|---|
 | Unit | Saf alan fonksiyonları, doğrulama şemaları | ≥ 15 otomatik | 23 | Vitest |
-| Integration | API işleyicileri + servisler + gerçek PostgreSQL | ≥ 6 | 14 | Vitest, gömülü PostgreSQL |
+| Integration | API işleyicileri + servisler + gerçek PostgreSQL | ≥ 6 | 15 | Vitest, gömülü PostgreSQL |
 | System (fonksiyonel) | Çalışan uygulama, tarayıcı üzerinden | ≥ 8 | 10 | Playwright |
 | System (fonksiyonel olmayan) | Performans, güvenlik, gizlilik, kullanılabilirlik, kalıcılık | NFR-01…06'nın tümü | 6 | k6, Playwright, betik, gözlem formu |
 | UAT | Kabul senaryoları (US-01…US-08) | 5 bağımsız senaryo | 5 | Karşı grup, demo hesaplar |
@@ -289,3 +289,4 @@ Hatalar GitHub Issues'ta ve `07_Defect_Management/Bug_Report.xlsx` içinde izlen
 | Sürüm | Tarih | Değişiklik | Hazırlayan |
 |---|---|---|---|
 | v1.0 | 12.12.2026 | İlk sürüm: plan, risk analizi, gereksinim tabanlı test tasarımları (kod öncesi) | Tunahan Karabulut |
+| v1.1 | 12.12.2026 | Yürütme sırasındaki keşif testinde bulunan BUG-02 için TC-I-15 kataloğa eklendi; diğer tasarımlar ve kriterler değişmedi | Tunahan Karabulut |

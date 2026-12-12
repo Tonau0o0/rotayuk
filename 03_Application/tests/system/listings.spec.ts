@@ -143,3 +143,17 @@ test("TC-S-04 US-03/AC-03-1, AC-03-2: çoklu filtre ve boş sonuç", async ({ br
   await expect(page).toHaveURL(/\/loads$/);
   await expect(page.getByTestId("load-card").first()).toBeVisible();
 });
+
+test("TC-S-04 BUG-03: filtreleri temizle form alanlarını da sıfırlar", async ({ browser }) => {
+  test.fail(true, "Bilinen hata BUG-03: seçim alanları eski değerde kalıyor");
+  const page = await signIn(browser, "carrier");
+  await page.goto("/loads");
+  await page.getByLabel("Çıkış ili").selectOption("Isparta");
+  await page.getByLabel("Min. puan").selectOption("4");
+  await page.getByLabel("En az tonaj").fill("5");
+  await page.getByRole("button", { name: "Filtrele" }).click();
+  await page.waitForURL(/from=Isparta/);
+  await page.getByRole("link", { name: "Filtreleri temizle" }).first().click();
+  await expect(page).toHaveURL(/\/loads$/);
+  for (const label of ["Çıkış ili", "Min. puan", "En az tonaj"]) await expect(page.getByLabel(label)).toHaveValue("", { timeout: 2_000 });
+});

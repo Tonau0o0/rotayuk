@@ -142,6 +142,21 @@ test("TC-N-03 XSS: yorum ve ilan açıklamasındaki betik metin olarak görünü
   await evidence(carrier, "TC-N-03-xss");
 });
 
+test("TC-N-03 BUG-01: sayfa yüklenirken çıkış yapılınca oturum kapanır (5 tekrar)", async ({ browser }) => {
+  test.fail(true, "Bilinen hata BUG-01: yoldaki ön-yükleme yanıtları oturum çerezini geri yazar");
+  const alive: number[] = [];
+  for (let round = 1; round <= 5; round++) {
+    const page = await signIn(browser, "carrier");
+    await page.goto("/loads", { waitUntil: "commit" });
+    await page.getByRole("button", { name: "Çıkış yap" }).click();
+    await expect(page.locator("header").getByRole("link", { name: "Giriş" })).toBeVisible();
+    await page.waitForTimeout(1_500);
+    if ((await page.request.get("/api/vehicles")).status() !== 401) alive.push(round);
+    await page.context().close();
+  }
+  expect(alive, "oturumu açık kalan turlar").toEqual([]);
+});
+
 test("SRS Bölüm 7: hata yanıtları standart JSON, yığın izi yok", async ({ request }) => {
   const response = await request.post("/api/register", { headers: { "Content-Type": "application/json" }, data: "{bozuk" });
   expect(response.status()).toBe(400);

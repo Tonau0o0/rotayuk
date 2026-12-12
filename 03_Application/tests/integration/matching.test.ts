@@ -6,6 +6,7 @@ import { GET as getShipment } from "@/app/api/shipments/[id]/route";
 import { GET as listNotifications } from "@/app/api/notifications/route";
 import { POST as readNotifications } from "@/app/api/notifications/read/route";
 import { POST as cancelVehicleListing } from "@/app/api/vehicle-listings/[id]/cancel/route";
+import { PATCH as patchVehicle } from "@/app/api/vehicles/[id]/route";
 import { prisma } from "@/lib/db";
 
 beforeEach(resetDatabase);
@@ -46,6 +47,21 @@ describe("TC-I-03 FR-06/BR-02 uyumsuz teklif sunucuda engellenir", () => {
     expect((await act(shipper, offer.id, "accept")).status).toBe(422);
     expect(await statusOf(load.id)).toBe("TEKLIF_BEKLIYOR");
     expect(await prisma.shipment.count()).toBe(0);
+  });
+});
+
+describe("TC-I-15 BR-02 aktif sevkiyattaki araç uyumsuz hale getirilemez", () => {
+  const body = { plate: "32 DEG 101", bodyType: "TENTELI", maxTonnage: 5, documentNo: "SRC12345" };
+  // it.fails: bilinen hata. Düzeltilince bu test kırılır ve işaret kaldırılır.
+  it.fails("BUG-02: eşleşmiş sevkiyatta uyumsuz araç değişikliği 409", async () => {
+    const { carrier, vehicle } = await createShipment("ESLESTI");
+    const response = await call(patchVehicle, carrier, { params: { id: vehicle.id }, body });
+    expect(response.status).toBe(409);
+    expect((await prisma.vehicle.findUniqueOrThrow({ where: { id: vehicle.id } })).bodyType).toBe("FRIGORIFIK");
+  });
+  it("sevkiyat bittikten sonra araç serbestçe değiştirilebilir", async () => {
+    const { carrier, vehicle } = await createShipment("TESLIM_EDILDI");
+    expect((await call(patchVehicle, carrier, { params: { id: vehicle.id }, body })).status).toBe(200);
   });
 });
 
