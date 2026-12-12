@@ -115,24 +115,37 @@ test("TC-S-09 US-08/AC-08-1, AC-08-2: gecikme bildirimi ve karşılıklı puanla
     await page.getByLabel("Yorum (isteğe bağlı)").fill(comment);
     await page.getByRole("button", { name: "Puanla" }).click();
   };
-  await rate(shipper, "5");
-  await expect(shipper.getByRole("alert").filter({ hasText: /teslim/i }).first()).toBeVisible();
+  // Yolda: form yok, gerekçe ekranda; doğrudan API isteği de reddedilir (BUG-04, AC-08-2).
+  const ratingForm = (page: typeof shipper) => page.getByLabel(/için puanınız/);
+  const review = (page: typeof shipper) => page.request.post(`/api/shipments/${shipment.id}/reviews`, { data: { rating: 5 } });
+  await expect(shipper.getByTestId("review-blocked")).toContainText("teslim edilmeden");
+  await expect(ratingForm(shipper)).toHaveCount(0);
+  expect((await review(shipper)).status()).toBe(409);
   await evidence(shipper, "TC-S-09-erken");
 
   await carrier.request.post(`/api/shipments/${shipment.id}/deliver`, { data: { code: shipment.deliveryCode } });
   await shipper.reload();
   const ratingText = () => shipper.getByTestId("carrier").textContent();
   const before = await ratingText();
+  const staleTab = await shipper.context().newPage(); // puanlamadan önce açılmış ikinci sekme
+  await staleTab.goto(shipment.url);
   await rate(shipper, "5", "Zamanında ve özenli.");
   await expect(shipper.getByTestId("reviews")).toContainText("Zamanında ve özenli.");
   expect(await ratingText()).not.toBe(before);
   await expect(statusBadge(shipper)).toHaveText("Teslim Edildi");
-  await rate(shipper, "1");
-  await expect(shipper.getByRole("alert").filter({ hasText: /zaten|daha önce/i }).first()).toBeVisible();
-  await evidence(shipper, "TC-S-09-mukerrer");
+  // Puanladıktan sonra form görünmez; sayfa yenilense de geri gelmez.
+  await expect(ratingForm(shipper)).toHaveCount(0);
+  await shipper.reload();
+  await expect(shipper.getByTestId("review-blocked")).toContainText("daha önce");
+  await expect(ratingForm(shipper)).toHaveCount(0);
+  // Eski sekmede kalan formdan ikinci gönderim sunucuda reddedilir ve gerekçesi ekranda görünür.
+  await rate(staleTab, "1");
+  await expect(staleTab.getByRole("alert").filter({ hasText: /zaten|daha önce/i }).first()).toBeVisible();
+  await evidence(staleTab, "TC-S-09-mukerrer");
 
   await carrier.reload();
   await rate(carrier, "4");
   await expect(statusBadge(carrier)).toHaveText("Tamamlandı");
+  await expect(ratingForm(carrier)).toHaveCount(0);
   await evidence(carrier, "TC-S-09-tamamlandi");
 });
