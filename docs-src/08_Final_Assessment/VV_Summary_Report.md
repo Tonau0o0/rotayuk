@@ -8,7 +8,7 @@
 
 ## 1. Sonuç
 
-**v1.1'de otomatik testlerin tümü geçiyor; ancak geçerleme tamamlanmış değildir.** İşveren v1.0'ı **koşullu kabul** etti: UAT'ta 3 Pass, 2 Fail (%60). İki hata (BUG-03, BUG-05) ve işverenin iki kural değişikliği (CR-02) v1.1'de giderildi, fakat işveren v1.1'i henüz yeniden test etmedi. Kullanılabilirlik 5 katılımcıdan 1'iyle ölçüldü; NFR-06 doğrulanmadı. Ekip arkadaşı PR-1 ve PR-2'yi inceledi (8 bulgu, `Code_Review_Report.pdf`); birleştirme onayı henüz verilmedi ve inceleme BUG-05 ile CR-02'yi kapsamıyor.
+**v1.1'de otomatik testlerin tümü geçiyor; ancak geçerleme tamamlanmış değildir.** İşveren v1.0'ı **koşullu kabul** etti: UAT'ta 3 Pass, 2 Fail (%60). İki hata (BUG-03, BUG-05) ve işverenin iki kural değişikliği (CR-02) v1.1'de giderildi, fakat işveren v1.1'i henüz yeniden test etmedi. Kullanılabilirlik 5 katılımcıdan 1'iyle ölçüldü; NFR-06 doğrulanmadı. Ekip arkadaşı PR-1 ve PR-2'yi inceledi (9 bulgu, `Code_Review_Report.pdf`). PR-1 onaylandı; PR-2 onayı bekleniyor ve CR-02 için inceleme yorumu yok.
 
 v1.0, ekibin bulduğu üç hata ve UAT'ta bulunan BUG-05 nedeniyle STP çıkış kriterlerini karşılamıyordu. Bilinen beş hatanın tümü v1.1'de düzeltildi ve ekip içi retest'ten geçti (`Regression_Test_Report.pdf`).
 

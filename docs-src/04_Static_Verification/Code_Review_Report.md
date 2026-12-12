@@ -6,8 +6,8 @@
 
 | PR | Konu | Yazar | İnceleyen | Tarih | İncelenen commit | GitHub durumu |
 |---|---|---|---|---|---|---|
-| [PR-1](https://github.com/Tonau0o0/rotayuk/pull/1) | v1.0 çekirdek uygulama (FR-01…12) | Tunahan Karabulut | Foq-XIII | 12.12.2026 | `0f62d8a` | Commented (onay verilmedi) |
-| [PR-2](https://github.com/Tonau0o0/rotayuk/pull/6) | v1.1: hata düzeltmeleri ve CR-01 | Tunahan Karabulut | Foq-XIII | 12.12.2026 | `e0c2d4b` | Commented (onay verilmedi) |
+| [PR-1](https://github.com/Tonau0o0/rotayuk/pull/1) | v1.0 çekirdek uygulama (FR-01…12) | Tunahan Karabulut | Foq-XIII | 12.12.2026 | `0f62d8a` | **Approved** (12.12.2026, tarihsel v1.0 sürümü olarak) |
+| [PR-2](https://github.com/Tonau0o0/rotayuk/pull/6) | v1.1: hata düzeltmeleri ve CR-01 | Tunahan Karabulut | Foq-XIII | 12.12.2026 | `e0c2d4b`; ek yorum `bd0da6b` üzerinde | Commented (onay verilmedi) |
 
 ## 2. İnceleme odağı (risk öncelikli)
 
@@ -46,14 +46,15 @@
 | 6 | PR-1 `shipment-service.ts:50` | Durum ve `completedAt` ayrı yazılıyor | Küçük | Kabul, düzeltildi | `d37d876` | [r4899472512](https://github.com/Tonau0o0/rotayuk/pull/1#discussion_r4899472512) |
 | 7 | PR-2 `offer-service.ts:127` | Kabul yanıtı kilit öncesi okunan aracı döndürüyor | Küçük | Kabul, düzeltildi | `c822d30` | [r4899497629](https://github.com/Tonau0o0/rotayuk/pull/6#discussion_r4899497629) |
 | 8 | PR-2 `delivery-code.ts:43` | Yenilemede daha önce geçersiz kılınan kod yeniden üretilebilir | Küçük | Kabul edilen risk, v1.2'ye ertelendi (kod geçmişi için migration gerekir). Olasılık yaklaşık 3 / 1.000.000, etki düşük | – | [r4899500462](https://github.com/Tonau0o0/rotayuk/pull/6#discussion_r4899500462) |
+| 9 | PR-2 `radar.ts:61` | Harici radar başarılıyken topluluk sorgusu hata verirse `/api/routes` 500 dönüyor | Küçük | Kabul, düzeltildi. Hata BUG-05 düzeltmesiyle (`6cb5f4a`) gelmişti. Rota harici radarlarla döner, hata günlüğe yazılır, kullanıcıya bilgi notu gösterilir; önerilen regresyon testi eklendi (TC-I-09) | `dd60dcd` | [r4900271514](https://github.com/Tonau0o0/rotayuk/pull/6#discussion_r4900271514) |
 
-Bulgu 1, 2 ve 4'teki sorunlar incelemeden önce ekip tarafından da tespit edilmişti (BUG-02, CR-01, BUG-04).
+Bulgu 1, 2 ve 4'teki sorunlar incelemeden önce ekip tarafından da tespit edilmişti (BUG-02, CR-01, BUG-04). Bulgu 9'daki açık, yorum GitHub'da görünmeden önce yazar tarafında da fark edilmişti; düzeltme yorumdan sonra yapıldı.
 
 ## 5. Özet
 
 | Ölçüt | Değer |
 |---|---|
 | İnceleme süresi (kişi-saat) | |
-| Bulgu sayısı (kritik / büyük / küçük) | 0 / 2 / 6 |
-| Düzeltilen / kod değişmeden açıklanan / ertelenen | 6 / 1 / 1 |
-| İnceleyenin kararı | |
+| Bulgu sayısı (kritik / büyük / küçük) | 0 / 2 / 7 |
+| Düzeltilen / kod değişmeden açıklanan / ertelenen | 7 / 1 / 1 |
+| İnceleyenin kararı | PR-1: onay (12.12.2026). PR-2: bekleniyor |

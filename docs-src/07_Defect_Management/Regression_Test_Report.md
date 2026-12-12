@@ -86,3 +86,18 @@ Test altyapısı değişikliği: entegrasyon testlerinin varsayılan aracı art�
 **İşveren retest'i (BUG-03, BUG-05, CR-02): Not Run.**
 
 **Koşu notu:** önceki tam koşuda (`b03172b`) 22/26 sistem testi geçti. Playwright çalışan süreci TC-S-08 başında çöktü (0xC0000409, v1.0'da da görülen Windows çökmesi); yeniden başlayan süreç test yardımcısının plaka sayacını sıfırladığı için üç test daha plaka çakışmasıyla kaldı. Yardımcı düzeltildi (`107235b`, uygulama kodu değişmedi) ve tüm testler yeniden koşuldu. Çökmenin nedeni bilinmiyor.
+
+## 9. PR #6 ek incelemesi: radar hata yönetimi
+
+BUG-05 düzeltmesi (`6cb5f4a`) yeni bir hata yolu açmıştı: harici radar servisi çalışırken topluluk sorgusu hata verirse `/api/routes` 500 dönüyordu. `dd60dcd` ile rota harici radarlarla döner, hata günlüğe yazılır ve kullanıcıya bilgi notu gösterilir.
+
+| Kontrol | Düzeltmeden önce | Sonra (`dd60dcd`) |
+|---|---|---|
+| TC-I-09: harici servis başarılı, topluluk sorgusu hatalı (yeni) | Fail (500) | Pass |
+| Radar ve rota sağlayıcı testleri (TC-I-09, TC-I-10, TC-I-13) | 19/20 | 20/20 |
+| Tüm unit + integration | – | 432/432 |
+| TC-S-06, TC-S-07 (BUG-05 senaryosu dahil) | – | 4/4 |
+
+Diğer sistem testleri, k6, kalıcılık, kapsam ve statik ölçüm bu değişiklikten sonra **yeniden çalıştırılmadı**; Execution_Log ve RTM `107235b` koşusuna aittir.
+
+**Kalan sınır:** harici servis ve topluluk sorgusu aynı anda hata verirse rota yine 500 döner. Konaklama noktaları da aynı veritabanından okunduğu için genel bir veritabanı kesintisinde rota zaten üretilemez.

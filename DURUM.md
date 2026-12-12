@@ -60,7 +60,7 @@ F1–F7 tamam. Geriye yalnız aşağıdaki insan işleri kaldı.
 - [ ] Ekip Üyesi 2'nin adı, numarası ve GitHub hesabı: `[EKİP ÜYESİ 2 – ad, no, GitHub]` yer tutucularını doldur (`docs-src/`, `tools/docs/data/risks.mjs`, sonra `npm run pdf` ve `npm run xlsx`)
 - [ ] Takım arkadaşını collaborator olarak ekle
 - [ ] İşverene sor: A-12 ve A-11 yorumu (CR-02); A-01…A-11 yanıtlandı
-- [ ] PR-1 incelemesi (takım arkadaşı, GitHub satır yorumları) ve birleştirme: https://github.com/Tonau0o0/rotayuk/pull/1. **"Create a merge commit" seçin**, "squash" değil; squash, PR-2'de çakışma çıkarır
+- [ ] PR-1 birleştirme (takım arkadaşı 12.12.2026'da onayladı): https://github.com/Tonau0o0/rotayuk/pull/1. **"Create a merge commit" seçin**, "squash" değil; squash, PR-2'de çakışma çıkarır
 - [x] `v1.0` etiketi atıldı (`0f62d8a`); taşınmayacak
 - [ ] `feature/rotayuk-core` dalını GitHub'dan silin; PR-2'nin hedefi `main` olur (olmazsa PR sayfasında Edit ile değiştirin)
 - [ ] CR-01 onayı (`07_Defect_Management/Change_Request.pdf` Bölüm 6), PR-2 incelemesi ve birleştirme: https://github.com/Tonau0o0/rotayuk/pull/6
@@ -69,7 +69,7 @@ F1–F7 tamam. Geriye yalnız aşağıdaki insan işleri kaldı.
   `git fetch && git tag v1.1 origin/main && git push origin v1.1`
 - [ ] İşverene v1.1'i ilet: BUG-03, BUG-05 ve CR-02 retest adımları `06_Validation/UAT_Report.pdf` Bölüm 3'te; test edilen commit'i yazsınlar
 - [ ] TC-N-05 için dört katılımcı daha; İ. H. Vardar ve M. Uğurlu onayları; işveren PDF'lerindeki imza alanları boş
-- [ ] BUG-05 ve CR-02 commit'leri için takım arkadaşı incelemesi
+- [ ] Takım arkadaşı: `dd60dcd` (radar hata yönetimi, PR #6 yorumu) ve CR-02 commit'ini (`b03172b`) inceleme
 - [ ] Şablonları doldur: Code_Review_Report, Change_Request ve Change_Request_CR-02 (geliştirici ekip satırı), Individual_Contributions; AI_Usage_Declaration'ı gözden geçirip onayla
 
 ## Teslim bilgileri
