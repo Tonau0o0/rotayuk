@@ -1,0 +1,169 @@
+import type { Metadata } from "next";
+import { Rating, StatusBadge } from "@/components/badges";
+import { VehicleSummary } from "@/components/listing-cards";
+import { PageHeader } from "@/components/page-header";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { cityLocation, type TurkishCity } from "@/lib/constants/cities";
+import { formatDateTime, formatTons } from "@/lib/format";
+import { CARGO_TYPE_LABELS, DELAY_REASON_LABELS } from "@/lib/labels";
+import type { ShipmentDto } from "@/server/dto";
+import { orNotFound } from "@/server/page-data";
+import { getShipment } from "@/server/services/shipment-service";
+import { requirePageUser } from "@/server/session";
+import { LiveTracking } from "./live-tracking";
+import { LocationSharing } from "./location-sharing";
+import { CancelForm, DelayForm, DeliverForm, ReviewForm, StartButton } from "./shipment-forms";
+
+export const metadata: Metadata = { title: "Sevkiyat" };
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{title}</CardTitle>
+      </CardHeader>
+      <CardContent>{children}</CardContent>
+    </Card>
+  );
+}
+
+function Summary({ shipment }: { shipment: ShipmentDto }) {
+  const { load, carrier, vehicle } = shipment;
+  const events = [
+    ["Eşleşme", shipment.matchedAt],
+    ["Yola çıkış", shipment.departedAt],
+    ["Teslim", shipment.deliveredAt],
+    ["İptal", shipment.cancelledAt],
+  ] as const;
+  return (
+    <Card>
+      <CardContent className="grid gap-3 text-sm sm:grid-cols-2">
+        <div>
+          Yük: <b>{CARGO_TYPE_LABELS[load.cargoType]}</b>, {formatTons(load.weightTons)}
+        </div>
+        <div>
+          Yükleme: <b>{formatDateTime(load.loadingAt)}</b>
+        </div>
+        <div className="flex items-center gap-2" data-testid="shipper">
+          Yük sahibi: <b>{load.shipper.name}</b> <Rating average={load.shipper.ratingAvg} count={load.shipper.ratingCount} />
+        </div>
+        <div className="flex items-center gap-2" data-testid="carrier">
+          Taşıyıcı: <b>{carrier.name}</b> <Rating average={carrier.ratingAvg} count={carrier.ratingCount} />
+        </div>
+        <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+          Araç: <b>{vehicle.plate}</b> <VehicleSummary vehicle={vehicle} />
+        </div>
+        <ul className="text-muted-foreground sm:col-span-2">
+          {events.map(([label, at]) => at && <li key={label}>{label}: {formatDateTime(at)}</li>)}
+          {shipment.cancelReason && <li>İptal gerekçesi: {shipment.cancelReason}</li>}
+        </ul>
+      </CardContent>
+    </Card>
+  );
+}
+
+function DelayList({ delays }: { delays: ShipmentDto["delays"] }) {
+  if (delays.length === 0) return null;
+  return (
+    <Section title="Gecikme bildirimleri">
+      <ul className="space-y-1 text-sm" data-testid="delays">
+        {delays.map((d) => (
+          <li key={d.id}>
+            <b>{DELAY_REASON_LABELS[d.reason]}</b> · yaklaşık {d.minutes} dk · {formatDateTime(d.createdAt)}
+          </li>
+        ))}
+      </ul>
+    </Section>
+  );
+}
+
+function ReviewList({ reviews }: { reviews: ShipmentDto["reviews"] }) {
+  return (
+    <ul className="space-y-2 text-sm" data-testid="reviews">
+      {reviews.map((r) => (
+        <li key={r.id}>
+          <b>{r.authorName}</b>: {r.rating}/5
+          {r.comment && <p className="whitespace-pre-wrap text-muted-foreground">{r.comment}</p>}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Yoldaki sevkiyatta taşıyıcının işlemleri (FR-09, FR-10, FR-12). */
+function CarrierActions({ shipment }: { shipment: ShipmentDto }) {
+  const { id, load } = shipment;
+  return (
+    <>
+      <Section title="Konum paylaşımı">
+        <LocationSharing shipmentId={id} originCity={load.originCity} destinationCity={load.destinationCity} />
+      </Section>
+      <Section title="Teslimatı onayla">
+        <DeliverForm shipmentId={id} />
+      </Section>
+      <Section title="Gecikme bildir">
+        <DelayForm shipmentId={id} />
+      </Section>
+    </>
+  );
+}
+
+/** Teslim kodu ve canlı takip yalnız yük sahibinin ekranındadır. */
+function ShipperPanel({ shipment }: { shipment: ShipmentDto }) {
+  const { id, load, status } = shipment;
+  return (
+    <>
+      <Section title="Teslim kodu">
+        <p className="font-mono text-3xl tracking-widest" data-testid="delivery-code">
+          {shipment.deliveryCode}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Yükü teslim aldığınızda bu kodu sürücüye söyleyin. Kod taşıyıcıya gösterilmez.
+        </p>
+      </Section>
+      {status === "YOLDA" && (
+        <Section title="Canlı takip">
+          <LiveTracking shipmentId={id} origin={cityLocation(load.originCity as TurkishCity)} destination={cityLocation(load.destinationCity as TurkishCity)} />
+        </Section>
+      )}
+    </>
+  );
+}
+
+export default async function ShipmentPage({ params }: PageProps<"/shipments/[id]">) {
+  const { id } = await params;
+  const user = await requirePageUser(undefined, `/shipments/${id}`);
+  const shipment = await orNotFound(getShipment(user, id));
+  const { status, load, carrier } = shipment;
+  const isCarrier = user.id === carrier.id;
+  const isShipper = user.id === load.shipper.id;
+  const isAdmin = user.role === "ADMIN";
+  const isMoving = status === "YOLDA";
+  const canReview = !isAdmin && status !== "ESLESTI" && status !== "IPTAL_EDILDI";
+
+  return (
+    <div className="mx-auto max-w-3xl space-y-4">
+      <PageHeader
+        title={`${load.originCity} → ${load.destinationCity}`}
+        description={`Sevkiyat · İlan no: #${load.listingNo}`}
+        actions={<StatusBadge status={status} />}
+      />
+      <Summary shipment={shipment} />
+      {isShipper && (status === "ESLESTI" || isMoving) && <ShipperPanel shipment={shipment} />}
+      {isCarrier && status === "ESLESTI" && <StartButton shipmentId={id} />}
+      {isCarrier && isMoving && <CarrierActions shipment={shipment} />}
+      <DelayList delays={shipment.delays} />
+      {canReview && (
+        <Section title="Değerlendirme">
+          <ReviewList reviews={shipment.reviews} />
+          <ReviewForm shipmentId={id} targetName={isCarrier ? load.shipper.name : carrier.name} />
+        </Section>
+      )}
+      {(status === "ESLESTI" || (isMoving && isAdmin)) && (
+        <Section title={isAdmin ? "Acil iptal" : "Sevkiyatı iptal et"}>
+          <CancelForm shipmentId={id} />
+        </Section>
+      )}
+    </div>
+  );
+}
