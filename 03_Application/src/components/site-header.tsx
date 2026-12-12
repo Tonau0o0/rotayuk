@@ -8,23 +8,17 @@ import { ROLE_LABELS } from "@/lib/labels";
 import { getCurrentUser } from "@/server/session";
 import { countUnread } from "@/server/services/notification-service";
 
-const NAV: Record<Role | "GUEST", { href: string; label: string }[]> = {
-  GUEST: [{ href: "/listings", label: "İlan Ara" }],
-  SHIPPER: [
-    { href: "/listings", label: "İlan Ara" },
-    { href: "/shipper/bookings", label: "Rezervasyonlarım" },
-  ],
-  CARRIER: [
-    { href: "/carrier/listings", label: "İlanlarım" },
-    { href: "/carrier/bookings", label: "Gelen Talepler" },
-    { href: "/carrier/vehicles", label: "Araçlarım" },
-    { href: "/carrier/profile", label: "Profilim" },
-    { href: "/listings", label: "Tüm İlanlar" },
-  ],
-  ADMIN: [
-    { href: "/admin", label: "Yönetim" },
-    { href: "/listings", label: "İlanlar" },
-  ],
+type NavLink = { href: string; label: string };
+const LOADS: NavLink = { href: "/loads", label: "Yük İlanları" };
+const TRUCKS: NavLink = { href: "/vehicle-listings", label: "Boş Araçlar" };
+const OFFERS: NavLink = { href: "/offers", label: "Teklifler" };
+const SHIPMENTS: NavLink = { href: "/shipments", label: "Sevkiyatlar" };
+
+const NAV: Record<Role | "GUEST", NavLink[]> = {
+  GUEST: [],
+  SHIPPER: [{ href: "/shipper/loads", label: "İlanlarım" }, TRUCKS, LOADS, OFFERS, SHIPMENTS],
+  CARRIER: [LOADS, { href: "/carrier/listings", label: "Araç İlanlarım" }, { href: "/carrier/vehicles", label: "Araçlarım" }, OFFERS, SHIPMENTS, { href: "/routes", label: "Akıllı Rota" }, TRUCKS],
+  ADMIN: [{ href: "/admin", label: "Yönetim" }, SHIPMENTS, LOADS, TRUCKS],
 };
 
 async function signOutAction() {
@@ -42,7 +36,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-4 px-4">
         <Link href="/" className="flex items-center gap-2 font-semibold">
           <TruckIcon className="size-5 text-primary" />
-          <span>BoşKapasite</span>
+          <span>RotaYük</span>
         </Link>
 
         <nav className="hidden items-center gap-1 md:flex">

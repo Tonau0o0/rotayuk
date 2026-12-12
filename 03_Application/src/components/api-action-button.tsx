@@ -8,10 +8,7 @@ import { apiFetch, errorMessage } from "@/lib/api-client";
 
 type ButtonProps = React.ComponentProps<typeof Button>;
 
-/**
- * Calls a JSON API endpoint, shows a toast and refreshes server components.
- * Optional native confirm() for destructive actions.
- */
+/** JSON API uç noktasını çağırır, sonucu bildirir ve sayfayı yeniler; `confirmText` verilirse önce onay ister. */
 export function ApiActionButton({
   url,
   method = "POST",
@@ -22,7 +19,7 @@ export function ApiActionButton({
   ...buttonProps
 }: Omit<ButtonProps, "onClick"> & {
   url: string;
-  method?: "POST" | "PATCH" | "DELETE";
+  method?: "POST" | "PATCH";
   body?: unknown;
   confirmText?: string;
   successText: string;

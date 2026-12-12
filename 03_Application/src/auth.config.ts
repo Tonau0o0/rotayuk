@@ -4,17 +4,18 @@ import { ROLES, type Role } from "@/lib/domain/types";
 /** Route prefix → roles allowed to open it. Checked in proxy AND again on the server. */
 export const PROTECTED_ROUTES: ReadonlyArray<{ prefix: string; roles: ReadonlyArray<Role> }> = [
   { prefix: "/carrier", roles: ["CARRIER"] },
+  { prefix: "/routes", roles: ["CARRIER"] },
   { prefix: "/shipper", roles: ["SHIPPER"] },
   { prefix: "/admin", roles: ["ADMIN"] },
-  { prefix: "/notifications", roles: ROLES },
+  ...["/loads", "/vehicle-listings", "/offers", "/shipments", "/notifications"].map((prefix) => ({ prefix, roles: ROLES })),
 ];
 
 export function homePathForRole(role: Role): string {
   switch (role) {
     case "CARRIER":
-      return "/carrier/listings";
+      return "/loads";
     case "SHIPPER":
-      return "/listings";
+      return "/shipper/loads";
     case "ADMIN":
       return "/admin";
   }
