@@ -7,7 +7,7 @@
 | **Kaynak** | İşveren: UAT ve varsayım kararları (`06_Validation/Employer_Feedback.pdf`) |
 | **Tarih / hedef sürüm** | 12.12.2026 / v1.1 |
 | **Öncelik** | P2 |
-| **Durum** | `cr/CR-01` dalında uygulandı (`b03172b`); **işveren retest'i ve birleştirme bekliyor** |
+| **Durum** | Uygulandı (`b03172b`) ve PR #6 ile `main`'e birleştirildi (`479e9c7`); **işveren retest'i bekleniyor** |
 
 ## 1. Gerekçe
 

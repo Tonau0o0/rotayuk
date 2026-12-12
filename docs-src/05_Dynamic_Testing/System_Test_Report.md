@@ -42,17 +42,17 @@ BUG-01, "kararsız test" olarak geçiştirilmek yerine araştırıldığı için
 
 ## 5. Yürütülmeyen testler
 
-**TC-N-05 (kullanılabilirlik, NFR-06):** 5 katılımcıdan 1'i tamamlandı (K1: 18, 23, 11 sn; 0 hata). Ölçüt en az 4/5 katılımcı istediği için sonuç verilemez; `Blocked` olarak kayıtlıdır. Form: `06_Validation/Usability_Form_Isveren.pdf`.
+**TC-N-05 (kullanılabilirlik, NFR-06):** 5 katılımcıdan 1'i tamamlandı (K1: 18, 23, 11 sn; 0 hata). Ölçüt en az 4/5 katılımcı istediği için sonuç verilemez; `Blocked` olarak kayıtlıdır. Form: `06_Validation/Usability_Form_Isveren.pdf`. v1.1 için oturum yapılmadı (`Not Run`).
 
 ## 6. v1.1 sonuçları
 
-Tüm Playwright testleri `107235b` üzerinde yeniden yürütüldü; CR-01 için TC-S-11, CR-02 için TC-S-12 eklendi, TC-S-07 BUG-05 için genişletildi. TC-N-01, N-02 ve N-06 `f9ff487` ölçümüdür.
+Bütün testler `main` üzerinde, `aeb0411` commit'inde tek turda yürütüldü: Playwright 26/26 geçti, k6, kalıcılık ve tekil OSRM ölçümleri aynı turda yapıldı. CR-01 için TC-S-11, CR-02 için TC-S-12 eklendi; TC-S-07 BUG-05 için genişletildi. Testler, çalışan uygulamadan ayrı bir PostgreSQL kümesinde koştu.
 
 <!-- @table results TC-S- v1.1 -->
 
 <!-- @table results TC-N- v1.1 -->
 
-**v1.0 ile performans karşılaştırması:** v1.1 koşusu sırasında bilgisayarda başka uygulamalar (oyun, tarayıcı, müzik) açıktı ve işlemci %99 yükteydi; sistem testleri de yaklaşık iki kat uzun sürdü. Bu yüzden p95 artışı (arama 45 → 122 ms, rota 118 → 177 ms) koda bağlanamaz ve iki sürüm doğrudan karşılaştırılamaz. Sonuç yalnız eşiklerin yük altında da karşılandığını gösterir. v1.1'de gerçek OSRM ölçümü tekrarlanmadı; rota sağlayıcısı değişmedi.
+**v1.0 ile performans karşılaştırması:** arama p95 45 → 47 ms ile hemen hemen aynı. Rota p95 118 → 173 ms'ye çıktı; nedeni araştırılmadı. Değer 3.000 ms sınırının çok altındadır. Koşu sırasında işlemci yükü ölçülemedi (yük sayacı değer döndürmedi), bu yüzden fark ne koda ne de ortama bağlanabilir.
 
 **BUG-04 (Low / P3), çözüldü:** puan formu puanlamadan sonra ve Yolda iken de görünüyordu; `0e5e4e3` ile düzeltildi, TC-S-09 artık denetliyor.
 

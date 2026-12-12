@@ -7,7 +7,7 @@
 | **Kaynak** | Geliştirici ekip, v1.0'da bilinen kısıt |
 | **Tarih / hedef sürüm** | 12.12.2026 / v1.1 |
 | **Öncelik** | P2 |
-| **Durum** | `cr/CR-01` dalında uygulandı; işverenden Halil Yaşar onayladı, **diğer onaylar ve birleştirme bekliyor** |
+| **Durum** | Uygulandı ve PR #6 ile `main`'e birleştirildi (`479e9c7`); işverenden Halil Yaşar onayladı, **diğer iki onay bekleniyor** |
 
 ## 1. Gerekçe
 

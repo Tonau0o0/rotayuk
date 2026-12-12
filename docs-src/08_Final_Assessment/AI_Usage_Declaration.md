@@ -6,8 +6,9 @@
 |---|---|---|
 | Claude (sohbet) | Gereksinimlerin analizi, çalışma planı, kök `CLAUDE.md` yönergesi | `CLAUDE.md` |
 | Claude Code | Uygulama kodu, testler, veri üreteçleri, CI, ölçüm betikleri, test koşularının yürütülmesi, belge taslakları, Issue kayıtları | `02_…`–`08_…` dizinleri |
+| Codex | Eray Selçuk ERNA'nın kod incelemesi | PR #1 ve PR #6 incelemeleri |
 
-Claude Code'un katkısı büyüktür: kodun, testlerin ve belgelerin çoğunu üretmiştir. Yapay zekâ katkılı commit'ler `Co-Authored-By: Claude` satırı taşır.
+İki üye farklı araç kullandı: kodu Claude Code ile üreten taraf incelemeyi yapmadı. Claude Code'un katkısı büyüktür: kodun, testlerin ve belgelerin çoğunu üretmiştir. Yapay zekâ katkılı commit'ler `Co-Authored-By: Claude` satırı taşır.
 
 ## 2. Prototip beyanı
 
@@ -22,9 +23,9 @@ Uygulama sıfırdan başlamamıştır. İsterler gelmeden önce geliştirilmiş 
 
 ## 4. Sınırlar
 
-- Kod ve testleri aynı araç yazmıştır; aynı yanlış anlama ikisine de yansımış olabilir. Bu riski insan kod incelemesi ve karşı grubun UAT'ı azaltır.
-- Kod incelemesini ekip arkadaşı GitHub'da yapmıştır. İnceleme yorumlarına verilen yanıtlar, düzeltmeler ve `Code_Review_Report` metni kullanıcının talimatıyla Claude Code tarafından hazırlanmıştır; raporun kontrol listesi, inceleme süresi ve onayı insanlara bırakılmıştır.
-- UAT'ı ve kullanılabilirlik ölçümünü işveren ekibi yürüttü; asıl raporları `06_Validation/*_Isveren.pdf` ve `Employer_Feedback.pdf` dosyalarıdır. Sonuçların özeti, geliştirici yanıtları, BUG-05 ve CR-02 Claude Code ile hazırlandı. Bireysel katkı beyanı **yapay zekâ tarafından doldurulmamıştır**.
+- Kod ve testleri aynı araç yazmıştır; aynı yanlış anlama ikisine de yansımış olabilir. Ekip arkadaşının kod incelemesi ve karşı grubun UAT'ı bu riski azaltır; ancak incelemede de yapay zekâ (Codex) kullanıldığı için risk tümüyle kalkmaz.
+- Kod incelemesini Eray Selçuk ERNA, Codex desteğiyle GitHub'da yapmıştır. İnceleme yorumlarına verilen yanıtlar, düzeltmeler ve `Code_Review_Report` metni kullanıcının talimatıyla Claude Code tarafından hazırlanmıştır; onay kararları GitHub'daki insan kayıtlarıdır, inceleme süresi kaydedilmemiştir.
+- UAT'ı ve kullanılabilirlik ölçümünü işveren ekibi yürüttü; asıl raporları `06_Validation/*_Isveren.pdf` ve `Employer_Feedback.pdf` dosyalarıdır. Sonuçların özeti, geliştirici yanıtları, BUG-05 ve CR-02 Claude Code ile hazırlandı. Bireysel katkı belgesi, ekibin verdiği bilgiler ve GitHub kayıtlarından Claude Code ile derlenmiştir; üyelerin onayı gerekir.
 - Konaklama ve radar noktaları sentetiktir; gerçek yer veya kişi bilgisi içermez.
 
 ## 5. Ekip onayı
@@ -33,5 +34,5 @@ Uygulama sıfırdan başlamamıştır. İsterler gelmeden önce geliştirilmiş 
 
 | Üye | Gözden geçirdiği bölümler | Tarih | İmza |
 |---|---|---|---|
-| Tunahan Karabulut | | | |
-| [EKİP ÜYESİ 2 – ad, no] | | | |
+| Tunahan Karabulut (2212721024) | | | |
+| Eray Selçuk ERNA (2212729006) | | | |

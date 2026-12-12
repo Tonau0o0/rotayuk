@@ -3,10 +3,10 @@
 | | |
 |---|---|
 | **Proje** | RotaYük – Akıllı Lojistik Platformu |
-| **Belge / sürüm** | Software Test Plan v1.2 |
+| **Belge / sürüm** | Software Test Plan v1.5 |
 | **Tarih** | 12.12.2026 |
 | **Ders** | Yazılım Doğrulama ve Geçerleme (2026–2027 Güz) – Doç. Dr. Serap ERGÜN |
-| **Hazırlayan** | Geliştirici + QA ekibi: Tunahan Karabulut, [EKİP ÜYESİ 2 – ad, no, GitHub] |
+| **Hazırlayan** | Geliştirici + QA ekibi: Tunahan Karabulut (2212721024, GitHub: Tonau0o0); Eray Selçuk ERNA (2212729006, GitHub: Foq-XIII) |
 | **Test tabanı** | `01_Requirements/SRS.pdf` v1.0 (bağlayıcı), `User_Stories.pdf`, `Use_Case_Specs.pdf`, `Project_Vision.pdf`, `Requirements_Review.pdf` |
 | **Depo** | github.com/Tonau0o0/rotayuk |
 
@@ -246,10 +246,12 @@ Kesin sürümler `README.md` ve test raporlarında verilecektir.
 
 | Rol | Kişi | Sorumluluk |
 |---|---|---|
-| Geliştirici, test otomasyonu | Tunahan Karabulut | Uygulama, unit/integration/system testleri, statik analiz, raporlar |
-| QA, kod inceleme | [EKİP ÜYESİ 2 – ad, no, GitHub] | PR incelemesi, UAT koordinasyonu, kullanılabilirlik oturumu, izlenebilirlik kontrolü |
+| Geliştirici, test otomasyonu | Tunahan Karabulut (2212721024, GitHub: Tonau0o0) | Uygulama, unit/integration/system testleri, statik analiz, raporlar |
+| QA, kod inceleme | Eray Selçuk ERNA (2212729006, GitHub: Foq-XIII) | PR incelemesi, UAT koordinasyonu, kullanılabilirlik oturumu, izlenebilirlik kontrolü |
 | UAT katılımcıları | Karşı grup | Kabul senaryolarının bağımsız yürütülmesi |
 | İşveren (PO) | İ. H. Vardar, M. Uğurlu, H. Yaşar | Varsayım soruları, değişiklik isteği onayı |
+
+Tablo planlanan rolleri gösterir; gerçekleşen iş dağılımı `Individual_Contributions.pdf` içindedir.
 
 Yapay zekâ aracı (Claude Code) kod, test ve doküman taslaklarının üretiminde kullanılır; kod incelemesi, UAT ve onaylar insanlar tarafından yapılır.
 
@@ -305,3 +307,4 @@ Hatalar GitHub Issues'ta ve `07_Defect_Management/Bug_Report.xlsx` içinde izlen
 | v1.2 | 12.12.2026 | CR-01 için TC-U-24, TC-I-16 ve TC-S-11 eklendi | Tunahan Karabulut |
 | v1.3 | 12.12.2026 | Kod incelemesi sonrası A-12 varsayımı eklendi; TC-S-09 adımları BUG-04 düzeltmesine göre güncellendi | Tunahan Karabulut |
 | v1.4 | 12.12.2026 | İşveren kararları varsayımlara işlendi (A-08, A-11 değişti); CR-02 için DT-5, TC-U-25, TC-I-17, TC-S-12; BUG-05 için TC-S-07 genişletildi | Tunahan Karabulut |
+| v1.5 | 12.12.2026 | Ekip bilgileri tamamlandı; test tasarımı değişmedi | Tunahan Karabulut |

@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Değişiklik** | BUG-01…BUG-05 düzeltmeleri, inceleme düzeltmeleri, CR-01 ve CR-02 |
-| **Karşılaştırma** | v1.0 (`166e17c`) → v1.1 (`107235b`); k6 ve kalıcılık ölçümleri `f9ff487` |
+| **Karşılaştırma** | v1.0 (`166e17c`) → v1.1 (`aeb0411`, `main`) |
 | **Ortam** | v1.0 ile aynı bilgisayar ve aynı araç sürümleri |
 | **Ham sonuçlar** | `05_Dynamic_Testing/results/v1.1/` |
 
@@ -36,13 +36,15 @@ Plan en az 5 etkilenen testin yeniden yürütülmesini gerektiriyordu. Otomasyon
 
 <!-- @table execution v1.1 -->
 
-## 6. Açık hatalar
+## 6. Son koşu ve açık hatalar
 
-Yukarıdaki koşulardan sonra elle testte BUG-04 (Low / P3) bulundu; `0e5e4e3` ile düzeltildi ve retest edildi (Bölüm 7). Bilinen açık hata yoktur.
+Bölüm 2–5 ve 8'deki tablolar, birleştirmelerden sonra `main` üzerinde (`aeb0411`) tek turda yapılan son koşudan üretilir: **432/432 unit + integration, 26/26 sistem testi geçti**; k6, kalıcılık, kapsam ve statik ölçüm aynı turda yenilendi. Bölüm 7–9 ayrıca her değişikliğin kendi "önce / sonra" kaydını verir.
+
+Bilinen açık hata yoktur.
 
 ## 7. İnceleme sonrası düzeltmeler
 
-PR #1 ve PR #6 incelemelerinden sonra `cr/CR-01` dalında yapılan değişiklikler. Her düzeltmeden sonra unit + integration testleri çalıştırıldı; son durumda (`0e5e4e3`) 411/411 unit + integration ve 24/24 sistem testi geçti. Ham sonuçlar: `05_Dynamic_Testing/results/v1.1-review/`. Performans (k6) ve kalıcılık testleri bu turda **yeniden çalıştırılmadı**; Bölüm 2–5'teki tablolar bu turdan sonraki son koşuya (`107235b`, Bölüm 8) göre güncellenmiştir.
+PR #1 ve PR #6 incelemelerinden sonra yapılan değişiklikler. Her düzeltmeden sonra unit + integration testleri çalıştırıldı. Ara koşunun ham çıktısı: `05_Dynamic_Testing/results/v1.1-review/`.
 
 | Değişen davranış | Commit | Yeni / güncellenen kontrol | Düzeltmeden önce | Sonra | Regresyon (yeniden koşulan) |
 |---|---|---|---|---|---|
@@ -55,7 +57,7 @@ Not: `62daeed` sonrasındaki ilk tam koşuda Vitest işlenmemiş bir hata bildir
 
 ## 8. UAT sonrası: BUG-05 ve CR-02
 
-Son tam koşu (`107235b`): **430/430 unit + integration, 26/26 sistem testi geçti**; lint, tip denetimi ve üretim derlemesi temiz. Ham sonuçlar: `05_Dynamic_Testing/results/v1.1/`.
+Bu bölümdeki tabloların sonuçları Bölüm 6'daki son koşuya aittir.
 
 ### 8.1 BUG-05 – onaylı radar bildirimi (UAT-04)
 
@@ -85,7 +87,7 @@ Test altyapısı değişikliği: entegrasyon testlerinin varsayılan aracı art�
 
 **İşveren retest'i (BUG-03, BUG-05, CR-02): Not Run.**
 
-**Koşu notu:** önceki tam koşuda (`b03172b`) 22/26 sistem testi geçti. Playwright çalışan süreci TC-S-08 başında çöktü (0xC0000409, v1.0'da da görülen Windows çökmesi); yeniden başlayan süreç test yardımcısının plaka sayacını sıfırladığı için üç test daha plaka çakışmasıyla kaldı. Yardımcı düzeltildi (`107235b`, uygulama kodu değişmedi) ve tüm testler yeniden koşuldu. Çökmenin nedeni bilinmiyor.
+**Koşu notu:** CR-02 sonrasındaki ilk tam koşuda (`b03172b`) 22/26 sistem testi geçti. Playwright çalışan süreci TC-S-08 başında çöktü (0xC0000409, v1.0'da da görülen Windows çökmesi); yeniden başlayan süreç test yardımcısının plaka sayacını sıfırladığı için üç test daha plaka çakışmasıyla kaldı. Yardımcı düzeltildi (uygulama kodu değişmedi); sonraki tam koşularda 26/26 geçti. Çökmenin nedeni bilinmiyor.
 
 ## 9. PR #6 ek incelemesi: radar hata yönetimi
 
@@ -95,9 +97,8 @@ BUG-05 düzeltmesi (`6cb5f4a`) yeni bir hata yolu açmıştı: harici radar serv
 |---|---|---|
 | TC-I-09: harici servis başarılı, topluluk sorgusu hatalı (yeni) | Fail (500) | Pass |
 | Radar ve rota sağlayıcı testleri (TC-I-09, TC-I-10, TC-I-13) | 19/20 | 20/20 |
-| Tüm unit + integration | – | 432/432 |
 | TC-S-06, TC-S-07 (BUG-05 senaryosu dahil) | – | 4/4 |
 
-Diğer sistem testleri, k6, kalıcılık, kapsam ve statik ölçüm bu değişiklikten sonra **yeniden çalıştırılmadı**; Execution_Log ve RTM `107235b` koşusuna aittir.
+Değişiklik, Bölüm 6'daki son koşuya dahildir.
 
 **Kalan sınır:** harici servis ve topluluk sorgusu aynı anda hata verirse rota yine 500 döner. Konaklama noktaları da aynı veritabanından okunduğu için genel bir veritabanı kesintisinde rota zaten üretilemez.

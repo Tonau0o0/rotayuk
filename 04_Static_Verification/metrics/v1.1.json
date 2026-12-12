@@ -1,17 +1,17 @@
 {
   "label": "v1.1",
-  "commit": "2b11b38",
-  "measuredAt": "2026-12-12T09:45:25.934Z",
+  "commit": "aeb0411",
+  "measuredAt": "2026-12-12T20:25:49.505Z",
   "loc": {
-    "files": 120,
-    "total": 5866,
-    "blank": 671,
-    "comment": 184,
-    "code": 5011
+    "files": 121,
+    "total": 5942,
+    "blank": 679,
+    "comment": 192,
+    "code": 5071
   },
   "cyclomatic": {
-    "functions": 480,
-    "average": 2.12,
+    "functions": 486,
+    "average": 2.13,
     "max": 10,
     "above10": 0,
     "top": [
@@ -36,7 +36,7 @@
         "value": 10
       },
       {
-        "location": "src/app/shipments/[id]/page.tsx:157",
+        "location": "src/app/shipments/[id]/page.tsx:174",
         "name": "Function 'visibleSections'",
         "value": 9
       },
@@ -56,13 +56,13 @@
         "value": 8
       },
       {
-        "location": "src/app/shipments/[id]/page.tsx:172",
-        "name": "Async function 'ShipmentPage'",
+        "location": "src/lib/api-client.ts:16",
+        "name": "Async function 'apiFetch'",
         "value": 8
       },
       {
-        "location": "src/lib/api-client.ts:16",
-        "name": "Async function 'apiFetch'",
+        "location": "src/lib/domain/compatibility.ts:34",
+        "name": "Function 'checkColdChain'",
         "value": 8
       }
     ]
@@ -83,7 +83,7 @@
   "duplication": {
     "clones": 2,
     "duplicatedLines": 17,
-    "percentage": 0.29627047751829905,
+    "percentage": 0.29244796146568036,
     "items": [
       {
         "first": "app\\loads\\[id]\\offer-form.tsx:1",

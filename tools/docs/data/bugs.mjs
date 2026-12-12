@@ -9,7 +9,7 @@ export const bugs = [
     expected: 'Oturum kapanır; /login sayfasına yönlenir, API 401 döner', actual: 'Oturum çerezi geri geliyor; /api/vehicles 200 dönüyor (betikle 20 denemenin 19\'u)',
     severity: 'High', priority: 'P1', evidence: '05_Dynamic_Testing/results/v1.0/system.json',
     cause: 'src/proxy.ts her istekte oturum çerezini yeniliyor; çıkıştan önce başlamış ön-yükleme yanıtları silinen çerezi geri yazıyor',
-    status: 'Resolved', fixCommit: '61d6379', fixed: 'v1.1', retest: 'Pass',
+    status: 'Closed', fixCommit: '61d6379', fixed: 'v1.1', retest: 'Pass',
   },
   {
     id: 'BUG-02', issue: `${repo}/issues/3`, req: 'BR-02, FR-02, FR-06', test: 'TC-I-15', title: 'Eşleşmiş aracın özellikleri değiştirilerek uyumluluk kuralı aşılabiliyor', found: 'v1.0', env: ENV,
@@ -17,7 +17,7 @@ export const bugs = [
     expected: 'Aktif sevkiyattaki aracın uyumluluğu bozan değişikliği 409 ile reddedilir', actual: 'Değişiklik 200, yola çıkış 200; sevkiyat 20 t yük ile 5 t tenteli araç gösteriyor',
     severity: 'High', priority: 'P2', evidence: '05_Dynamic_Testing/results/v1.0/vitest.json',
     cause: 'updateVehicle aktif sevkiyat denetimi yapmıyor; BR-02 yalnız teklif ve kabul anında çalışıyor',
-    status: 'Resolved', fixCommit: 'b345057', fixed: 'v1.1', retest: 'Pass',
+    status: 'Closed', fixCommit: 'b345057', fixed: 'v1.1', retest: 'Pass',
   },
   {
     id: 'BUG-03', issue: `${repo}/issues/4`, req: 'FR-05', test: 'TC-S-04', title: '"Filtreleri temizle" form alanlarını sıfırlamıyor', found: 'v1.0', env: ENV,
@@ -25,7 +25,7 @@ export const bugs = [
     expected: 'Liste ve form alanları birlikte sıfırlanır', actual: 'Liste sıfırlanıyor; çıkış ili ve min. puan seçimleri formda kalıyor',
     severity: 'Low', priority: 'P3', evidence: '05_Dynamic_Testing/results/v1.0/system.json',
     cause: 'Kontrolsüz <select> alanları istemci geçişinde yeni defaultValue değerini almıyor',
-    status: 'Resolved', fixCommit: 'c6b920b', fixed: 'v1.1', retest: 'Pass',
+    status: 'Closed', fixCommit: 'c6b920b', fixed: 'v1.1', retest: 'Pass',
   },
   {
     id: 'BUG-04', issue: `${repo}/issues/7`, req: 'FR-11, BR-05', test: 'TC-S-09', title: 'Puanlama formu gönderimden sonra ekranda kalıyor', found: 'v1.1', env: 'Windows 11, v1.1 (cr/CR-01) yerelde çalışırken elle test',

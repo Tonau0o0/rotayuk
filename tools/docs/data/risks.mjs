@@ -12,8 +12,8 @@ export const risks = [
   ['R-07', 'BR-02 denetiminin API üzerinden atlanması', 'Ürün', 'BR-02, FR-06', 2, 5, 'Denetim hem teklif oluşturmada hem kabulde sunucuda çalışır', 'TC-U-08, TC-U-09, TC-I-03, TC-S-05', 'Tunahan Karabulut'],
   ['R-08', 'Prototipten devralınan SRS dışı kodun kapsamı ve kaliteyi bozması', 'Proje', 'Tümü', 4, 3, 'SRS dışı modüllerin kaldırılması; başlangıç durumunun beyanı', 'Statik analiz, kapsam raporu', 'Tunahan Karabulut'],
   ['R-09', 'Performans ölçüm ortamının üretimden farklı olması', 'Test', 'NFR-01, NFR-02', 3, 3, 'next build + next start ile ölçüm; ortam özelliklerinin raporlanması', 'TC-N-01, TC-N-02', 'Tunahan Karabulut'],
-  ['R-10', 'UAT grubunun takvime yetişememesi', 'Proje', 'NFR-06, US-01..08', 4, 4, 'UAT senaryolarının ve kurulum adımlarının önceden hazırlanması; yapılmazsa Not Run ve kalan risk beyanı', 'TC-UAT-01..05, TC-N-05', '[EKİP ÜYESİ 2]'],
-  ['R-11', 'SRS belirsizlikleri', 'Gereksinim', 'FR-07, FR-08, FR-10, FR-11, BR-04', 4, 3, 'Varsayım tablosu (A-01..A-11); işverene açıklama soruları', 'Varsayım gözden geçirme', '[EKİP ÜYESİ 2]'],
+  ['R-10', 'UAT grubunun takvime yetişememesi', 'Proje', 'NFR-06, US-01..08', 4, 4, 'UAT senaryolarının ve kurulum adımlarının önceden hazırlanması; yapılmazsa Not Run ve kalan risk beyanı', 'TC-UAT-01..05, TC-N-05', 'Eray Selçuk ERNA'],
+  ['R-11', 'SRS belirsizlikleri', 'Gereksinim', 'FR-07, FR-08, FR-10, FR-11, BR-04', 4, 3, 'Varsayım tablosu (A-01..A-11); işverene açıklama soruları', 'Varsayım gözden geçirme', 'Eray Selçuk ERNA'],
   ['R-12', 'GPS/geolocation bulunmayan test ortamı', 'Test', 'FR-09, FR-08', 4, 2, 'Rota üzerinde ilerleyen simülasyon modu', 'TC-S-08, TC-N-04', 'Tunahan Karabulut'],
   ['R-13', 'Gizli bilgi sızıntısı (.env, parola, token)', 'Güvenlik', 'NFR-03', 2, 5, '.gitignore, .env.example, commit öncesi kontrol; yalnız sentetik veri', 'Depo taraması', 'Tunahan Karabulut'],
 ].map(([id, risk, category, req, p, i, mitigation, tests, owner]) => ({ id, risk, category, req, p, i, mitigation, tests, owner, status: STATUS[id] ?? 'Açık' }));

@@ -34,10 +34,16 @@
 
 ## 5. v1.1 sonuçları
 
-BUG-02 düzeltildi; CR-01 için TC-I-16, CR-02 için TC-I-17 eklendi; TC-I-07, I-08, I-09 ve I-15 genişletildi. Sonuçlar `107235b`, kapsam tablosu `f9ff487` koşusuna aittir.
+BUG-02 düzeltildi; CR-01 için TC-I-16, CR-02 için TC-I-17 eklendi; TC-I-07, I-08, I-09 ve I-15 genişletildi. Sonuçlar ve kapsam `aeb0411` koşusuna aittir: unit + integration 432/432 geçti.
 
 <!-- @table results TC-I- v1.1 -->
 
 ### Kapsam – v1.1
 
 <!-- @table codecov v1.1 -->
+
+## 6. Koşu notları
+
+- **12.12.2026 16:18 (yerel Windows koşusu):** tam koşuda `providers.test.ts` dosyasını çalıştıran süreç 0xC0000409 koduyla çöktü; 77 testin 71'i tamamlandı. Dosya 16:20'de tek başına çalıştırıldığında 18/18 geçti. Çökmenin nedeni belirlenemedi. Not ekip kaydına dayanır; ham çıktı depoda yoktur.
+- Aynı hata kodu Playwright sürecinde de görülmüştür (Sistem Test Raporu Bölüm 4, Regresyon Raporu Bölüm 8). Tekrar edebilir; bu durumda koşu tamamlanmış sayılmamalı ve yeniden başlatılmalıdır.
+- v1.1'in son ölçümünde (`aeb0411`) tam koşu ve kapsam koşusu çökme olmadan 432/432 geçti.

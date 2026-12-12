@@ -25,7 +25,7 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Statements</span>
-                <span class='fraction'>9/9</span>
+                <span class='fraction'>15/15</span>
             </div>
         
             
@@ -39,14 +39,14 @@
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Functions</span>
-                <span class='fraction'>4/4</span>
+                <span class='fraction'>5/5</span>
             </div>
         
             
             <div class='fl pad1y space-right2'>
                 <span class="strong">100% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>8/8</span>
+                <span class='fraction'>14/14</span>
             </div>
         
             
@@ -122,7 +122,18 @@
 <a name='L57'></a><a href='#L57'>57</a>
 <a name='L58'></a><a href='#L58'>58</a>
 <a name='L59'></a><a href='#L59'>59</a>
-<a name='L60'></a><a href='#L60'>60</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L60'></a><a href='#L60'>60</a>
+<a name='L61'></a><a href='#L61'>61</a>
+<a name='L62'></a><a href='#L62'>62</a>
+<a name='L63'></a><a href='#L63'>63</a>
+<a name='L64'></a><a href='#L64'>64</a>
+<a name='L65'></a><a href='#L65'>65</a>
+<a name='L66'></a><a href='#L66'>66</a>
+<a name='L67'></a><a href='#L67'>67</a>
+<a name='L68'></a><a href='#L68'>68</a>
+<a name='L69'></a><a href='#L69'>69</a>
+<a name='L70'></a><a href='#L70'>70</a>
+<a name='L71'></a><a href='#L71'>71</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -149,19 +160,15 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">15x</span>
-<span class="cline-any cline-yes">13x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">17x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">14x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -174,15 +181,30 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-yes">15x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-yes">15x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-yes">19x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">14x</span>
 <span class="cline-any cline-yes">14x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-yes">5x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span></td><td class="text"><pre class="prettyprint lang-js">import { z } from "zod";
-import { FALLBACK_RADAR_WARNING, type RadarMarker } from "@/lib/domain/radar";
+import { COMMUNITY_RADAR_WARNING, FALLBACK_RADAR_WARNING, type RadarMarker } from "@/lib/domain/radar";
 import { RADAR_TYPES } from "@/lib/domain/types";
 import { prisma } from "@/lib/db";
 import { fetchExternalJson } from "./external-fetch";
@@ -229,15 +251,26 @@ export interface ResolvedRadars {
   notice: string | null;
 }
 &nbsp;
+const logFailure = (provider: string, error: unknown) =&gt;
+  console.warn(`[radar] ${provider} kullanılamadı:`, error instanceof Error ? error.message : <span class="branch-1 cbranch-no" title="branch not covered" >error)</span>;
+&nbsp;
+/** Harici veri, yönetici onaylı topluluk noktalarıyla birleşir (BUG-05). Harici servis çökerse topluluk katmanı, topluluk katmanı çökerse harici veri kalır. */
 export async function resolveRadars(
-  primary: RadarProvider = new ExternalRadarProvider(process.env.RADAR_API_URL),
-  fallback: RadarProvider = new CommunityRadarProvider(),
+  external: RadarProvider = new ExternalRadarProvider(process.env.RADAR_API_URL),
+  community: RadarProvider = new CommunityRadarProvider(),
 ): Promise&lt;ResolvedRadars&gt; {
+  let radars: RadarMarker[];
   try {
-    return { radars: await primary.list(), source: "EXTERNAL", notice: null };
+    radars = await external.list();
   } catch (error) {
-    console.warn("[radar] Harici servis kullanılamadı:", error instanceof Error ? error.message : <span class="branch-1 cbranch-no" title="branch not covered" >error)</span>;
-    return { radars: await fallback.list(), source: "COMMUNITY", notice: FALLBACK_RADAR_WARNING };
+    logFailure("Harici servis", error);
+    return { radars: await community.list(), source: "COMMUNITY", notice: FALLBACK_RADAR_WARNING };
+  }
+  try {
+    return { radars: [...radars, ...(await community.list())], source: "EXTERNAL", notice: null };
+  } catch (error) {
+    logFailure("Topluluk katmanı", error);
+    return { radars, source: "EXTERNAL", notice: COMMUNITY_RADAR_WARNING };
   }
 }
 &nbsp;</pre></td></tr></table></pre>
@@ -247,7 +280,7 @@ export async function resolveRadars(
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2026-12-12T09:51:47.807Z
+                at 2026-12-12T20:30:27.555Z
             </div>
         <script src="../../../prettify.js"></script>
         <script>

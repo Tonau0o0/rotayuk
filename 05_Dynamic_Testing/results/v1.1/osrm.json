@@ -1,0 +1,37 @@
+[
+  {
+    "route": "Isparta → İstanbul",
+    "status": 200,
+    "source": "OSRM",
+    "km": 557,
+    "ms": 819
+  },
+  {
+    "route": "İstanbul → Kayseri",
+    "status": 200,
+    "source": "OSRM",
+    "km": 778,
+    "ms": 468
+  },
+  {
+    "route": "Antalya → Samsun",
+    "status": 200,
+    "source": "OSRM",
+    "km": 852,
+    "ms": 415
+  },
+  {
+    "route": "Ankara → Van",
+    "status": 200,
+    "source": "OSRM",
+    "km": 1241,
+    "ms": 535
+  },
+  {
+    "route": "İzmir → Erzincan",
+    "status": 200,
+    "source": "OSRM",
+    "km": 1399,
+    "ms": 584
+  }
+]

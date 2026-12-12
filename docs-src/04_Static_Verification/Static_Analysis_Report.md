@@ -15,7 +15,7 @@ Uygulamanın ilk tam hali ölçüldü (`once`), bulgular düzeltildi, aynı beti
 
 <!-- @table static once sonra v1.1 -->
 
-"Düzeltme sonrası" ölçümü v1.0'ın uygulama koduna karşılık gelir; v1.1 sütunu hata düzeltmeleri ve CR-01 sonrasıdır.
+"Düzeltme sonrası" ölçümü v1.0'ın uygulama koduna karşılık gelir. v1.1 sütunu `main` üzerinde (`aeb0411`) ölçüldü; hata düzeltmelerini, CR-01'i ve CR-02'yi içerir. Yeni kod kokusu, 10 eşiğini aşan fonksiyon veya bağımlılık açığı oluşmadı.
 
 ## 3. Bulgular ve düzeltmeler
 
@@ -47,6 +47,6 @@ Prisma üzerinden gelen `effect` paketinde üç yüksek önemde ReDoS bildirimi 
 
 ## 5. Değerlendirme
 
-Statik araçlar, dinamik testte bulunan üç hatanın (BUG-01…03) hiçbirini göstermedi. Bu beklenen bir sonuçtur: üçü de çalışma zamanındaki zamanlama, iş kuralı ve arayüz durumu hatalarıdır. Temiz statik ölçüm bu nedenle doğruluk kanıtı olarak yorumlanmamalıdır.
+Statik araçlar, dinamik testte ve incelemede bulunan beş hatanın (BUG-01…05) hiçbirini göstermedi. Bu beklenen bir sonuçtur: hepsi çalışma zamanındaki zamanlama, iş kuralı ve arayüz durumu hatalarıdır. Temiz statik ölçüm bu nedenle doğruluk kanıtı olarak yorumlanmamalıdır.
 
 Lint ve tip denetimi her push'ta CI'da çalışır (`.github/workflows/ci.yml`).

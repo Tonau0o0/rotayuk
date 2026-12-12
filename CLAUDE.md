@@ -6,7 +6,7 @@ Bu dosya, bu depoda çalışan Claude Code oturumunun **tek doğruluk kaynağıd
 
 - Ders: Yazılım Doğrulama ve Geçerleme (2026–2027 Güz), Doç. Dr. Serap ERGÜN. Final teslimi **12.12.2026**, sunum 17.12.2026.
 - Biz **geliştirici + QA ekibiyiz**. İsterler işveren ekibinden geldi: `01_Requirements/` (Project_Vision, SRS, User_Stories, Use_Case_Specs, Requirements_Review). **SRS v1.0 bağlayıcıdır**; çelişkide SRS > User Stories > Use Case.
-- Ekip: Tunahan Karabulut (GitHub: `Tonau0o0`) + `[EKİP ÜYESİ 2 – ad, no, GitHub]` (yer tutucu bırak).
+- Ekip: Tunahan Karabulut (2212721024, GitHub: `Tonau0o0`) ve Eray Selçuk ERNA (2212729006, GitHub: `Foq-XIII`).
 - Ders yönergesinin istediği her şey Bölüm 9'daki teslim listesindedir. Puanın çoğu **dokümanlardan ve kanıttan** gelir; çok ekran yapmak amaç değil.
 - Kullanıcı uyuyor. Onay bekleyerek durma; bu dosyadaki kararlarla ilerle. Karar vermen gereken yeni bir belirsizlikte en makul seçeneği seç, `DURUM.md`'ye ve STP'deki varsayımlar tablosuna yaz, devam et.
 

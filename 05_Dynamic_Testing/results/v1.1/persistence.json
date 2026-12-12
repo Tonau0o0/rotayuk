@@ -1,112 +1,112 @@
 {
-  "recordedAt": "2026-12-12T10:02:28.655Z",
+  "recordedAt": "2026-12-12T20:17:47.421Z",
   "ok": true,
-  "actual": "Uygulama ve PostgreSQL yeniden başlatıldı (başlangıç zamanı değişti); 12 tablo, 682 satırın içerik özeti aynı; API ilan toplamı 10 → 10",
+  "actual": "Uygulama ve PostgreSQL yeniden başlatıldı (başlangıç zamanı değişti); 12 tablo, 708 satırın içerik özeti aynı; API ilan toplamı 11 → 11",
   "before": {
-    "veritabaniBaslangici": "2026-12-12 12:38:02.834828+03",
-    "apiIlanToplami": 10,
+    "veritabaniBaslangici": "2026-12-12 23:12:13.948103+03",
+    "apiIlanToplami": 11,
     "tablolar": {
       "DelayReport": {
         "satir": 1,
-        "ozet": "81086ba2dc10a150f5e1e3bcbefe1384"
+        "ozet": "f61fddb46d1cc30d5b66cb9c62a4e84f"
       },
       "LoadListing": {
-        "satir": 23,
-        "ozet": "4ec644c4c7eb51bf417baf1429fbd98e"
+        "satir": 25,
+        "ozet": "97c95b0f1e9f5e674eb6cba5a1dc6549"
       },
       "LocationPing": {
         "satir": 3,
-        "ozet": "38fc989580aaf9282f7adf85f278a1a7"
+        "ozet": "18abb9d5ff4e4e47eb2108d844c139c5"
       },
       "Notification": {
-        "satir": 39,
-        "ozet": "fe1dde0672acb2385d7e74f7cb9c1c7a"
+        "satir": 51,
+        "ozet": "ee5c545967955227f8ab7b49438c73c5"
       },
       "Offer": {
-        "satir": 13,
-        "ozet": "10c2056c1d54b616a0512566e60f663f"
+        "satir": 15,
+        "ozet": "b454acfc0972e78f60de080f894dd082"
       },
       "RadarPoint": {
-        "satir": 61,
-        "ozet": "ac1f5ba4be6cc31ab2e5f749cff5a7e0"
+        "satir": 62,
+        "ozet": "f94a26d23e6de314904552f040d01e11"
       },
       "RestStop": {
         "satir": 500,
-        "ozet": "cb25b881992bb4f3af81faa584ce0a8f"
+        "ozet": "20b2a54dc603b5daa59a4f01073ba52a"
       },
       "Review": {
         "satir": 11,
-        "ozet": "2c99f9e9111784eb8369d9172581fd6c"
+        "ozet": "c584ccf1afa552f9f3ee1a6abe0490c9"
       },
       "Shipment": {
-        "satir": 13,
-        "ozet": "9e15e69d446f42e105ecab38c2f0a8e1"
+        "satir": 14,
+        "ozet": "aeea6b54420f15ed1be9653d1a00691b"
       },
       "User": {
         "satir": 8,
-        "ozet": "2712fa840678a241574c1e6ca0917b72"
+        "ozet": "d1fe5bb47667e4933f4c78ca8262c9d7"
       },
       "Vehicle": {
-        "satir": 6,
-        "ozet": "e4fc4dab06078f4dc156ad1ec06f834c"
+        "satir": 14,
+        "ozet": "c7e98f5fa166a7b229128ffaefc2dd0d"
       },
       "VehicleListing": {
         "satir": 4,
-        "ozet": "e7c52eb4ac6ed0986bf691e4fc4056db"
+        "ozet": "f86c427aaab9589583629571d8748cd2"
       }
     }
   },
   "after": {
-    "veritabaniBaslangici": "2026-12-12 13:02:21.187476+03",
-    "apiIlanToplami": 10,
+    "veritabaniBaslangici": "2026-12-12 23:17:44.461087+03",
+    "apiIlanToplami": 11,
     "tablolar": {
       "DelayReport": {
         "satir": 1,
-        "ozet": "81086ba2dc10a150f5e1e3bcbefe1384"
+        "ozet": "f61fddb46d1cc30d5b66cb9c62a4e84f"
       },
       "LoadListing": {
-        "satir": 23,
-        "ozet": "4ec644c4c7eb51bf417baf1429fbd98e"
+        "satir": 25,
+        "ozet": "97c95b0f1e9f5e674eb6cba5a1dc6549"
       },
       "LocationPing": {
         "satir": 3,
-        "ozet": "38fc989580aaf9282f7adf85f278a1a7"
+        "ozet": "18abb9d5ff4e4e47eb2108d844c139c5"
       },
       "Notification": {
-        "satir": 39,
-        "ozet": "fe1dde0672acb2385d7e74f7cb9c1c7a"
+        "satir": 51,
+        "ozet": "ee5c545967955227f8ab7b49438c73c5"
       },
       "Offer": {
-        "satir": 13,
-        "ozet": "10c2056c1d54b616a0512566e60f663f"
+        "satir": 15,
+        "ozet": "b454acfc0972e78f60de080f894dd082"
       },
       "RadarPoint": {
-        "satir": 61,
-        "ozet": "ac1f5ba4be6cc31ab2e5f749cff5a7e0"
+        "satir": 62,
+        "ozet": "f94a26d23e6de314904552f040d01e11"
       },
       "RestStop": {
         "satir": 500,
-        "ozet": "cb25b881992bb4f3af81faa584ce0a8f"
+        "ozet": "20b2a54dc603b5daa59a4f01073ba52a"
       },
       "Review": {
         "satir": 11,
-        "ozet": "2c99f9e9111784eb8369d9172581fd6c"
+        "ozet": "c584ccf1afa552f9f3ee1a6abe0490c9"
       },
       "Shipment": {
-        "satir": 13,
-        "ozet": "9e15e69d446f42e105ecab38c2f0a8e1"
+        "satir": 14,
+        "ozet": "aeea6b54420f15ed1be9653d1a00691b"
       },
       "User": {
         "satir": 8,
-        "ozet": "2712fa840678a241574c1e6ca0917b72"
+        "ozet": "d1fe5bb47667e4933f4c78ca8262c9d7"
       },
       "Vehicle": {
-        "satir": 6,
-        "ozet": "e4fc4dab06078f4dc156ad1ec06f834c"
+        "satir": 14,
+        "ozet": "c7e98f5fa166a7b229128ffaefc2dd0d"
       },
       "VehicleListing": {
         "satir": 4,
-        "ozet": "e7c52eb4ac6ed0986bf691e4fc4056db"
+        "ozet": "f86c427aaab9589583629571d8748cd2"
       }
     }
   }

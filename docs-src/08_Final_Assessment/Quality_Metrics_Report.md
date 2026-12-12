@@ -46,12 +46,12 @@ Her gereksinimin en az bir testi vardır (24/24, %100). Aşağıdaki sonuçlar y
 
 <!-- @table reqs v1.1 -->
 
-v1.0'da `Fail` olan gereksinimler: FR-01, FR-02, FR-05, NFR-03, BR-02.
+v1.0'da `Fail` olan gereksinimler: FR-01, FR-02, FR-05, FR-07, FR-08, NFR-03, BR-02 (UAT sonuçları dahil).
 
 ## 6. Yorum
 
 - v1.0'da ekibin bulduğu üç hatanın ikisi yüksek önemdeydi ve planlı testlerin dışında, beklenmedik bir sonucun araştırılması ve keşif testiyle bulundu. BUG-05'i ise işveren UAT'ta buldu: otomatik testler topluluk katmanını yalnız harici servis çökmüşken denetliyordu.
 - v1.0 hata yoğunluğu v1.0'da bulunan 4 hatayı (UAT'taki BUG-05 dahil), v1.1 değeri bunlara BUG-04'ü ekleyerek hesaplanır. İki değer bu yüzden doğrudan kalite karşılaştırması değildir.
-- **Açık hatalar (v1.1):** bilinen açık hata yok. Test sonuçları `107235b`, kapsam ve statik ölçümler ile k6 değerleri `f9ff487` koşusuna aittir; BUG-04, BUG-05 ve CR-02 kodunu içermez.
+- **Açık hatalar (v1.1):** bilinen açık hata yok. v1.1'in test, kapsam, performans ve statik değerlerinin tümü `aeb0411` commit'inde tek turda ölçüldü. BUG-01…03 kapatıldı; BUG-04 ve BUG-05 düzeltilip ekipçe doğrulandı, Issue'ları açık.
 - Hata sayısı **bulunan** hatalardır. İşveren v1.1'i henüz test etmediğinden gerçek sayı daha yüksek olabilir.
-- Performans değerleri tek bilgisayarda ölçülmüştür ve yalnız NFR eşiklerinin bu ortamda karşılandığını gösterir.
+- Performans değerleri tek bilgisayarda ölçülmüştür ve yalnız NFR eşiklerinin bu ortamda karşılandığını gösterir. v1.1'de rota p95 değeri 118 ms'den 173 ms'ye çıktı; nedeni araştırılmadı.
