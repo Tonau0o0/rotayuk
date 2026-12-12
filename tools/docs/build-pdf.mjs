@@ -7,6 +7,7 @@ import puppeteer from 'puppeteer-core';
 import { requirements, assumptions } from './data/requirements.mjs';
 import { risks } from './data/risks.mjs';
 import { testCases } from './data/testcases.mjs';
+import { reportTables } from './report-tables.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = path.join(root, 'docs-src');
@@ -34,8 +35,9 @@ const tables = {
     const e = executions.find((x) => x.id === t.id && x.version === version);
     return [t.id, t.req.join(', '), t.purpose, e?.actual ?? '–', e?.status ?? 'Not Run'];
   })),
+  ...reportTables({ root, md, executions, requirements }),
 };
-const expand = (text) => text.replace(/<!-- @table (\S+)(?: (\S+))?(?: (\S+))? -->/g, (_, n, a, b) => tables[n](a, b));
+const expand = (text) => text.replace(/<!-- @table (\S+)(?: (\S+))?(?: (\S+))?(?: (\S+))? -->/g, (_, n, a, b, c) => tables[n](a, b, c));
 
 const css = `
 @page { size: A4; margin: 18mm 15mm 18mm 15mm; }

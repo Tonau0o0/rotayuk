@@ -194,3 +194,31 @@ const f = (formula, result) => ({ formula, result });
   await wb.xlsx.writeFile(path.join(planDir, 'Traceability_Matrix.xlsx'));
 }
 console.log('XLSX üretildi:', { test: testCases.length, yürütme: executions.length, sürümler: versions });
+
+// ---------------------------------------------------------- Bug report
+{
+  const { bugs } = await import('./data/bugs.mjs');
+  const wb = newBook();
+  const ws = table(wb, 'Bug_Report', [
+    ['Bug ID', 9], ['Issue', 40], ['Gereksinim', 15], ['Test', 11], ['Başlık', 34], ['Tespit sürümü', 9], ['Ortam', 28], ['Yeniden üretim adımları', 44], ['Beklenen', 34], ['Gerçek', 38],
+    ['Severity', 10], ['Priority', 9], ['Sorumlu', 18], ['Durum', 12], ['Kanıt', 34], ['Kök neden', 40], ['Düzeltme commit\'i', 14], ['Düzeltilen sürüm', 11], ['Retest sonucu', 12],
+  ], bugs.map((b) => [b.id, { text: b.issue, hyperlink: b.issue }, b.req, b.test, b.title, b.found, b.env, b.steps, b.expected, b.actual, b.severity, b.priority,
+    'Tunahan Karabulut', b.status, b.evidence, b.cause, b.fixCommit || '–', b.fixed || '–', b.retest]));
+  const last = bugs.length + 1;
+  for (let r = 2; r <= last; r++) {
+    ws.getCell(`K${r}`).dataValidation = { type: 'list', formulae: ['"Critical,High,Medium,Low"'] };
+    ws.getCell(`L${r}`).dataValidation = { type: 'list', formulae: ['"P1,P2,P3,P4"'] };
+    ws.getCell(`N${r}`).dataValidation = { type: 'list', formulae: ['"New,Assigned,In Progress,Resolved,Retest,Closed,Reopened"'] };
+  }
+  statusColumn(ws, 'S', 2, last);
+  const open = (b) => b.status !== 'Closed';
+  table(wb, 'Özet', [['Severity', 14], ['Toplam', 10], ['Açık', 10], ['Kapalı', 10]], [
+    ...['Critical', 'High', 'Medium', 'Low'].map((s, i) => {
+      const r = i + 2, of = bugs.filter((b) => b.severity === s);
+      return [s, f(`COUNTIF(Bug_Report!$K$2:$K$${last},A${r})`, of.length), f(`B${r}-D${r}`, of.filter(open).length),
+        f(`COUNTIFS(Bug_Report!$K$2:$K$${last},A${r},Bug_Report!$N$2:$N$${last},"Closed")`, of.length - of.filter(open).length)];
+    }),
+    ['Toplam', f('SUM(B2:B5)', bugs.length), f('SUM(C2:C5)', bugs.filter(open).length), f('SUM(D2:D5)', bugs.filter((b) => !open(b)).length)],
+  ]);
+  await wb.xlsx.writeFile(path.join(root, '07_Defect_Management/Bug_Report.xlsx'));
+}
