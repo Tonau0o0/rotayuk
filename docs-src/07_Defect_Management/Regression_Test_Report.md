@@ -35,3 +35,7 @@ Plan en az 5 etkilenen testin yeniden yürütülmesini gerektiriyordu. Otomasyon
 ## 5. Tüm sonuçlar
 
 <!-- @table execution v1.1 -->
+
+## 6. Açık hatalar
+
+BUG-04 (Low / P3): puanlama formu gönderimden sonra ekranda kalıyor. Yukarıdaki koşulardan sonra elle testte bulundu; düzeltilmedi, retest `Not Run`.

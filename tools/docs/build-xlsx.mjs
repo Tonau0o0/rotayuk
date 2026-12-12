@@ -153,6 +153,7 @@ const f = (formula, result) => ({ formula, result });
 
 // ----------------------------------------------------------------- RTM
 {
+  const { bugs: known } = await import('./data/bugs.mjs'); // elle bulunan hatalar yürütme kaydında yer almaz
   const wb = newBook();
   const latest = (id) => executions.filter((e) => e.id === id).at(-1);
   const rows = requirements.map((r) => {
@@ -161,7 +162,7 @@ const f = (formula, result) => ({ formula, result });
     const c = Object.fromEntries(STATUSES.map((s) => [s, runs.filter((x) => x.status === s).length]));
     const result = c.Fail ? 'Fail' : c.Pass === runs.length ? 'Pass' : c.Pass ? 'Kısmi' : c.Blocked ? 'Blocked' : 'Not Run';
     const uniq = (xs) => [...new Set(xs.filter(Boolean))];
-    const bugs = uniq(executions.filter((e) => tests.some((t) => t.id === e.id)).map((e) => e.bug));
+    const bugs = uniq([...executions.filter((e) => tests.some((t) => t.id === e.id)).map((e) => e.bug), ...known.filter((x) => x.req.split(', ').includes(r.id)).map((x) => x.id)]).sort();
     const retests = executions.filter((e) => e.version !== 'v1.0' && tests.some((t) => t.id === e.id));
     return [r.id, r.type, r.priority, r.desc, r.story, r.uc, tests.map((t) => t.id).join(', '),
       uniq(tests.map((t) => t.level.split(' ')[0])).join(', '), uniq(runs.map((x) => x.version)).join(', '), result,

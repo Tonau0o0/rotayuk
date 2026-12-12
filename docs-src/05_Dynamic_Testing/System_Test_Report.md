@@ -53,3 +53,5 @@ Tüm otomatik sistem testleri yeniden yürütüldü; CR-01 için TC-S-11 eklendi
 <!-- @table results TC-N- v1.1 -->
 
 **v1.0 ile performans karşılaştırması:** v1.1 koşusu sırasında bilgisayarda başka uygulamalar (oyun, tarayıcı, müzik) açıktı ve işlemci %99 yükteydi; sistem testleri de yaklaşık iki kat uzun sürdü. Bu yüzden p95 artışı (arama 45 → 122 ms, rota 118 → 177 ms) koda bağlanamaz ve iki sürüm doğrudan karşılaştırılamaz. Sonuç yalnız eşiklerin yük altında da karşılandığını gösterir. v1.1'de gerçek OSRM ölçümü tekrarlanmadı; rota sağlayıcısı değişmedi.
+
+**Açık hatalar (v1.1):** BUG-04 (FR-11, BR-05; Low / P3): puanlama formu gönderimden sonra ekranda kalıyor. 12.12.2026'da elle testte bulundu; düzeltme ertelendi. TC-S-09 formun kaybolmasını denetlemediği için yukarıdaki `Pass` sonucu bu hatayı kapsamaz.

@@ -10,7 +10,7 @@
 
 **v1.1'de otomatik testlerin tümü geçiyor; ancak doğrulama ve geçerleme tamamlanmış değildir.** Bağımsız kod incelemesi, UAT ve kullanılabilirlik oturumu yapılmadı. Bu nedenle ürünün kullanıcı ihtiyacını karşıladığı henüz **geçerlenmemiştir**. Sürüm, bu üç etkinlik için hazırdır.
 
-v1.0 üç hata nedeniyle (ikisi yüksek önemde) STP çıkış kriterlerini karşılamıyordu; üçü de v1.1'de düzeltildi ve retest'ten geçti.
+v1.0 üç hata nedeniyle (ikisi yüksek önemde) STP çıkış kriterlerini karşılamıyordu; üçü de v1.1'de düzeltildi ve retest'ten geçti. v1.1'de elle testte bulunan düşük önemdeki BUG-04 **açıktır**; düzeltmesi ertelendi.
 
 ## 2. Yürütme özeti
 
@@ -27,7 +27,7 @@ v1.0 üç hata nedeniyle (ikisi yüksek önemde) STP çıkış kriterlerini kar�
 | Kriter | v1.0 | v1.1 |
 |---|---|---|
 | Tüm gereksinimler en az bir testle yürütüldü | Hayır: NFR-06 insan katılımcı bekliyor | Hayır: NFR-06 insan katılımcı bekliyor |
-| Açık kritik hata yok | Evet (2 yüksek, 1 düşük açık) | Evet (düzeltilmemiş hata yok) |
+| Açık kritik hata yok | Evet (2 yüksek, 1 düşük açık) | Evet (1 düşük açık: BUG-04) |
 | Yürütülen testlerin ≥ %95'i Pass | **Hayır** (Bölüm 2) | Evet (Bölüm 2) |
 | Statement ≥ %80, branch ≥ %70 | Evet, birleşik ölçümde | Evet, birleşik ölçümde |
 
@@ -38,6 +38,8 @@ v1.0 üç hata nedeniyle (ikisi yüksek önemde) STP çıkış kriterlerini kar�
 <!-- @table bugs -->
 
 Durum "Resolved": düzeltme `cr/CR-01` dalındadır ve retest geçmiştir; PR-2 birleştirilince kapanır.
+
+**Açık hatalar (v1.1):** BUG-04 (Low / P3): puanlama formu gönderimden sonra ekranda kalıyor. Mükerrer kayıt oluşmaz; sunucu ikinci puanı reddeder.
 
 ## 5. Kalan riskler
 

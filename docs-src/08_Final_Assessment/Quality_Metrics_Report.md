@@ -51,6 +51,7 @@ v1.0'da `Fail` olan gereksinimler: FR-01, FR-02, FR-05, NFR-03, BR-02.
 ## 6. Yorum
 
 - Üç hatanın ikisi yüksek önemdedir ve ikisi de planlı testlerin dışında, beklenmedik bir sonucun araştırılması ve keşif testiyle bulunmuştur. Yalnız planlı testlere bakılsaydı v1.0 olduğundan iyi görünecekti.
-- Hata yoğunluğu sürümler arasında aynı hata kümesini (v1.0'da bulunan 3 hata) gösterir; v1.1'de yeni hata bulunmadı.
+- v1.0 hata yoğunluğu v1.0'da bulunan 3 hatayı, v1.1 değeri bunlara v1.1'de elle testte bulunan BUG-04'ü ekleyerek hesaplanır. İki değer bu yüzden doğrudan kalite karşılaştırması değildir.
+- **Açık hatalar (v1.1):** BUG-04 (Low / P3), puanlama formu gönderimden sonra ekranda kalıyor; düzeltme ertelendi. TC-S-09 formun kaybolmasını denetlemediği için `Pass` sonucu bu hatayı kapsamaz.
 - Hata sayısı **bulunan** hatalardır. Bağımsız inceleme ve UAT henüz yapılmadığından gerçek sayı daha yüksek olabilir.
 - Performans değerleri tek bilgisayarda ölçülmüştür ve yalnız NFR eşiklerinin bu ortamda karşılandığını gösterir.

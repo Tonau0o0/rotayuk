@@ -27,4 +27,12 @@ export const bugs = [
     cause: 'Kontrolsüz <select> alanları istemci geçişinde yeni defaultValue değerini almıyor',
     status: 'Resolved', fixCommit: 'c6b920b', fixed: 'v1.1', retest: 'Pass',
   },
+  {
+    id: 'BUG-04', issue: `${repo}/issues/7`, req: 'FR-11, BR-05', test: 'TC-S-09', title: 'Puanlama formu gönderimden sonra ekranda kalıyor', found: 'v1.1', env: 'Windows 11, v1.1 (cr/CR-01) yerelde çalışırken elle test',
+    steps: '1) Sevkiyatı teslim et 2) Sevkiyat sayfasında puan ver ve "Puanla"ya bas',
+    expected: 'Başarı mesajından sonra form kaybolur, yalnız yorum görünür', actual: 'Form girilen puan ve yorumla ekranda kalıyor; sekme değiştirip dönünce ya da yenileyince kayboluyor. Tekrar "Puanla" sunucuda "zaten puanladınız" hatası veriyor; mükerrer kayıt yok',
+    severity: 'Low', priority: 'P3', evidence: 'Elle test, 12.12.2026 yaklaşık 16:26',
+    cause: 'Kod incelemesi: shipments/[id]/page.tsx formu yalnız rol ve duruma göre gösteriyor, daha önce puanlandığına bakmıyor (router.refresh çağrısı mevcut). Koda göre yenilemede form boş olarak görünmeli; bu gözlemle uyuşmuyor, retestte kontrol edilecek',
+    status: 'New', fixCommit: '', fixed: '', retest: 'Not Run',
+  },
 ];
