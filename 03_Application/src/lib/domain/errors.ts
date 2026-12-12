@@ -1,7 +1,6 @@
 /** Alan katmanının iş kuralı ihlalleri. API katmanı `code` değerini HTTP durumuna çevirir. */
 export type DomainErrorCode =
   | "INVALID_TRANSITION"
-  | "ACTOR_NOT_ALLOWED"
   | "INCOMPATIBLE"
   | "CANCEL_NOT_ALLOWED"
   | "INVALID_DELIVERY_CODE"
