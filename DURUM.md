@@ -34,7 +34,7 @@ _Son güncelleme: F7 sonu (12.12.2026). En güncel dal: `cr/CR-01` (v1.1). `main
 | BUG-01 (Issue #2, high) çıkıştan sonra oturum açık kalıyor | Düzeltildi (`61d6379`); TC-N-03 v1.0 **Fail** → v1.1 Pass. PR-2 birleşince kapanır |
 | BUG-02 (Issue #3, high) eşleşmiş araç değiştirilip BR-02 aşılabiliyor | Düzeltildi (`b345057`); TC-I-15 v1.0 **Fail** → v1.1 Pass. PR-2 birleşince kapanır |
 | BUG-03 (Issue #4, low) filtre temizle formu sıfırlamıyor | Düzeltildi (`c6b920b`); TC-S-04 v1.0 **Fail** → v1.1 Pass. PR-2 birleşince kapanır |
-| BUG-04 (Issue #7, low) puanlama formu gönderimden sonra ekranda kalıyor | **Açık**, düzeltme ertelendi (elle test, v1.1). Retest Not Run |
+| BUG-04 (Issue #7, low) puanlama formu gönderimden sonra ekranda kalıyor, yenilemede de boş olarak geri geliyor | **Açık**, düzeltme ertelendi (elle test, v1.1). Retest Not Run |
 
 Koşu notları (raporda aynen belirtilecek):
 - İlk system koşusu: 20/21 geçti. TC-S-08, Playwright çalışan süreci çöktüğü için (0xC0000409) yürütülemedi; tek başına 3/3 geçti, sonraki tam koşuda da geçti.

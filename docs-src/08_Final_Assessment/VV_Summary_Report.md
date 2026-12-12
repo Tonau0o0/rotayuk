@@ -39,7 +39,7 @@ v1.0 üç hata nedeniyle (ikisi yüksek önemde) STP çıkış kriterlerini kar�
 
 Durum "Resolved": düzeltme `cr/CR-01` dalındadır ve retest geçmiştir; PR-2 birleştirilince kapanır.
 
-**Açık hatalar (v1.1):** BUG-04 (Low / P3): puanlama formu gönderimden sonra ekranda kalıyor. Mükerrer kayıt oluşmaz; sunucu ikinci puanı reddeder.
+**Açık hatalar (v1.1):** BUG-04 (Low / P3): puanlama formu gönderimden sonra ekranda kalıyor ve sayfa yeniden yüklenince tekrar görünüyor. Mükerrer kayıt oluşmaz; sunucu ikinci puanı reddeder.
 
 ## 5. Kalan riskler
 
