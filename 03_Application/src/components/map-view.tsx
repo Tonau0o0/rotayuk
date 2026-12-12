@@ -33,7 +33,7 @@ export interface MapViewProps {
   focus: readonly LatLng[];
 }
 
-export default function MapView({ path = [], markers = [], vehicle, focus }: MapViewProps) {
+export default function MapView({ path = [], markers = [], vehicle, focus }: Readonly<MapViewProps>) {
   return (
     <div data-testid="map" className="h-[420px] overflow-hidden rounded-xl border">
       <MapContainer center={[39, 35]} zoom={6} className="isolate size-full">

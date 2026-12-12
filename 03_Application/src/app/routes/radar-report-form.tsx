@@ -10,7 +10,7 @@ import { RADAR_TYPE_LABELS } from "@/lib/labels";
 import { radarReportSchema } from "@/lib/validation/schemas";
 
 /** Topluluk bildirimi: yönetici doğrulayana kadar rotalarda gösterilmez. Koordinat boşsa aracın son konumu kullanılır. */
-export function RadarReportForm({ position }: { position: LatLng | null }) {
+export function RadarReportForm({ position }: Readonly<{ position: LatLng | null }>) {
   const { errors, formError, pending, onSubmit } = useApiForm({
     schema: radarReportSchema,
     url: "/api/radar-reports",

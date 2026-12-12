@@ -8,7 +8,7 @@ import { formatDate, formatDateTime, formatTons } from "@/lib/format";
 import { BODY_TYPE_LABELS, CARGO_TYPE_LABELS } from "@/lib/labels";
 import type { LoadDto, PublicVehicleDto, VehicleListingDto } from "@/server/dto";
 
-export function RouteTitle({ from, to }: { from: string; to: string }) {
+export function RouteTitle({ from, to }: Readonly<{ from: string; to: string }>) {
   return (
     <span className="inline-flex items-center gap-1.5 font-semibold">
       {from} <ArrowRightIcon className="size-4 text-muted-foreground" aria-label="→" /> {to}
@@ -23,7 +23,7 @@ interface Requirements {
   requiresAdr: boolean;
 }
 
-export function RequirementBadges({ load }: { load: Requirements }) {
+export function RequirementBadges({ load }: Readonly<{ load: Requirements }>) {
   return (
     <>
       {load.requiredBodyType && <Badge variant="secondary">{BODY_TYPE_LABELS[load.requiredBodyType]}</Badge>}
@@ -33,7 +33,7 @@ export function RequirementBadges({ load }: { load: Requirements }) {
   );
 }
 
-export function VehicleSummary({ vehicle }: { vehicle: PublicVehicleDto }) {
+export function VehicleSummary({ vehicle }: Readonly<{ vehicle: PublicVehicleDto }>) {
   return (
     <span className="inline-flex flex-wrap items-center gap-1.5">
       <Badge variant="secondary">{BODY_TYPE_LABELS[vehicle.bodyType]}</Badge>
@@ -48,7 +48,7 @@ export function VehicleSummary({ vehicle }: { vehicle: PublicVehicleDto }) {
   );
 }
 
-export function LoadCard({ load }: { load: LoadDto }) {
+export function LoadCard({ load }: Readonly<{ load: LoadDto }>) {
   return (
     <Card data-testid="load-card">
       <CardContent className="flex flex-wrap items-center justify-between gap-3">
@@ -73,7 +73,7 @@ export function LoadCard({ load }: { load: LoadDto }) {
   );
 }
 
-export function VehicleListingCard({ listing }: { listing: VehicleListingDto }) {
+export function VehicleListingCard({ listing }: Readonly<{ listing: VehicleListingDto }>) {
   return (
     <Card data-testid="vehicle-listing-card">
       <CardContent className="flex flex-wrap items-center justify-between gap-3">

@@ -13,7 +13,7 @@ import { RequestForm } from "./request-form";
 
 export const metadata: Metadata = { title: "Boş araç ilanı" };
 
-export default async function VehicleListingPage({ params }: PageProps<"/vehicle-listings/[id]">) {
+export default async function VehicleListingPage({ params }: Readonly<PageProps<"/vehicle-listings/[id]">>) {
   const { id } = await params;
   const user = await requirePageUser(undefined, `/vehicle-listings/${id}`);
   const listing = await orNotFound(getVehicleListing(id));

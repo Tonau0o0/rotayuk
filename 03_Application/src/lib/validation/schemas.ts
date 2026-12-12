@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { TURKISH_CITIES } from "@/lib/constants/cities";
-import { BODY_TYPES, CARGO_TYPES, DELAY_REASONS, LIMITS, RADAR_TYPES } from "@/lib/domain/types";
+import { BODY_TYPES, CARGO_TYPES, DELAY_REASONS, LIMITS, RADAR_TYPES, type BodyType } from "@/lib/domain/types";
 
 /**
  * Tüm dış girdilerin (API gövdesi, sorgu parametresi, form) Zod şemaları.
@@ -109,6 +109,12 @@ export type VehicleInput = z.infer<typeof vehicleSchema>;
 
 // --- Yük ilanı (FR-03) ----------------------------------------------------
 
+/** Özel şartın zorunlu kıldığı kasa tipi */
+function impliedBodyType(v: { requiresColdChain: boolean; requiresAdr: boolean }): BodyType | null {
+  if (v.requiresColdChain) return "FRIGORIFIK";
+  return v.requiresAdr ? "ADR" : null;
+}
+
 export const loadSchema = z
   .object({
     originCity: city,
@@ -129,22 +135,17 @@ export const loadSchema = z
     // A-05: tek kasa tipi iki şartı birden sağlayamaz.
     if (v.requiresColdChain && v.requiresAdr) issue("requiresAdr", "Soğuk zincir ve ADR şartı birlikte istenemez.");
     if (v.requiresColdChain && v.requiredTempC === undefined) issue("requiredTempC", "Soğuk zincir için sıcaklık girin.");
-    if (v.requiresColdChain && v.requiredBodyType && v.requiredBodyType !== "FRIGORIFIK") {
-      issue("requiredBodyType", "Soğuk zincir yalnızca Frigorifik kasa ile istenebilir.");
-    }
-    if (v.requiresAdr && v.requiredBodyType && v.requiredBodyType !== "ADR") {
-      issue("requiredBodyType", "ADR şartı yalnızca ADR kasa ile istenebilir.");
+    const implied = impliedBodyType(v);
+    if (implied && v.requiredBodyType && v.requiredBodyType !== implied) {
+      issue("requiredBodyType", v.requiresColdChain ? "Soğuk zincir yalnızca Frigorifik kasa ile istenebilir." : "ADR şartı yalnızca ADR kasa ile istenebilir.");
     }
   })
-  .transform((v) => {
-    const implied = v.requiresColdChain ? "FRIGORIFIK" : v.requiresAdr ? "ADR" : null;
-    return {
-      ...v,
-      requiredBodyType: v.requiredBodyType ?? implied,
-      requiredTempC: v.requiresColdChain ? (v.requiredTempC ?? null) : null,
-      notes: v.notes ?? null,
-    };
-  });
+  .transform((v) => ({
+    ...v,
+    requiredBodyType: v.requiredBodyType ?? impliedBodyType(v),
+    requiredTempC: v.requiresColdChain ? (v.requiredTempC ?? null) : null,
+    notes: v.notes ?? null,
+  }));
 export type LoadInput = z.infer<typeof loadSchema>;
 
 // --- Boş araç ilanı (FR-04) -----------------------------------------------

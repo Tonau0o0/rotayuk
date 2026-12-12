@@ -7,7 +7,7 @@ import { requirePageUser } from "@/server/session";
 
 export const metadata: Metadata = { title: "Boş araç ilanları" };
 
-export default async function VehicleListingsPage({ searchParams }: PageProps<"/vehicle-listings">) {
+export default async function VehicleListingsPage({ searchParams }: Readonly<PageProps<"/vehicle-listings">>) {
   await requirePageUser(undefined, "/vehicle-listings");
   const state = parseSearch(await searchParams);
   const result = state.filter ? await searchVehicleListings(state.filter) : null;

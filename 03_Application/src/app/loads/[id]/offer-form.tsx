@@ -11,7 +11,7 @@ import { BODY_TYPE_LABELS } from "@/lib/labels";
 import { offerSchema } from "@/lib/validation/schemas";
 import type { VehicleDto } from "@/server/dto";
 
-export function OfferForm({ loadId, vehicles }: { loadId: string; vehicles: VehicleDto[] }) {
+export function OfferForm({ loadId, vehicles }: Readonly<{ loadId: string; vehicles: VehicleDto[] }>) {
   const router = useRouter();
   const { errors, formError, pending, onSubmit } = useApiForm({
     schema: offerSchema,

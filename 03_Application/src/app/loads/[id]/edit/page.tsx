@@ -9,7 +9,7 @@ import { LoadForm } from "../../load-form";
 
 export const metadata: Metadata = { title: "Taslağı düzenle" };
 
-export default async function EditLoadPage({ params }: PageProps<"/loads/[id]/edit">) {
+export default async function EditLoadPage({ params }: Readonly<PageProps<"/loads/[id]/edit">>) {
   const user = await requirePageUser(["SHIPPER"]);
   const load = await orNotFound(getLoad(user, (await params).id));
   if (load.status !== "TASLAK") notFound();

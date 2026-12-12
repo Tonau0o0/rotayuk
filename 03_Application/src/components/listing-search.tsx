@@ -28,7 +28,7 @@ export function parseSearch(params: Record<string, string | string[] | undefined
 
 const RATINGS = [1, 2, 3, 4, 5].reduce<Record<string, string>>((all, n) => ({ ...all, [n]: `${n} ve üzeri` }), {});
 
-function FilterField({ id, label, children }: { id: string; label: string; children: ReactNode }) {
+function FilterField({ id, label, children }: Readonly<{ id: string; label: string; children: ReactNode }>) {
   return (
     <div className="grid gap-1.5">
       <Label htmlFor={id}>{label}</Label>
@@ -37,7 +37,7 @@ function FilterField({ id, label, children }: { id: string; label: string; child
   );
 }
 
-function FilterForm({ action, raw }: { action: string; raw: RawFilter }) {
+function FilterForm({ action, raw }: Readonly<{ action: string; raw: RawFilter }>) {
   return (
     <Card>
       <CardContent>
@@ -88,7 +88,7 @@ function FilterForm({ action, raw }: { action: string; raw: RawFilter }) {
   );
 }
 
-function Pagination({ action, raw, page }: { action: string; raw: RawFilter; page: Page<unknown> }) {
+function Pagination({ action, raw, page }: Readonly<{ action: string; raw: RawFilter; page: Page<unknown> }>) {
   if (page.pageCount <= 1) return null;
   const href = (n: number) => `${action}?${new URLSearchParams({ ...raw, page: String(n) })}`;
   return (
@@ -109,7 +109,7 @@ interface ListingSearchProps<T extends { id: string }> {
   renderItem: (item: T) => ReactNode;
 }
 
-export function ListingSearch<T extends { id: string }>({ action, state, result, renderItem }: ListingSearchProps<T>) {
+export function ListingSearch<T extends { id: string }>({ action, state, result, renderItem }: Readonly<ListingSearchProps<T>>) {
   return (
     <div className="space-y-4">
       <FilterForm action={action} raw={state.raw} />

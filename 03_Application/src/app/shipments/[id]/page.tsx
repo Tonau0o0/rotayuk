@@ -4,6 +4,7 @@ import { VehicleSummary } from "@/components/listing-cards";
 import { PageHeader } from "@/components/page-header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { cityLocation, type TurkishCity } from "@/lib/constants/cities";
+import type { Role } from "@/lib/domain/types";
 import { formatDateTime, formatTons } from "@/lib/format";
 import { CARGO_TYPE_LABELS, DELAY_REASON_LABELS } from "@/lib/labels";
 import type { ShipmentDto } from "@/server/dto";
@@ -16,7 +17,7 @@ import { CancelForm, DelayForm, DeliverForm, ReviewForm, StartButton } from "./s
 
 export const metadata: Metadata = { title: "Sevkiyat" };
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({ title, children }: Readonly<{ title: string; children: React.ReactNode }>) {
   return (
     <Card>
       <CardHeader>
@@ -27,7 +28,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   );
 }
 
-function Summary({ shipment }: { shipment: ShipmentDto }) {
+function Summary({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
   const { load, carrier, vehicle } = shipment;
   const events = [
     ["Eşleşme", shipment.matchedAt],
@@ -62,7 +63,7 @@ function Summary({ shipment }: { shipment: ShipmentDto }) {
   );
 }
 
-function DelayList({ delays }: { delays: ShipmentDto["delays"] }) {
+function DelayList({ delays }: Readonly<{ delays: ShipmentDto["delays"] }>) {
   if (delays.length === 0) return null;
   return (
     <Section title="Gecikme bildirimleri">
@@ -77,7 +78,7 @@ function DelayList({ delays }: { delays: ShipmentDto["delays"] }) {
   );
 }
 
-function ReviewList({ reviews }: { reviews: ShipmentDto["reviews"] }) {
+function ReviewList({ reviews }: Readonly<{ reviews: ShipmentDto["reviews"] }>) {
   return (
     <ul className="space-y-2 text-sm" data-testid="reviews">
       {reviews.map((r) => (
@@ -91,7 +92,7 @@ function ReviewList({ reviews }: { reviews: ShipmentDto["reviews"] }) {
 }
 
 /** Yoldaki sevkiyatta taşıyıcının işlemleri (FR-09, FR-10, FR-12). */
-function CarrierActions({ shipment }: { shipment: ShipmentDto }) {
+function CarrierActions({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
   const { id, load } = shipment;
   return (
     <>
@@ -109,7 +110,7 @@ function CarrierActions({ shipment }: { shipment: ShipmentDto }) {
 }
 
 /** Teslim kodu ve canlı takip yalnız yük sahibinin ekranındadır. */
-function ShipperPanel({ shipment }: { shipment: ShipmentDto }) {
+function ShipperPanel({ shipment }: Readonly<{ shipment: ShipmentDto }>) {
   const { id, load, status } = shipment;
   return (
     <>
@@ -130,16 +131,28 @@ function ShipperPanel({ shipment }: { shipment: ShipmentDto }) {
   );
 }
 
-export default async function ShipmentPage({ params }: PageProps<"/shipments/[id]">) {
+/** Ekranda hangi işlemlerin sunulacağı; asıl yetki denetimi API'dedir. */
+function visibleSections({ status, load, carrier }: ShipmentDto, user: { id: string; role: Role }) {
+  const isAdmin = user.role === "ADMIN";
+  const isCarrier = user.id === carrier.id;
+  const isActive = status === "ESLESTI" || status === "YOLDA";
+  return {
+    isAdmin,
+    isCarrier,
+    shipperPanel: user.id === load.shipper.id && isActive,
+    start: isCarrier && status === "ESLESTI",
+    carrierActions: isCarrier && status === "YOLDA",
+    review: !isAdmin && status !== "ESLESTI" && status !== "IPTAL_EDILDI",
+    cancel: status === "ESLESTI" || (isAdmin && status === "YOLDA"),
+  };
+}
+
+export default async function ShipmentPage({ params }: Readonly<PageProps<"/shipments/[id]">>) {
   const { id } = await params;
   const user = await requirePageUser(undefined, `/shipments/${id}`);
   const shipment = await orNotFound(getShipment(user, id));
   const { status, load, carrier } = shipment;
-  const isCarrier = user.id === carrier.id;
-  const isShipper = user.id === load.shipper.id;
-  const isAdmin = user.role === "ADMIN";
-  const isMoving = status === "YOLDA";
-  const canReview = !isAdmin && status !== "ESLESTI" && status !== "IPTAL_EDILDI";
+  const show = visibleSections(shipment, user);
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -149,18 +162,18 @@ export default async function ShipmentPage({ params }: PageProps<"/shipments/[id
         actions={<StatusBadge status={status} />}
       />
       <Summary shipment={shipment} />
-      {isShipper && (status === "ESLESTI" || isMoving) && <ShipperPanel shipment={shipment} />}
-      {isCarrier && status === "ESLESTI" && <StartButton shipmentId={id} />}
-      {isCarrier && isMoving && <CarrierActions shipment={shipment} />}
+      {show.shipperPanel && <ShipperPanel shipment={shipment} />}
+      {show.start && <StartButton shipmentId={id} />}
+      {show.carrierActions && <CarrierActions shipment={shipment} />}
       <DelayList delays={shipment.delays} />
-      {canReview && (
+      {show.review && (
         <Section title="Değerlendirme">
           <ReviewList reviews={shipment.reviews} />
-          <ReviewForm shipmentId={id} targetName={isCarrier ? load.shipper.name : carrier.name} />
+          <ReviewForm shipmentId={id} targetName={show.isCarrier ? load.shipper.name : carrier.name} />
         </Section>
       )}
-      {(status === "ESLESTI" || (isMoving && isAdmin)) && (
-        <Section title={isAdmin ? "Acil iptal" : "Sevkiyatı iptal et"}>
+      {show.cancel && (
+        <Section title={show.isAdmin ? "Acil iptal" : "Sevkiyatı iptal et"}>
           <CancelForm shipmentId={id} />
         </Section>
       )}

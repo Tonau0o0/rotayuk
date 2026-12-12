@@ -16,7 +16,7 @@ interface Props {
 }
 
 /** Yük sahibinin takip ekranı: 30 sn'de bir sorgular, erişim kapanınca durur (NFR-04). */
-export function LiveTracking({ shipmentId, origin, destination }: Props) {
+export function LiveTracking({ shipmentId, origin, destination }: Readonly<Props>) {
   const router = useRouter();
   const [location, setLocation] = useState<LocationDto | null>(null);
   const [stopped, setStopped] = useState(false);

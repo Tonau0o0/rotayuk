@@ -10,7 +10,7 @@ import { VehicleForm } from "./vehicle-form";
 
 export const metadata: Metadata = { title: "Araçlarım" };
 
-export default async function VehiclesPage({ searchParams }: PageProps<"/carrier/vehicles">) {
+export default async function VehiclesPage({ searchParams }: Readonly<PageProps<"/carrier/vehicles">>) {
   const user = await requirePageUser(["CARRIER"], "/carrier/vehicles");
   const [vehicles, { edit }] = await Promise.all([listVehicles(user.id), searchParams]);
   const editing = vehicles.find((v) => v.id === edit);

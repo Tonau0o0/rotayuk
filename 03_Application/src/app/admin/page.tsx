@@ -15,7 +15,7 @@ export const metadata: Metadata = { title: "Yönetim" };
 
 type Overview = Awaited<ReturnType<typeof getAdminOverview>>;
 
-function DecisionButtons({ url, current }: { url: string; current?: string }) {
+function DecisionButtons({ url, current }: Readonly<{ url: string; current?: string }>) {
   return (
     <div className="flex gap-1">
       {current !== "VERIFIED" && (
@@ -32,7 +32,7 @@ function DecisionButtons({ url, current }: { url: string; current?: string }) {
   );
 }
 
-function AdminTable({ title, columns, children }: { title: string; columns: string[]; children: React.ReactNode }) {
+function AdminTable({ title, columns, children }: Readonly<{ title: string; columns: string[]; children: React.ReactNode }>) {
   return (
     <Card>
       <CardHeader>
@@ -54,7 +54,7 @@ function AdminTable({ title, columns, children }: { title: string; columns: stri
   );
 }
 
-function VehicleRow({ vehicle: v }: { vehicle: Overview["vehicles"][number] }) {
+function VehicleRow({ vehicle: v }: Readonly<{ vehicle: Overview["vehicles"][number] }>) {
   return (
     <TableRow data-testid="admin-vehicle">
       <TableCell className="font-medium">{v.plate}</TableCell>
@@ -73,7 +73,7 @@ function VehicleRow({ vehicle: v }: { vehicle: Overview["vehicles"][number] }) {
   );
 }
 
-function UserRow({ user: u, isSelf }: { user: Overview["users"][number]; isSelf: boolean }) {
+function UserRow({ user: u, isSelf }: Readonly<{ user: Overview["users"][number]; isSelf: boolean }>) {
   return (
     <TableRow>
       <TableCell className="font-medium">{u.name}</TableCell>

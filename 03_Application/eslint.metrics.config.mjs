@@ -2,7 +2,7 @@
 import sonarjs from "eslint-plugin-sonarjs";
 import tseslint from "typescript-eslint";
 
-export default [
+const metricsConfig = [
   { ignores: ["src/generated/**", "src/components/ui/**", "**/*.d.ts"] },
   { linterOptions: { reportUnusedDisableDirectives: "off" } },
   {
@@ -20,3 +20,5 @@ export default [
     },
   },
 ];
+
+export default metricsConfig;

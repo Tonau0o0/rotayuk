@@ -13,7 +13,7 @@ import { vehicleListingSchema } from "@/lib/validation/schemas";
 import type { VehicleDto, VehicleListingDto } from "@/server/dto";
 
 /** FR-04: kasa tipi, tonaj ve soğutma bilgisi seçilen araçtan gelir. */
-export function VehicleListingForm({ vehicles }: { vehicles: VehicleDto[] }) {
+export function VehicleListingForm({ vehicles }: Readonly<{ vehicles: VehicleDto[] }>) {
   const router = useRouter();
   const { errors, formError, pending, onSubmit } = useApiForm<VehicleListingDto>({
     schema: vehicleListingSchema,

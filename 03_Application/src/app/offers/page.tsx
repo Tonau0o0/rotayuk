@@ -16,7 +16,7 @@ export const metadata: Metadata = { title: "Teklifler ve talepler" };
 
 type OfferItem = Awaited<ReturnType<typeof listOffers>>[number];
 
-function OfferActions({ offer }: { offer: OfferItem }) {
+function OfferActions({ offer }: Readonly<{ offer: OfferItem }>) {
   if (offer.shipmentId) {
     return (
       <Button asChild size="sm">
@@ -45,7 +45,7 @@ function OfferActions({ offer }: { offer: OfferItem }) {
   );
 }
 
-function OfferCard({ offer, viewerId }: { offer: OfferItem; viewerId: string }) {
+function OfferCard({ offer, viewerId }: Readonly<{ offer: OfferItem; viewerId: string }>) {
   const other = offer.carrier.id === viewerId ? offer.shipper : offer.carrier;
   return (
     <Card data-testid="offer-card">

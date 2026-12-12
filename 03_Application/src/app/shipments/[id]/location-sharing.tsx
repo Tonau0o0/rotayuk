@@ -45,7 +45,7 @@ interface Props {
 }
 
 /** Sürücü ekranı: paylaşım açıkken konumu 30 sn'de bir gönderir; sevkiyat yolda değilse kendiliğinden durur. */
-export function LocationSharing({ shipmentId, originCity, destinationCity }: Props) {
+export function LocationSharing({ shipmentId, originCity, destinationCity }: Readonly<Props>) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>("off");
   const [message, setMessage] = useState(OFF_MESSAGE);

@@ -5,6 +5,7 @@ import type { ZodType } from "zod";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Label } from "@/components/ui/label";
 import { apiFetch, errorFields, errorMessage } from "@/lib/api-client";
+import { fieldErrors } from "@/lib/validation/issues";
 
 type FieldErrors = Record<string, string[]>;
 
@@ -27,9 +28,7 @@ export function useApiForm<T = unknown, B = unknown>({ schema, url, method = "PO
     const body = toBody(form);
     const parsed = schema.safeParse(body);
     if (!parsed.success) {
-      const next: FieldErrors = {};
-      for (const issue of parsed.error.issues) (next[issue.path.join(".") || "_"] ??= []).push(issue.message);
-      setErrors(next);
+      setErrors(fieldErrors(parsed.error));
       setFormError("Lütfen işaretli alanları düzeltin.");
       return;
     }
@@ -46,16 +45,15 @@ export function useApiForm<T = unknown, B = unknown>({ schema, url, method = "PO
     }
   }
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = (event: React.SubmitEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const submitter = (event.nativeEvent as SubmitEvent).submitter;
-    void submit(new FormData(event.currentTarget, submitter));
+    void submit(new FormData(event.currentTarget, event.nativeEvent.submitter));
   };
 
   return { errors, formError, pending, onSubmit };
 }
 
-export function FormError({ message }: { message: string | null }) {
+export function FormError({ message }: Readonly<{ message: string | null }>) {
   if (!message) return null;
   return (
     <Alert variant="destructive">
@@ -73,7 +71,7 @@ interface FieldProps {
   children: ReactNode;
 }
 
-export function Field({ id, label, errors, hint, children }: FieldProps) {
+export function Field({ id, label, errors, hint, children }: Readonly<FieldProps>) {
   return (
     <div className="grid content-start gap-1.5">
       <Label htmlFor={id}>{label}</Label>

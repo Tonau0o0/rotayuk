@@ -15,7 +15,7 @@ const STATUS_COLORS: Record<ShipmentStatus, string> = {
   IPTAL_EDILDI: "bg-red-100 text-red-900",
 };
 
-export function StatusBadge({ status }: { status: ShipmentStatus }) {
+export function StatusBadge({ status }: Readonly<{ status: ShipmentStatus }>) {
   return (
     <Badge data-testid="status" className={STATUS_COLORS[status]}>
       {SHIPMENT_STATUS_LABELS[status]}
@@ -30,11 +30,11 @@ const VERIFICATION_COLORS: Record<VerificationStatus, string> = {
 };
 
 /** A-08: doğrulanmamış araçlar kullanılabilir ama rozetle işaretlenir. */
-export function VerificationBadge({ status }: { status: VerificationStatus }) {
+export function VerificationBadge({ status }: Readonly<{ status: VerificationStatus }>) {
   return <Badge className={VERIFICATION_COLORS[status]}>{VERIFICATION_LABELS[status]}</Badge>;
 }
 
-export function Rating({ average, count }: { average: number; count: number }) {
+export function Rating({ average, count }: Readonly<{ average: number; count: number }>) {
   if (count === 0) return <span className="text-xs text-muted-foreground">Henüz puan yok</span>;
   return (
     <span className="inline-flex items-center gap-1 text-xs" aria-label={`Ortalama puan ${formatNumber(average)}`}>

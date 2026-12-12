@@ -11,7 +11,7 @@ import { offerSchema } from "@/lib/validation/schemas";
 import type { LoadDto } from "@/server/dto";
 
 /** UC-02 A1: yük sahibi, açık yük ilanlarından biriyle boş araca talep gönderir. */
-export function RequestForm({ vehicleListingId, loads }: { vehicleListingId: string; loads: LoadDto[] }) {
+export function RequestForm({ vehicleListingId, loads }: Readonly<{ vehicleListingId: string; loads: LoadDto[] }>) {
   const router = useRouter();
   const { errors, formError, pending, onSubmit } = useApiForm({
     schema: offerSchema,

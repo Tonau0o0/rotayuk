@@ -13,7 +13,7 @@ const ROLE_OPTIONS = [
   { value: "CARRIER", title: "Taşıyıcıyım", text: "Aracımla yük taşımak istiyorum." },
 ] as const;
 
-export function RegisterForm({ defaultRole }: { defaultRole?: RegisterInput["role"] }) {
+export function RegisterForm({ defaultRole }: Readonly<{ defaultRole?: RegisterInput["role"] }>) {
   const router = useRouter();
   const { errors, formError, pending, onSubmit } = useApiForm<unknown, RegisterInput>({
     schema: registerSchema,

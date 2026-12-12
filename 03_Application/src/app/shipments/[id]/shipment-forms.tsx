@@ -23,7 +23,7 @@ function useRefreshWith(message: string) {
   };
 }
 
-export function StartButton({ shipmentId }: ShipmentProps) {
+export function StartButton({ shipmentId }: Readonly<ShipmentProps>) {
   return (
     <ApiActionButton
       size="lg"
@@ -37,7 +37,7 @@ export function StartButton({ shipmentId }: ShipmentProps) {
 }
 
 /** FR-10 */
-export function DeliverForm({ shipmentId }: ShipmentProps) {
+export function DeliverForm({ shipmentId }: Readonly<ShipmentProps>) {
   const onSuccess = useRefreshWith("Teslimat onaylandı.");
   const { errors, formError, pending, onSubmit } = useApiForm({
     schema: deliverSchema,
@@ -59,7 +59,7 @@ export function DeliverForm({ shipmentId }: ShipmentProps) {
 }
 
 /** FR-12 */
-export function DelayForm({ shipmentId }: ShipmentProps) {
+export function DelayForm({ shipmentId }: Readonly<ShipmentProps>) {
   const onSuccess = useRefreshWith("Gecikme yük sahibine bildirildi.");
   const { errors, formError, pending, onSubmit } = useApiForm({
     schema: delaySchema,
@@ -113,7 +113,7 @@ export function ReviewForm({ shipmentId, targetName }: ShipmentProps & { targetN
 }
 
 /** BR-04 */
-export function CancelForm({ shipmentId }: ShipmentProps) {
+export function CancelForm({ shipmentId }: Readonly<ShipmentProps>) {
   const onSuccess = useRefreshWith("Sevkiyat iptal edildi.");
   const { errors, formError, pending, onSubmit } = useApiForm({
     schema: cancelSchema,

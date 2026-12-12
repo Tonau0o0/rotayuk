@@ -1,6 +1,7 @@
 import { ZodError, type ZodType } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { DomainError } from "@/lib/domain/errors";
+import { fieldErrors } from "@/lib/validation/issues";
 import { AppError, badRequest, DOMAIN_ERROR_STATUS } from "./errors";
 
 /** SRS Bölüm 7: tüm hatalar bu tek yapıyla döner. */
@@ -18,11 +19,7 @@ export const json = <T>(data: T, status = 200): Response => Response.json(data, 
 const errorResponse = (status: number, error: ApiErrorBody["error"]): Response => Response.json({ error }, { status });
 
 function validationResponse(error: ZodError): Response {
-  const fields: Record<string, string[]> = {};
-  for (const issue of error.issues) {
-    (fields[issue.path.join(".") || "_"] ??= []).push(issue.message);
-  }
-  return errorResponse(400, { code: "VALIDATION", message: error.issues[0]?.message ?? "Geçersiz veri.", fields });
+  return errorResponse(400, { code: "VALIDATION", message: error.issues[0]?.message ?? "Geçersiz veri.", fields: fieldErrors(error) });
 }
 
 const PRISMA_ERRORS: Readonly<Record<string, [status: number, code: string, message: string]>> = {

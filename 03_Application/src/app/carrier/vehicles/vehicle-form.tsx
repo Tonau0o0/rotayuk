@@ -12,8 +12,27 @@ import { BODY_TYPE_LABELS } from "@/lib/labels";
 import { vehicleSchema } from "@/lib/validation/schemas";
 import type { VehicleDto } from "@/server/dto";
 
+interface CoolingFieldsProps {
+  vehicle?: VehicleDto;
+  errors: Record<string, string[]>;
+}
+
+/** Soğutma aralığı yalnız frigorifik araçta sorulur. */
+function CoolingFields({ vehicle, errors }: Readonly<CoolingFieldsProps>) {
+  return (
+    <>
+      <Field id="coolingMinC" label="En düşük sıcaklık (°C)" errors={errors.coolingMinC} hint="−25 ile +15 °C arası">
+        <Input id="coolingMinC" name="coolingMinC" type="number" defaultValue={vehicle?.coolingMinC ?? ""} />
+      </Field>
+      <Field id="coolingMaxC" label="En yüksek sıcaklık (°C)" errors={errors.coolingMaxC}>
+        <Input id="coolingMaxC" name="coolingMaxC" type="number" defaultValue={vehicle?.coolingMaxC ?? ""} />
+      </Field>
+    </>
+  );
+}
+
 /** FR-02: araç ekleme; `vehicle` verilirse düzenleme. */
-export function VehicleForm({ vehicle }: { vehicle?: VehicleDto }) {
+export function VehicleForm({ vehicle }: Readonly<{ vehicle?: VehicleDto }>) {
   const router = useRouter();
   const [bodyType, setBodyType] = useState<BodyType>(vehicle?.bodyType ?? "TENTELI");
   const { errors, formError, pending, onSubmit } = useApiForm<VehicleDto>({
@@ -44,16 +63,7 @@ export function VehicleForm({ vehicle }: { vehicle?: VehicleDto }) {
         <Field id="documentNo" label="SRC / K1 belge no" errors={errors.documentNo}>
           <Input id="documentNo" name="documentNo" defaultValue={vehicle?.documentNo} />
         </Field>
-        {bodyType === "FRIGORIFIK" && (
-          <>
-            <Field id="coolingMinC" label="En düşük sıcaklık (°C)" errors={errors.coolingMinC} hint="−25 ile +15 °C arası">
-              <Input id="coolingMinC" name="coolingMinC" type="number" defaultValue={vehicle?.coolingMinC ?? ""} />
-            </Field>
-            <Field id="coolingMaxC" label="En yüksek sıcaklık (°C)" errors={errors.coolingMaxC}>
-              <Input id="coolingMaxC" name="coolingMaxC" type="number" defaultValue={vehicle?.coolingMaxC ?? ""} />
-            </Field>
-          </>
-        )}
+        {bodyType === "FRIGORIFIK" && <CoolingFields vehicle={vehicle} errors={errors} />}
       </div>
       <Button type="submit" className="w-fit" disabled={pending}>
         {vehicle ? "Değişiklikleri kaydet" : "Aracı kaydet"}

@@ -27,7 +27,7 @@ function buildMarkers(plan: RoutePlan) {
   ];
 }
 
-function Stat({ label, value, testId }: { label: string; value: string; testId: string }) {
+function Stat({ label, value, testId }: Readonly<{ label: string; value: string; testId: string }>) {
   return (
     <div>
       <p className="text-xs text-muted-foreground">{label}</p>
@@ -38,7 +38,7 @@ function Stat({ label, value, testId }: { label: string; value: string; testId: 
   );
 }
 
-function BreakList({ breaks }: { breaks: RoutePlan["breaks"] }) {
+function BreakList({ breaks }: Readonly<{ breaks: RoutePlan["breaks"] }>) {
   if (breaks.length === 0) return <p className="text-sm">Bu güzergâhta mola gerekmiyor.</p>;
   return (
     <ol className="space-y-2 text-sm" data-testid="breaks">
@@ -53,7 +53,7 @@ function BreakList({ breaks }: { breaks: RoutePlan["breaks"] }) {
   );
 }
 
-function RadarPanel({ plan, drive }: { plan: RoutePlan; drive: ReturnType<typeof useDrive> }) {
+function RadarPanel({ plan, drive }: Readonly<{ plan: RoutePlan; drive: ReturnType<typeof useDrive> }>) {
   return (
     <Card>
       <CardHeader>
@@ -86,7 +86,7 @@ function RadarPanel({ plan, drive }: { plan: RoutePlan; drive: ReturnType<typeof
   );
 }
 
-export function RouteResult({ plan }: { plan: RoutePlan }) {
+export function RouteResult({ plan }: Readonly<{ plan: RoutePlan }>) {
   const markers = useMemo(() => buildMarkers(plan), [plan]);
   const drive = useDrive(plan);
   const notices = [plan.radarNotice, plan.routeNotice].filter((n) => n !== null);

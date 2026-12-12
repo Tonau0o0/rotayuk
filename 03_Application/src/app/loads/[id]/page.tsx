@@ -6,6 +6,7 @@ import { RequirementBadges } from "@/components/listing-cards";
 import { PageHeader } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { ShipmentStatus } from "@/lib/domain/types";
 import { formatDateTime, formatTons } from "@/lib/format";
 import { CARGO_TYPE_LABELS } from "@/lib/labels";
 import { orNotFound } from "@/server/page-data";
@@ -16,13 +17,43 @@ import { OfferForm } from "./offer-form";
 
 export const metadata: Metadata = { title: "Yük ilanı" };
 
-export default async function LoadPage({ params }: PageProps<"/loads/[id]">) {
+const isOpenStatus = (status: ShipmentStatus) => status === "ILAN_ACIK" || status === "TEKLIF_BEKLIYOR";
+
+function OwnerActions({ id, status }: Readonly<{ id: string; status: ShipmentStatus }>) {
+  if (status === "TASLAK") {
+    return (
+      <>
+        <ApiActionButton url={`/api/loads/${id}/publish`} successText="İlan yayınlandı.">
+          Yayınla
+        </ApiActionButton>
+        <Button asChild variant="outline">
+          <Link href={`/loads/${id}/edit`}>Düzenle</Link>
+        </Button>
+      </>
+    );
+  }
+  if (!isOpenStatus(status)) return null;
+  return (
+    <>
+      {status === "TEKLIF_BEKLIYOR" && (
+        <Button asChild>
+          <Link href="/offers">Teklifleri gör</Link>
+        </Button>
+      )}
+      <ApiActionButton url={`/api/loads/${id}/cancel`} variant="destructive" confirmText="İlan iptal edilsin mi?" successText="İlan iptal edildi.">
+        İlanı iptal et
+      </ApiActionButton>
+    </>
+  );
+}
+
+export default async function LoadPage({ params }: Readonly<PageProps<"/loads/[id]">>) {
   const { id } = await params;
   const user = await requirePageUser(undefined, `/loads/${id}`);
   const load = await orNotFound(getLoad(user, id));
   const isOwner = load.shipper.id === user.id;
-  const isOpen = load.status === "ILAN_ACIK" || load.status === "TEKLIF_BEKLIYOR";
-  const vehicles = user.role === "CARRIER" && isOpen ? await listVehicles(user.id) : [];
+  const canOffer = user.role === "CARRIER" && isOpenStatus(load.status);
+  const vehicles = canOffer ? await listVehicles(user.id) : [];
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -39,20 +70,9 @@ export default async function LoadPage({ params }: PageProps<"/loads/[id]">) {
       </Card>
       <div className="flex flex-wrap gap-2">
         {load.shipmentId && <Button asChild><Link href={`/shipments/${load.shipmentId}`}>Sevkiyata git</Link></Button>}
-        {isOwner && load.status === "TASLAK" && (
-          <>
-            <ApiActionButton url={`/api/loads/${id}/publish`} successText="İlan yayınlandı.">Yayınla</ApiActionButton>
-            <Button asChild variant="outline"><Link href={`/loads/${id}/edit`}>Düzenle</Link></Button>
-          </>
-        )}
-        {isOwner && load.status === "TEKLIF_BEKLIYOR" && <Button asChild><Link href="/offers">Teklifleri gör</Link></Button>}
-        {isOwner && isOpen && (
-          <ApiActionButton url={`/api/loads/${id}/cancel`} variant="destructive" confirmText="İlan iptal edilsin mi?" successText="İlan iptal edildi.">
-            İlanı iptal et
-          </ApiActionButton>
-        )}
+        {isOwner && <OwnerActions id={id} status={load.status} />}
       </div>
-      {user.role === "CARRIER" && isOpen && (
+      {canOffer && (
         <Card>
           <CardHeader><CardTitle>Teklif gönder</CardTitle></CardHeader>
           <CardContent><OfferForm loadId={id} vehicles={vehicles} /></CardContent>
