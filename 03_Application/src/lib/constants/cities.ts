@@ -34,4 +34,3 @@ export function cityLocation(city: TurkishCity): LatLng {
   return { lat, lng };
 }
 
-export const isTurkishCity = (value: string): value is TurkishCity => value in PROVINCE_COORDINATES;

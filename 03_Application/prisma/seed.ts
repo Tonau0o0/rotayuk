@@ -104,7 +104,7 @@ async function main() {
 
   await prisma.restStop.createMany({ data: syntheticRestStops(500) });
   await prisma.radarPoint.createMany({
-    data: syntheticRadars(60, 11).map(({ id: _id, ...r }, i) => ({ ...r, status: i % 10 === 0 ? ("PENDING" as const) : ("VERIFIED" as const) })),
+    data: syntheticRadars(60, 11).map(({ type, lat, lng, description, speedLimit }, i) => ({ type, lat, lng, description, speedLimit, status: i % 10 === 0 ? ("PENDING" as const) : ("VERIFIED" as const) })),
   });
 
   const counts = {
